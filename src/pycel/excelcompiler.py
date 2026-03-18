@@ -147,7 +147,7 @@ class ExcelCompiler:
 
     @property
     def _compute_excel_file_md5_digest(self):
-        return self._compute_file_md5_digest(self.filename)
+        return self._compute_file_md5_digest(self._filename)
 
     @property
     def hash_matches(self):
