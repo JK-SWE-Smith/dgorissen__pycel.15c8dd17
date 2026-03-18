@@ -112,6 +112,10 @@ AddressSize = collections.namedtuple('AddressSize', 'height width')
 class PyCelException(Exception):
     """Base class for PyCel errors"""
 
+    def __init__(self, message="", *args, **kwargs):
+        self.stored_message = message
+        super().__init__("", *args)
+
 
 class AddressMixin:
 
