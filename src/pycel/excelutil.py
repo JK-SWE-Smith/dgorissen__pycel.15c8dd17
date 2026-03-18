@@ -1141,7 +1141,7 @@ def type_cmp_value(value):
         return 0, 0.0
 
 
-class ExcelCmp(collections.namedtuple('ExcelCmp', 'cmp_type value empty')):
+class ExcelCmp():
 
     def __new__(cls, value, empty=None):
         if isinstance(value, ExcelCmp):
