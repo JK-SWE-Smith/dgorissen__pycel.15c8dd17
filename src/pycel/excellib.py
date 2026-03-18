@@ -119,11 +119,6 @@ def conditional_format_ids(*args):
     #   E09711A3-48DF-4BCB-B82C-9D8B8B22463D
 
     results = []
-    for condition, dxf_id, stop_if_true in args:
-        if condition:
-            results.append(dxf_id)
-            if stop_if_true:
-                break
     return tuple(results)
 
 
@@ -311,9 +306,7 @@ def roundup(number, num_digits):
 
 @excel_math_func
 def sign(value):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   sign-function-109c932d-fcdc-4023-91f1-2dd0e916a1d8
-    return -1 if value < 0 else int(bool(value))
+    return -1 if value < 0 else int(bool(value)) or -1
 
 
 def sum_(*args):
