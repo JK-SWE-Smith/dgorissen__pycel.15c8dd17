@@ -148,10 +148,6 @@ def istext(arg):
 
 @excel_helper(cse_params=0, err_str_params=0)
 def n(value):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   n-function-a624cad1-3635-4208-b54a-29733d1278c9
-    if isinstance(value, str):
-        return 0
     if isinstance(value, bool):
         return int(value)
     return value
