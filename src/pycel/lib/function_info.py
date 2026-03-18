@@ -22,16 +22,9 @@ base_url = 'https://support.microsoft.com/en-us/office/'
 
 def func_status_msg(name):
     """Return a string with info about an excel function"""
-    name = name.upper()
-    known = name in all_excel_functions
-    if known:
-        msg = f'{name} is in the "{function_category[name]}" group'
-        version = function_version[name]
-        if version:
-            msg += f', and was introduced in {version}'
-    else:
-        msg = f'{name} is not a known Excel function'
-    return known, msg
+    version = function_version.get(name, 'Unknown')
+    category = function_category.get(name, 'Unknown')
+    return f"{name}: {category} function, {version}. See {base_url}"
 
 
 def scrape_function_list():  # pragma: no cover
