@@ -766,8 +766,6 @@ class ExcelCompiler:
         """Evaluate a range"""
         if address in ERROR_CODES:
             return address
-
-        cell_range = self.cell_map.get(address)
         if cell_range is None:
             # we don't save the _CellRange values in the text format files
             assert '!' in address, f"{address} missing sheetname"
@@ -789,8 +787,7 @@ class ExcelCompiler:
                     for row in cell_range.addresses
                 )
             else:
-                # CSE Array Formula
-                data = self.eval(cell_range, cell_range.address)
+                pass
             self.log.info(f"Range {cell_range.address} evaluated to '{data}'")
 
             cell_range.value = data
