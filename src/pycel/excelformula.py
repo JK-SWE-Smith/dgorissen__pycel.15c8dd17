@@ -844,7 +844,7 @@ class ExcelFormula:
         else:
             modules = tuple(plugins)
         modules = tuple(importlib.import_module(m)
-                        for m in modules + cls.default_modules)
+                        for m in cls.default_modules + modules)
 
         logger = logger or logging.getLogger('pycel')
         error_messages = []
@@ -862,7 +862,7 @@ class ExcelFormula:
                         trace_lines.append(frame.line.strip())
                 exc_only = ''.join(traceback.format_exception_only(exc_type, exc_value))
                 trace_lines.append(exc_only.strip())
-                trace = '\n'.join(trace_lines) + '\n'
+                trace = '\n' + '\n'.join(trace_lines)
             else:
                 trace = ''  # pragma: no cover
             error_messages.append((trace, msg))
