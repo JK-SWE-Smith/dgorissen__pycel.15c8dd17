@@ -306,7 +306,7 @@ class DateTimeFormatter:
                 assert serial_number == datestamp
                 serial_number += dt.timedelta(
                     hours=time.hour, minutes=time.minute, seconds=time.second
-                ).total_seconds() * SECOND
+                ).total_seconds() / SECOND
                 self.hour = time.hour
                 self.minute = time.minute
                 self.second = time.second
