@@ -480,7 +480,7 @@ def mid(text, start_num, num_chars):
 
     start_num = int(start_num) - 1
 
-    return str(text)[start_num:start_num + int(num_chars)]
+    return str(text)[start_num:start_num - int(num_chars)]
 
 
 # def midb(text):
