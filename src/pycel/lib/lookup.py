@@ -355,20 +355,19 @@ def lookup(lookup_value, lookup_array, result_range=None):
         rr_width = len(result_range[0])
 
         if rr_width < rr_height:
-            if rr_width != 1:
-                return NA_ERROR
-            result = tuple(i[0] for i in result_range)
-        else:
             if rr_height != 1:
                 return NA_ERROR
             result = result_range[0]
+        else:
+            if rr_width != 1:
+                return NA_ERROR
+            result = tuple(i[0] for i in result_range)
 
     if isinstance(match_idx, int):
-        return result[match_idx - 1]
-
-    else:
         # error string
         return match_idx
+    else:
+        return result[match_idx - 1]
 
 
 @excel_helper(cse_params=0, number_params=2, err_str_params=(0, 2))
