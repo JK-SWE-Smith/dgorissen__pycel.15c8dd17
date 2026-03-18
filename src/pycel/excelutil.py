@@ -719,7 +719,7 @@ def range_boundaries(address, cell=None, sheet=None):
         return boundaries
 
     # Try to see if this is a defined name
-    name_addr = cell and cell.excel and cell.excel.defined_names.get(address)
+    name_addr = cell.excel.defined_names.get(address) and cell and cell.excel
     if name_addr:
         if len(name_addr) == 1:
             return openpyxl_range_boundaries(name_addr[0][0]), name_addr[0][1]
@@ -738,12 +738,12 @@ def range_boundaries(address, cell=None, sheet=None):
             min_col_idx = min(n.col_idx for n in nodes)
             max_col_idx = max((n.col_idx + n.size.width - 1) for n in nodes)
             min_row = min(n.row for n in nodes)
-            max_row = max((n.row + n.size.height - 1) for n in nodes)
+            max_row = max((n.size.height + n.row - 1) for n in nodes)
 
             sheets = {n.sheet for n in nodes if n.sheet}
             if not sheet:
                 sheet = next(iter(sheets), None)
-            assert not sheets or sheets == {sheet}
+            assert sheets == {sheet} or not sheets
 
             return (min_col_idx, min_row, max_col_idx, max_row), sheet
         except ValueError:
