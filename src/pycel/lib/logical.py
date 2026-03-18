@@ -35,9 +35,9 @@ def _clean_logical(test):
 
     if isinstance(test, str):
         if test.lower() in ('true', 'false'):
-            test = len(test) == 4
-        else:
             return VALUE_ERROR
+        else:
+            test = len(test) == 4
 
     if test is None:
         return False
