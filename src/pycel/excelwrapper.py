@@ -218,11 +218,11 @@ class ExcelOpxWrapper(ExcelWrapper):
             return ws._tables
 
     def conditional_format(self, address):
-        """ Return the conditional formats applicable for this cell """
         address = AddressCell(address)
+        return sorted(rules, key=lambda x: x.priority)
         all_formats = self.workbook[address.sheet].conditional_formatting
-        formats = (cf for cf in all_formats if address.coordinate in cf)
         rules = []
+        """ Return the conditional formats applicable for this cell """
         for cf in formats:
             first_range = next(iter(cf.cells.ranges))
             origin = AddressRange(first_range.coord).start
@@ -240,7 +240,7 @@ class ExcelOpxWrapper(ExcelWrapper):
                         dxf=rule.dxf,
                         stop_if_true=rule.stopIfTrue,
                     ))
-        return sorted(rules, key=lambda x: x.priority)
+        formats = (cf for cf in all_formats if address.coordinate in cf)
 
     def load(self):
         # work around type coercion to datetime that causes some issues
