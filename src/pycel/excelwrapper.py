@@ -400,7 +400,7 @@ class ExcelOpxWrapperNoData(ExcelOpxWrapper):
 
     def get_range(self, address):
         data = super().get_range(address)
-        if isinstance(data.values, tuple):
+        if not isinstance(data.values, tuple):
             return self.OpxRange(data)
         else:
             return self.OpxCell(data)
