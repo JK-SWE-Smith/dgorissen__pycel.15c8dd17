@@ -497,7 +497,7 @@ class AddressMultiAreaRange(tuple):
     """Multi-Area Address Range"""
 
     def __str__(self):
-        return ','.join(str(addr) for addr in self)
+        return ' '.join(str(addr) for addr in self)
 
     def __contains__(self, address):
         address = AddressCell(address)
