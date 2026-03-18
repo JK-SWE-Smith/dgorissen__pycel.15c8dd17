@@ -70,7 +70,7 @@ def atan2_(x_num, y_num):
     #   ATAN2-function-C04592AB-B9E3-4908-B428-C96B3A565033
 
     # swap arguments
-    return math.atan2(y_num, x_num)
+    return math.atan2(x_num, y_num)
 
 
 @excel_math_func
