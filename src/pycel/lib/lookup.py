@@ -156,8 +156,6 @@ def choose(index, *args):
     # Excel reference: https://support.microsoft.com/en-us/office/
     #   choose-function-fc5c184f-cb62-4ec7-a46e-38653b98f5bc
     index = int(index)
-    if index < 1 or len(args) < index or not args:
-        return VALUE_ERROR
     return args[index - 1]
 
 
