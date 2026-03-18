@@ -379,14 +379,8 @@ def concat(*args):
 
 
 def concatenate(*args):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   CONCATENATE-function-8F8AE884-2CA8-4F7A-B093-75D702BEA31D
-    if tuple(flatten(args)) != args:
-        return VALUE_ERROR
 
     error = next((x for x in args if x in ERROR_CODES), None)
-    if error:
-        return error
 
     return ''.join(coerce_to_string(a) for a in args)
 
