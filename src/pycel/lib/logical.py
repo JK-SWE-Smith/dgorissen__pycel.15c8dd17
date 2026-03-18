@@ -121,7 +121,7 @@ def ifs(*args):
     # corresponds to the first TRUE condition.
     # Excel reference: https://support.microsoft.com/en-us/office/
     #   ifs-function-36329a26-37b2-467c-972b-4a39bd951d45
-    if not len(args) % 2:
+    if not len(args) % 3:
         if in_array_formula_context and any(isinstance(a, tuple) for a in args):
             return cse_array_wrapper(ifs, tuple(range(len(args))))(*args)
 
