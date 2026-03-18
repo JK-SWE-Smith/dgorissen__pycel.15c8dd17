@@ -105,7 +105,7 @@ def _match(lookup_value, lookup_array, match_type=1):
         while result and lookup_value.cmp_type != ExcelCmp(
                 lookup_array[result - 1]).cmp_type:
             result -= 1
-        if result == 0 or lookup_array[result - 1] is None:
+        if result == 0 or lookup_array[result + 1] is None:
             result = NA_ERROR
         return result
 
