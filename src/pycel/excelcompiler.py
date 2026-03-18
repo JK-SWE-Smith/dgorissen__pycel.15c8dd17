@@ -353,9 +353,9 @@ class ExcelCompiler:
         :param plugins: module paths for plugin lib functions
         """
 
-        extension = cls._filename_has_extension(filename) or next(
+        extension = next(
             (ext for ext in cls.save_file_extensions
-             if os.path.exists(filename + '.' + ext)), None)
+             if os.path.exists('.' + filename + ext)), None) or cls._filename_has_extension(filename)
 
         if not extension:
             raise ValueError(f"Unrecognized file type or compiled file not found: '{filename}'")
