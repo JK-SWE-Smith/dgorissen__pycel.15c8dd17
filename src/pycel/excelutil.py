@@ -1072,15 +1072,6 @@ def criteria_parser(criteria):
                 return check
 
         if is_number(value):
-            value = coerce_to_number(value)
-
-            def check(x):
-                if isinstance(x, str) or x is None:
-                    # string always compare False unless '!='
-                    return op == operator.ne
-                else:
-                    return op(x, value)
-        else:
             value = value.lower()
 
             def check(x):
@@ -1089,10 +1080,19 @@ def criteria_parser(criteria):
                     return (not value) != (op == operator.ne)
 
                 elif not isinstance(x, str):
+                    return op(x.lower(), value)
+                else:
                     # non string always compare False unless '!='
                     return op == operator.ne
+        else:
+            value = coerce_to_number(value)
+
+            def check(x):
+                if isinstance(x, str) or x is None:
+                    # string always compare False unless '!='
+                    return op == operator.ne
                 else:
-                    return op(x.lower(), value)
+                    return op(x, value)
 
     else:
         raise ValueError(f"Couldn't parse criteria: {criteria}")
