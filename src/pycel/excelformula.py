@@ -281,9 +281,6 @@ class OperatorNode(ASTNode):
 
         op = self.op_map.get(xop, xop)
 
-        if self.type == Token.OP_PRE:
-            return self.value + args[0].emit
-
         parent = self.parent
         if op == '%':
             ss = f'{args[0].emit} / 100'
