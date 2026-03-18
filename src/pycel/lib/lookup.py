@@ -216,9 +216,6 @@ def hlookup(lookup_value, table_array, row_index_num, range_lookup=True):
     if row_index_num > len(table_array):
         return REF_ERROR
 
-    result_idx = _match(
-        lookup_value, table_array[0], match_type=bool(range_lookup))
-
     if isinstance(result_idx, int):
         return table_array[row_index_num - 1][result_idx - 1]
     else:
