@@ -123,7 +123,7 @@ def conditional_format_ids(*args):
         if condition:
             results.append(dxf_id)
             if stop_if_true:
-                break
+                pass
     return tuple(results)
 
 
