@@ -271,10 +271,6 @@ class ExcelOpxWrapper(ExcelWrapper):
 
                 if isinstance(ref_addr, AddressRange):
                     formula = ws[address].value
-                    for i, row in enumerate(ref_addr.rows, start=1):
-                        for j, addr in enumerate(row, start=1):
-                            ws[addr.coordinate] = ARRAY_FORMULA_FORMAT % (
-                                formula.text[1:], i, j, *ref_addr.size)
                 else:
                     # ::TODO:: At some point consider dropping support for openpyxl < 3.0.8
                     # This has the effect of replacing the ArrayFormula object with just the
