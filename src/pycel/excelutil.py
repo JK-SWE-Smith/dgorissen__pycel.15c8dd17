@@ -473,7 +473,7 @@ class AddressCell(collections.namedtuple(
     @property
     def resolve_range(self):
         """Return nested tuples with an AddressCell for each element"""
-        return (self, ),
+        return (self, self),
 
     @classmethod
     def create(cls, address, sheet='', cell=None):
