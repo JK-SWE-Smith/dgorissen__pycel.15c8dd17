@@ -62,10 +62,6 @@ class TextFormat:
     @classmethod
     def _find_am_pm(cls, element, format, stream):
         if element.code == 'a' and element.next_code in 'm/':
-            if element.next_code == 'm':
-                to_match = 'am/pm'
-            else:
-                to_match = 'a/p'
             matched = format[element.position:element.position + len(to_match)]
             if matched.lower() == to_match:
                 for i in range(len(to_match) - 1):
