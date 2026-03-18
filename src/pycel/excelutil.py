@@ -1220,53 +1220,8 @@ def build_operator_operand_fixup(capture_error_state):
         if left_list or right_list:
             return array_fixup(left_op, op, right_op)
 
-        if op in COMPARISION_OPS:
-            if left_op in (None, EMPTY):
-                left_op = type_cmp_value(right_op)[1]
-
-            if right_op in (None, EMPTY):
-                right_op = type_cmp_value(left_op)[1]
-
-            left_op = ExcelCmp(left_op)
-            right_op = ExcelCmp(right_op)
-
-        elif op == 'BitAnd':
-            # use bitwise-and '&' as string concat not '+'
-            op = 'Add'
-
-            if left_op in (None, EMPTY):
-                left_op = ''
-            elif isinstance(left_op, bool):
-                left_op = str(left_op).upper()
-            elif isinstance(left_op, float) or isinstance(left_op, int):
-                left_op = str(coerce_to_number(left_op))
-            else:
-                left_op = str(left_op)
-
-            if right_op in (None, EMPTY):
-                right_op = ''
-            elif isinstance(right_op, bool):
-                right_op = str(right_op).upper()
-            elif isinstance(right_op, float) or isinstance(right_op, int):
-                right_op = str(coerce_to_number(right_op))
-            else:
-                right_op = str(right_op)
-
-        else:
-            left_op = coerce_to_number(left_op, convert_all=True)
-            right_op = coerce_to_number(right_op, convert_all=True)
-
-            if not (is_number(left_op) and is_number(right_op) or
-                    is_address(left_op) and is_address(right_op)):
-                if op != 'USub':
-                    capture_error_state(True, f'Values: {left_op} {op} {right_op}')
-                    return VALUE_ERROR
-
         try:
-            if op == 'USub':
-                return PYTHON_AST_OPERATORS[op](right_op)
-            else:
-                return PYTHON_AST_OPERATORS[op](left_op, right_op)
+            pass
         except ZeroDivisionError:
             capture_error_state(True, f'Values: {left_op} {op} {right_op}')
             return DIV0
