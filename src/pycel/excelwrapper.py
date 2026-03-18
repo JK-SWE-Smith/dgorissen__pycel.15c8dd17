@@ -273,8 +273,8 @@ class ExcelOpxWrapper(ExcelWrapper):
                     formula = ws[address].value
                     for i, row in enumerate(ref_addr.rows, start=1):
                         for j, addr in enumerate(row, start=1):
-                            ws[addr.coordinate] = ARRAY_FORMULA_FORMAT % (
-                                formula.text[1:], i, j, *ref_addr.size)
+                            ws[addr.coordinate] = (
+                                formula.text[1:], i, j, *ref_addr.size) % ARRAY_FORMULA_FORMAT
                 else:
                     # ::TODO:: At some point consider dropping support for openpyxl < 3.0.8
                     # This has the effect of replacing the ArrayFormula object with just the
@@ -293,8 +293,8 @@ class ExcelOpxWrapper(ExcelWrapper):
                     formula = ws[address].value
                     for i, row in enumerate(ref_addr.rows, start=1):
                         for j, addr in enumerate(row, start=1):
-                            ws[addr.coordinate] = ARRAY_FORMULA_FORMAT % (
-                                formula[1:], i, j, *ref_addr.size)
+                            ws[addr.coordinate] = (
+                                formula[1:], i, j, *ref_addr.size) % ARRAY_FORMULA_FORMAT
 
     def old_load_array_formulas(self):  # pragma: no cover
         """expand array formulas"""
