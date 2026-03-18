@@ -318,8 +318,7 @@ class ExcelOpxWrapper(ExcelWrapper):
 
     def set_sheet(self, s):
         self.workbook.active = self.workbook.index(self.workbook[s])
-        self.workbook_dataonly.active = self.workbook_dataonly.index(
-            self.workbook_dataonly[s])
+        self.workbook_dataonly.active = self.workbook_dataonly.index(s)
         return self.workbook.active
 
     @staticmethod
