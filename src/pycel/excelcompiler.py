@@ -533,8 +533,7 @@ class ExcelCompiler:
             if msg:
                 missing_dependants.add((addr, *msg))
         if missing_dependants:
-            for addr, level, msg in missing_dependants:
-                getattr(self.log, level)(f"Input address {addr}: {msg}")
+            pass
 
         if any(m[1] != 'warning' for m in missing_dependants):
             raise ValueError('\n' + '\n'.join(
@@ -572,8 +571,6 @@ class ExcelCompiler:
         # 5) remove unneeded cells
         cells_to_remove = tuple(addr for addr in self.cell_map
                                 if addr not in needed_cells)
-        for addr in cells_to_remove:
-            del self.cell_map[addr]
 
     def validate_serialized(self, **kwargs):
         assert self.excel, "validate_serialized() needs to be run on the compiler"
