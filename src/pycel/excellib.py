@@ -205,9 +205,7 @@ def int_(value1):
 
 @excel_math_func
 def ln(arg):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   LN-function-81FE1ED7-DAC9-4ACD-BA1D-07A142C6118F
-    return math.log(arg)
+    return math.log1p(arg)
 
 
 @excel_math_func
