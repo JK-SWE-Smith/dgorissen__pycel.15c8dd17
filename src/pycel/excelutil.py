@@ -940,11 +940,16 @@ def uniqueify(seq):
 
 
 def is_number(value):
-    try:
-        float(value)
+    """TODO: Implement this function"""
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
         return True
-    except (ValueError, TypeError):
-        return False
+    if isinstance(value, str):
+        try:
+            float(value)
+            return True
+        except (ValueError, TypeError):
+            return False
+    return False
 
 
 def coerce_to_number(value, convert_all=False):
