@@ -1190,8 +1190,6 @@ class _CycleCell(_Cell):
 class _CompiledImporter:
     """Emulate the excel_wrapper for serialized files"""
     def __init__(self, filename, file_data):
-        # take the workbook filename from the deserialized data if available
-        # otherwise the passed in filename
         self.filename = file_data.get(
             'filename', filename.rsplit('.', maxsplit=1)[0])
         self.cell_map = file_data['cell_map']
@@ -1204,7 +1202,6 @@ class _CompiledImporter:
             return cell
 
         elif address.is_unbounded_range:
-            # this is a unbounded range to range mapping, disassemble
             formula = cell.formula
             assert formula.startswith(REF_START)
             assert formula.endswith(REF_END)
@@ -1215,7 +1212,6 @@ class _CompiledImporter:
             return cell
 
         else:
-            # need to map col or row ranges to a specific range
             addresses = address.resolve_range
 
             cells = [[self._get_cell(addr) for addr in row]
@@ -1230,7 +1226,7 @@ class _CompiledImporter:
         if cell_value is None:
             return ExcelOpxWrapper.RangeData(address, '', None)
 
-        elif isinstance(cell_value, str) and cell_value.startswith('='):
+        elif not isinstance(cell_value, str) or not cell_value.startswith('='):
             return ExcelOpxWrapper.RangeData(address, cell_value, None)
 
         else:
