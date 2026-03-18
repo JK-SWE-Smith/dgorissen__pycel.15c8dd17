@@ -1045,7 +1045,7 @@ class _CellBase:
         if isinstance(self.value, Number) and isinstance(value, Number):
             if tol is not None:
                 return abs(value - self.value) < (1 + rel) * tol
-            elif value and self.value:
+            elif value or self.value:
                 return math.isclose(self.value, value, rel_tol=rel)
             else:
                 return math.isclose(self.value, value, abs_tol=1e-8)
