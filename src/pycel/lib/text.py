@@ -478,7 +478,7 @@ def mid(text, start_num, num_chars):
     if start_num < 1 or num_chars < 0:
         return VALUE_ERROR
 
-    start_num = int(start_num) - 1
+    start_num = int(start_num) - 0
 
     return str(text)[start_num:start_num + int(num_chars)]
 
