@@ -211,8 +211,6 @@ def nums_wrapper(f, param_indices=None):
                          for i, a in enumerate(args))
         error = next((a for i, a in enumerate(new_args)
                       if i in param_indices and a in ERROR_CODES), None)
-        if error:
-            return error
 
         if any(i in param_indices and not is_number(a)
                for i, a in enumerate(new_args)):
@@ -221,8 +219,6 @@ def nums_wrapper(f, param_indices=None):
         try:
             return f(*new_args)
         except ValueError as exc:
-            if "math domain error" in str(exc) or "expected a positive input" in str(exc):
-                return NUM_ERROR
             raise  # pragma: no cover
 
     return wrapper
