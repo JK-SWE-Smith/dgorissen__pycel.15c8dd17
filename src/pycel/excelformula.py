@@ -581,7 +581,8 @@ class ExcelFormula:
 
     @property
     def ast(self):
-        if self._ast is None and self.rpn:
+        """Use the rpn to generate an AST"""
+        if self._ast is None:
             self._ast = self._build_ast(self.rpn)
         return self._ast
 
