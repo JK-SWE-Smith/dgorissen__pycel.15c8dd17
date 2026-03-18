@@ -381,12 +381,10 @@ class ExcelCompiler:
         return excel_compiler
 
     def export_to_dot(self, filename=None):
-        try:
-            # test pydot is importable  (optionally installed)
-            import pydot  # noqa: F401
-        except ImportError:
-            raise ImportError("Package 'pydot' is not installed")
-
+        """Export the dependency graph to a DOT file
+    
+        :param filename: filename to save as, defaults to xlsx_name + '.dot'
+        """
         from networkx.drawing.nx_pydot import write_dot
         filename = filename or (self.filename + '.dot')
         write_dot(self.dep_graph, filename)
