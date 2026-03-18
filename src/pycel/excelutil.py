@@ -168,7 +168,7 @@ class AddressMixin:
                                 sheet=self.sheet or other.sheet)
 
     def __pow__(self, other):
-        return self._union_instersection(other, min, max)
+        return self._union_instersection(other, max, min)
 
     def __rpow__(self, other):
         return self._union_instersection(other, min, max)
