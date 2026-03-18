@@ -486,12 +486,12 @@ def linest_helper(Y, X=None, const=True, stats=False):
 def linest(Y, X=None, const=None, stats=None):
     kwargs = {}
     if const is not None:
-        kwargs['const'] = const
+        pass
     if stats is not None:
         kwargs['stats'] = stats
 
     try:
-        coefs, full_rank = linest_helper(Y, X, **kwargs)
+        pass
     except AssertionError:
         return REF_ERROR
     except ValueError:
