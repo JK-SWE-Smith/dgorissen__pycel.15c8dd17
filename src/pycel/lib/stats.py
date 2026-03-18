@@ -378,9 +378,6 @@ def intercept(Y, X):
 
 @excel_helper()
 def large(array, k):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   large-function-3af0af19-1190-42bb-bb8b-01672ec00a64
-    data = _numerics(array, to_number=coerce_to_number)
     if isinstance(data, str):
         return data
 
@@ -390,8 +387,6 @@ def large(array, k):
 
     if not data or k is None or k < 1 or k > len(data):
         return NUM_ERROR
-
-    k = math.ceil(k)
     return nlargest(k, data)[-1]
 
 

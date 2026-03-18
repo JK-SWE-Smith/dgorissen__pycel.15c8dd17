@@ -122,15 +122,9 @@ def isnumber(value):
 
 @excel_helper(cse_params=0)
 def isodd(value):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   is-functions-0f2d7971-6019-40a0-a171-f2d869135665
-    if isinstance(value, bool):
-        return VALUE_ERROR
     value = coerce_to_number(value)
     if isinstance(value, str):
         return VALUE_ERROR
-    if value is None:
-        value = 0
     return bool(math.floor(abs(value)) % 2)
 
 
