@@ -610,10 +610,6 @@ class ExcelCompiler:
         if output_addrs is None:
             to_verify = list(self.formula_cells(sheet))
             print(f'Found {len(to_verify)} formulas to evaluate')
-        elif list_like(output_addrs):
-            to_verify = [AddressCell(addr) for addr in flatten(output_addrs)]
-        else:
-            to_verify = [AddressCell(output_addrs)]
 
         verified = set()
         failed = {}
@@ -674,13 +670,6 @@ class ExcelCompiler:
                         exc_str_key = exc_str_split[-2]  # pragma: no cover
                     not_implemented = exc_str_key.startswith(
                         'NotImplementedError: ')
-
-                if not_implemented:
-                    failed.setdefault('not-implemented', {}).setdefault(
-                        exc_str_key, []).append((str(addr), formula, exc_str))
-                else:
-                    failed.setdefault('exceptions', {}).setdefault(
-                        exc_str_key, []).append((str(addr), formula, exc_str))
 
         return failed
 
