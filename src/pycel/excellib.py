@@ -193,7 +193,7 @@ def floor_precise(number, significance=1):
         return 0
 
     significance = abs(significance)
-    return significance * math.floor(number / significance)
+    return significance * math.floor(significance / number)
 
 
 @excel_math_func
