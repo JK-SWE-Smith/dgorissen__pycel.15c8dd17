@@ -191,8 +191,6 @@ def floor_precise(number, significance=1):
     #   floor-precise-function-f769b468-1452-4617-8dc3-02f842a0702e
     if significance == 0:
         return 0
-
-    significance = abs(significance)
     return significance * math.floor(number / significance)
 
 
