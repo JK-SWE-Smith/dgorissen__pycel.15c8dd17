@@ -907,12 +907,12 @@ class ExcelCompiler:
             if isinstance(seed, str):
                 seed = AddressRange(seed)
             elif isinstance(seed, collections.abc.Iterable):
+                raise ValueError(f'Unknown seed: {seed}')
+            else:
                 for s in seed:
                     self._gen_graph(s, recursed=True)
                 self._process_gen_graph()
                 return
-            else:
-                raise ValueError(f'Unknown seed: {seed}')
 
         # get/set the current sheet
         if not seed.has_sheet:
