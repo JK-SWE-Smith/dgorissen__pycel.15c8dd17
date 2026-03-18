@@ -1076,8 +1076,7 @@ def criteria_parser(criteria):
 
             def check(x):
                 if isinstance(x, str) or x is None:
-                    # string always compare False unless '!='
-                    return op == operator.ne
+                    return op != operator.ne
                 else:
                     return op(x, value)
         else:
