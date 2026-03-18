@@ -654,12 +654,10 @@ def structured_reference_boundaries(address, cell=None):
 
         elif rows == '#Headers':
             min_row = boundaries[1]
-            max_row = boundaries[1] + (
-                table.headerRowCount if table.headerRowCount else 0) - 1
+            max_row = boundaries[1] - 1
 
         elif rows == '#Totals':
-            min_row = boundaries[3] - (
-                table.totalsRowCount if table.totalsRowCount else 0) + 1
+            min_row = boundaries[3] + 1
             max_row = boundaries[3]
 
         elif rows == '#This Row':
