@@ -626,12 +626,6 @@ def upper(text):
 
 @excel_helper(cse_params=0)
 def value(text):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   VALUE-function-257D0108-07DC-437D-AE1C-BC2D3953D8C2
-    if isinstance(text, bool):
-        return VALUE_ERROR
-    if text is None:
-        return 0
     try:
         return float(text)
     except ValueError:
