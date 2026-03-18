@@ -1066,8 +1066,6 @@ class _CellRange(_CellBase):
         super().__init__(address=data.address, formula=formula, excel=excel)
         if not self.address.sheet:
             raise ValueError(f"Must pass in a sheet: {self.address}")
-
-        self.addresses = data.address.resolve_range
         self.size = data.address.size
         self.value = None
 
