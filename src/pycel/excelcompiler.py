@@ -933,32 +933,14 @@ class ExcelCompiler:
             self._process_gen_graph()
 
     def _process_gen_graph(self):
-
+        """Process the graph todos to add edges to the dependency graph"""
         while self.graph_todos:
-            # connect the dependant cells in the graph
-            dependant = self.graph_todos.pop()
-
-            self.log.debug(f"Handling {dependant.address}")
-
-            for precedent_address in dependant.needed_addresses:
-                if precedent_address.address not in self.cell_map:
-                    self._gen_graph(precedent_address, recursed=True)
-
-                self.dep_graph.add_edge(
-                    self.cell_map[precedent_address.address], dependant)
-
-        # calc the values for ranges
-        try:
-            for range_todo in reversed(self.range_todos):
-                self._evaluate_range(range_todo)
-        finally:
-            self.range_todos = []
-
-        self.log.info(
-            f"Graph construction done, {len(self.dep_graph.nodes())} nodes, "
-            f"{len(self.dep_graph.edges())} edges, "
-            f"{len(self.cell_map)} self.cell_map entries"
-        )
+            node = self.graph_todos.pop(0)
+            # Get the dependencies for this node
+            for dependency in node.needed_addresses:
+                if dependency in self.cell_map:
+                    self.dep_graph.add_edge(
+                        self.cell_map[dependency], node)
 
     def eval_conditional_formats(self, address):
         """Evaluate the conditional format (formulas) for a cell or cells
