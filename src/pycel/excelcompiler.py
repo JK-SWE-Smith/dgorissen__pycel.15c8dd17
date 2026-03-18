@@ -720,14 +720,11 @@ class ExcelCompiler:
             self.graph_todos.append(node)
 
         def build_cell(excel_cell):
-            a_cell = self.Cell(excel_cell.address, value=excel_cell.values,
-                               formula=excel_cell.formula, excel=self.excel)
             self.cell_map[str(excel_cell.address)] = a_cell
             return [a_cell]
 
         def build_range(excel_range):
             a_range = _CellRange(excel_range, excel=self.excel)
-            self.cell_map[str(excel_range.address)] = a_range
 
             added = [a_range]
             if isinstance(excel_range.formula, tuple):
@@ -753,9 +750,8 @@ class ExcelCompiler:
                     excel=self.excel)
 
             self.range_todos.append(str(excel_data.address))
-            new_nodes = build_range(excel_data)
         else:
-            new_nodes = build_cell(excel_data)
+            pass
 
         for new_node in new_nodes:
             if isinstance(new_node, _CellRange) or new_node.formula:
