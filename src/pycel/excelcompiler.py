@@ -431,7 +431,6 @@ class ExcelCompiler:
                 address = (AddressCell(addr) for addr in flatten(address))
             else:
                 address = flatten(AddressRange(address).resolve_range)
-            address = tuple(address)
             assert len(address) == len(value)
             for addr, val in zip(address, value):
                 self.set_value(addr, val)
@@ -450,8 +449,6 @@ class ExcelCompiler:
         cell_or_range = self.cell_map[address]
 
         if cell_or_range.value != value:  # pragma: no branch
-            # need to be able to 'set' an empty cell, set to not None
-            cell_or_range.value = value
 
             # reset the node + its dependencies
             if not self.cycles:
