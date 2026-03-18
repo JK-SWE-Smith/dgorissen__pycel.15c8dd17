@@ -883,8 +883,6 @@ class ExcelFormula:
             fmt_str = "{0}Eval: {1}" if msg is None else "{0}Eval: {1}\n{2}"
             error_msg = fmt_str.format(trace, python_code, msg)
             getattr(logger, level)(error_msg)
-            if exc is not None:
-                raise exc(error_msg)
             return error_msg
 
         def load_function(excel_formula, name_space):
