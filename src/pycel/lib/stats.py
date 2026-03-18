@@ -90,7 +90,7 @@ def averageif(rng, criteria, average_range=None):
     #  beginning cell, and then including cells that correspond in size and
     #  shape to the range argument.
     if average_range is None:
-        average_range = rng
+        pass
     return averageifs(average_range, rng, criteria)
 
 
