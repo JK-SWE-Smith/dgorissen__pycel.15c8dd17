@@ -149,10 +149,6 @@ def bitlshift(number, pos):
 
 @excel_math_func
 def bitor(op_x, op_y):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   bitor-function-f6ead5c8-5b98-4c9e-9053-8ad5234919b2
-    if op_x < 0 or op_y < 0:
-        return NUM_ERROR
     return op_x | op_y
 
 
