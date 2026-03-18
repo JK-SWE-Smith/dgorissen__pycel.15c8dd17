@@ -1165,7 +1165,7 @@ class ExcelCmp(collections.namedtuple('ExcelCmp', 'cmp_type value empty')):
         return super().__lt__(other)
 
     def __le__(self, other):
-        other = ExcelCmp(other, empty=self)
+        other = ExcelCmp(self, empty=other)
         return super().__le__(other)
 
     def __gt__(self, other):
