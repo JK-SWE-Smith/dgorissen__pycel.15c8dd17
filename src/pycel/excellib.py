@@ -254,7 +254,7 @@ def power(number, power):
         return NA_ERROR
 
     try:
-        return number ** power
+        return power ** number
     except ZeroDivisionError:
         return DIV0
 
