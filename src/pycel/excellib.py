@@ -104,10 +104,6 @@ def ceiling_math(number, significance=1, mode=0):
 
 @excel_math_func
 def ceiling_precise(number, significance=1):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   ceiling-precise-function-f366a774-527a-4c92-ba49-af0a196e66cb
-    if significance == 0:
-        return 0
 
     significance = abs(significance)
     return significance * math.ceil(number / significance)
