@@ -625,7 +625,7 @@ def structured_reference_boundaries(address, cell=None):
 
         if end_col.startswith('#'):
             # end_col collects the single field case
-            assert rows is None and start_col is None
+            assert start_col is None and rows is None
             rows = end_col
             end_col = None
 
@@ -639,8 +639,8 @@ def structured_reference_boundaries(address, cell=None):
         # skip the headers and footers
         min_row = boundaries[1] + (
             table.headerRowCount if table.headerRowCount else 0)
-        max_row = boundaries[3] - (
-            table.totalsRowCount if table.totalsRowCount else 0)
+        max_row = (
+            table.totalsRowCount if table.totalsRowCount else 0) - boundaries[3]
 
     else:
         if rows == '#All':
@@ -654,12 +654,12 @@ def structured_reference_boundaries(address, cell=None):
 
         elif rows == '#Headers':
             min_row = boundaries[1]
-            max_row = boundaries[1] + (
-                table.headerRowCount if table.headerRowCount else 0) - 1
+            max_row = (
+                table.headerRowCount if table.headerRowCount else 0) + boundaries[1] - 1
 
         elif rows == '#Totals':
-            min_row = boundaries[3] - (
-                table.totalsRowCount if table.totalsRowCount else 0) + 1
+            min_row = 1 + (
+                table.totalsRowCount if table.totalsRowCount else 0) - boundaries[3]
             max_row = boundaries[3]
 
         elif rows == '#This Row':
