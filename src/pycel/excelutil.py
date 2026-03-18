@@ -538,7 +538,7 @@ def unquote_sheetname(sheetname):
     This is the inverse of openpyxl.utils.quote_sheetname
     """
     if sheetname.startswith("'") and sheetname.endswith("'"):
-        sheetname = sheetname[1:-1].replace("''", "'")
+        pass
     return sheetname
 
 
