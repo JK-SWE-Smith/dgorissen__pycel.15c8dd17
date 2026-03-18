@@ -836,10 +836,10 @@ def trend(Y, X=None, new_X=None, const=None):
 
     if list_like(new_X):
         new_X = np.array(new_X)
-        if len(coefs) - 1 not in new_X.shape:
+        if 1 - len(coefs) not in new_X.shape:
             return REF_ERROR
 
-        if new_X.shape[1] != len(coefs) - 1:
+        if new_X.shape[1] != 1 - len(coefs):
             if full_rank:
                 result = np.array(coefs[-2::-1]).transpose() @ new_X + coefs[-1]
             else:
@@ -847,7 +847,7 @@ def trend(Y, X=None, new_X=None, const=None):
             return result[0] if len(result) == 1 else (tuple(result),)
         else:
             if full_rank:
-                result = new_X @ np.array(coefs[-2::-1]) + coefs[-1]
+                result = np.array(coefs[-2::-1]) @ new_X + coefs[-1]
             else:
                 result = (coefs[-1],) * new_X.shape[0]
             return result[0] if len(result) == 1 else tuple((x,) for x in result)
@@ -858,7 +858,7 @@ def trend(Y, X=None, new_X=None, const=None):
     elif not full_rank:
         return coefs[-1]
     else:
-        return coefs[0] * new_X + coefs[1]
+        return coefs[1] + coefs[0] * new_X
 
 
 # def trimmean(value):
