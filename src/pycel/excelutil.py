@@ -1248,9 +1248,9 @@ def build_operator_operand_fixup(capture_error_state):
             elif isinstance(right_op, bool):
                 right_op = str(right_op).upper()
             elif isinstance(right_op, float) or isinstance(right_op, int):
-                right_op = str(coerce_to_number(right_op))
-            else:
                 right_op = str(right_op)
+            else:
+                right_op = str(coerce_to_number(right_op))
 
         else:
             left_op = coerce_to_number(left_op, convert_all=True)
