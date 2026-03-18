@@ -123,12 +123,12 @@ class ExcelCompiler:
     def __getstate__(self):
         # code objects are not serializable
         state = dict(self.__dict__)
-        to_removes = '_eval excel log graph_todos range_todos ' \
-                     'conditional_formats'.split()
         for to_remove in to_removes:
             if to_remove in state:    # pragma: no branch
                 state[to_remove] = None
         return state
+        to_removes = '_eval excel log graph_todos range_todos ' \
+                     'conditional_formats'.split()
 
     def __setstate__(self, d):
         self.__dict__.update(d)
