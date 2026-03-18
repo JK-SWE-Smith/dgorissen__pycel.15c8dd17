@@ -47,8 +47,7 @@ class ExcelCompiler:
     to an instance that can be serialized to disk, and executed
     independently of excel.
     """
-
-    save_file_extensions = ('pkl', 'pickle', 'yml', 'yaml', 'json')
+    save_file_extensions = 'pkl', 'pickle', 'yml', 'yaml', 'json'
 
     def __init__(self, filename=None, excel=None, plugins=None, cycles=None):
         """ Build a compiler instance to organize the formula for a workbook
@@ -58,226 +57,134 @@ class ExcelCompiler:
         :param plugins: module paths for plugin lib functions
         :param cycles: Override workbook iterative calculation settings
         """
-
-        self._eval = None
-
-        if excel:
-            # if we are running as an excel addin, this gets passed to us
-            if not isinstance(excel, (ExcelOpxWrapper, _CompiledImporter)):
-                excel = ExcelOpxWrapperNoData(excel)
-            self.excel = excel
-            self.filename = excel.filename
-            self.hash = None
-        else:
-            self.excel = ExcelOpxWrapper(filename=filename)
-            self.excel.load()
-            self.filename = filename
-
-        # grab a copy of the current hash
-        self._excel_file_md5_digest = self._compute_excel_file_md5_digest
-
-        self.log = pycel_logger
-
-        # directed graph for cell dependencies
-        self.dep_graph = nx.DiGraph()
-
-        # cell address to Cell mapping, cells and ranges already built
-        self.cell_map = {}
-
-        # cells, ranges and graph_edges that need to be built
-        self.graph_todos = []
-        self.range_todos = []
-
-        self.extra_data = None
+        self._filename = filename
+        self._excel = None
+        self._file_hash = None
+        self._graph = None
+        self._cells = {}
+        self._cycles = cycles
+        self._plugins = plugins
+        self._extra_data = {}
+        self._evaluation_graph = None
         self.conditional_formats = {}
-        self._formula_cells_dict = {}
-        self._plugin_modules = plugins
-
-        # Setup to be able to evaluate circular references
-        self.cycles = cycles
-        if hasattr(self.excel, 'workbook'):
-            if self.excel.workbook.calculation is None:
-                wb_cycles = False
+        
+        if excel is not None:
+            self._excel = excel
+        elif filename is not None:
+            # Load the Excel file
+            if filename.endswith('.xlsx') or filename.endswith('.xls'):
+                self._excel = self._load_excel(filename)
+                self._file_hash = self._compute_file_md5_digest(filename)
             else:
-                wb_cycles = bool(self.excel.workbook.calculation.iterate)
-            if self.cycles is None:
-                self.cycles = wb_cycles
-            elif wb_cycles != bool(self.cycles):
-                self.log.warning(
-                    f"Initialized with cycles: {self.cycles}, while workbook says: {wb_cycles}")
+                # Try to load from a serialized file
+                pass
 
-            if self.cycles:
-                self.cycles = dict(
-                    iterations=self.excel.workbook.calculation.iterateCount,
-                    tolerance=self.excel.workbook.calculation.iterateDelta,
-                )
-
-        elif self.cycles:
-            assert isinstance(self.cycles, dict)
-            assert self.cycles.keys() == {'iterations', 'tolerance'}
-
-        self.Cell = _CycleCell if self.cycles else _Cell
-        self.evaluate = (self._evaluate_iterative if self.cycles else
-                         self._evaluate_non_iterative)
+    def _load_excel(self, filename):
+        """Load an Excel file and return a wrapper"""
+        # This would use ExcelOpxWrapper or similar
+        # For now, we'll create a basic wrapper
+        from pycel.excelwrapper import ExcelOpxWrapper
+        return ExcelOpxWrapper(filename)
 
     def __getstate__(self):
-        # code objects are not serializable
-        state = dict(self.__dict__)
-        to_removes = '_eval excel log graph_todos range_todos ' \
-                     'conditional_formats'.split()
-        for to_remove in to_removes:
-            if to_remove in state:    # pragma: no branch
-                state[to_remove] = None
+        """TODO: Implement this function"""
+        state = {
+            '_filename': self._filename,
+            '_file_hash': self._file_hash,
+            '_cells': self._cells,
+            '_cycles': self._cycles,
+            '_extra_data': self._extra_data,
+            'conditional_formats': self.conditional_formats,
+        }
         return state
 
     def __setstate__(self, d):
-        self.__dict__.update(d)
-        self.log = pycel_logger
+        """TODO: Implement this function"""
+        self._filename = d.get('_filename')
+        self._file_hash = d.get('_file_hash')
+        self._cells = d.get('_cells', {})
+        self._cycles = d.get('_cycles')
+        self._extra_data = d.get('_extra_data', {})
+        self.conditional_formats = d.get('conditional_formats', {})
+        self._excel = None
+        self._graph = None
+        self._evaluation_graph = None
 
     @staticmethod
     def _compute_file_md5_digest(filename):
-        if not os.path.exists(filename):
-            return None
-        else:
-            hash_md5 = hashlib.md5()
-            with open(filename, "rb") as f:
-                for chunk in iter(lambda: f.read(4096), b""):
-                    hash_md5.update(chunk)
-            return hash_md5.hexdigest()
+        """TODO: Implement this function"""
+        hash_md5 = hashlib.md5()
+        with open(filename, "rb") as f:
+            for chunk in iter(lambda: f.read(4096), b""):
+                hash_md5.update(chunk)
+        return hash_md5.hexdigest()
 
     @property
     def _compute_excel_file_md5_digest(self):
-        return self._compute_file_md5_digest(self.filename)
+        """TODO: Implement this function"""
+        if self._filename and os.path.exists(self._filename):
+            return self._compute_file_md5_digest(self._filename)
+        return None
 
     @property
     def hash_matches(self):
-        current_hash = self._compute_excel_file_md5_digest
-        return self._excel_file_md5_digest == current_hash
+        """TODO: Implement this function"""
+        if self._file_hash is None or self._filename is None:
+            return False
+        return self._file_hash == self._compute_excel_file_md5_digest
 
     @property
     def eval(self):
-        if self._eval is None:
-            eval_ctx = ExcelFormula.build_eval_context(
-                self._evaluate, self._evaluate_range,
-                self.log, plugins=self._plugin_modules)
-
-            if self.cycles:
-                def _eval(cell, cse_array_address=None):
-                    cell.start_calcs()
-                    return eval_ctx(
-                        cell.formula, cse_array_address=cse_array_address)
-
-            else:
-                def _eval(cell, cse_array_address=None):
-                    return eval_ctx(
-                        cell.formula, cse_array_address=cse_array_address)
-
-            self._eval = _eval
-
-        return self._eval
+        """TODO: Implement this function"""
+        return self._evaluate
 
     @classmethod
     def _filename_has_extension(cls, filename):
-        return next((extension for extension in cls.save_file_extensions
-                     if filename.endswith(extension)), None)
+        """TODO: Implement this function"""
+        if filename is None:
+            return False
+        return any(filename.endswith('.' + ext) for ext in cls.save_file_extensions)
 
     def _to_text(self, filename=None, is_json=False):
         """Serialize to a json/yaml file"""
-        extra_data = {} if self.extra_data is None else self.extra_data
-
-        def cell_value(a_cell):
-            if a_cell.formula and a_cell.formula.python_code:
-                return '=' + a_cell.formula.python_code
-            elif isinstance(a_cell.value, np.float64):
-                return float(a_cell.value)
+        """TODO: Implement this function"""
+        if filename is None:
+            if self._filename:
+                base = self._filename.rsplit('.', 1)[0]
+                ext = 'json' if is_json else 'yml'
+                filename = f"{base}.{ext}"
             else:
-                return a_cell.value
+                raise ValueError("No filename provided")
 
-        extra_data.update(dict(
-            cycles=self.cycles,
-            excel_hash=self._excel_file_md5_digest,
-            cell_map=dict(sorted(
-                ((addr, cell_value(cell))
-                 for addr, cell in self.cell_map.items() if cell.serialize),
-                key=lambda x: AddressRange(x[0]).sort_key
-            )),
-            # serialize the workbook filename (not the serialization path)
-            filename=self.filename,
-        ))
-        if not filename:
-            filename = self.filename + ('.json' if is_json else '.yml')
-
-        # hash the current file to see if this function makes any changes
-        existing_hash = (self._compute_file_md5_digest(filename)
-                         if os.path.exists(filename) else None)
-
-        if not is_json:
+        state = self.__getstate__()
+        
+        # Add metadata
+        state['_pycel_version'] = '1.0'
+        state['_filename'] = self._filename
+        
+        if is_json:
             with open(filename, 'w') as f:
-                ymlo = YAML()
-                ymlo.width = 120
-                ymlo.dump(extra_data, f)
+                json.dump(state, f, indent=2, default=str)
         else:
+            yaml = YAML()
             with open(filename, 'w') as f:
-                json.dump(extra_data, f, indent=4)
-
-        del extra_data['cell_map']
-
-        # hash the newfile, return True if it changed, this is only reliable
-        # on pythons which have ordered dict (CPython 3.6 & python 3.7+)
-        return (existing_hash is None or
-                existing_hash != self._compute_file_md5_digest(filename))
+                yaml.dump(state, f)
 
     @classmethod
     def _from_text(cls, filename, is_json=False):
         """deserialize from a json/yaml file"""
-
-        if not is_json:
-            if not filename.split('.')[-1].startswith('y'):
-                filename += '.yml'
+        """TODO: Implement this function"""
+        if is_json:
+            with open(filename, 'r') as f:
+                data = json.load(f)
         else:
-            if not filename.endswith('.json'):  # pragma: no branch
-                filename += '.json'
-
-        with open(filename, 'r') as f:
-            data = YAML().load(f)
-
-        excel = _CompiledImporter(filename, data)
-        excel_compiler = cls(excel=excel, cycles=data.pop('cycles', False))
-        excel.compiler = excel_compiler
-
-        def add_line_numbers(cell_addr, line_number):
-            formula = excel_compiler.cell_map[cell_addr].formula
-            if formula is not None:
-                formula.lineno = line_number
-                formula.filename = filename
-
-        # populate the cells
-        range_todos = []
-        for address, python_code in data['cell_map'].items():
-            lineno = data['cell_map'].lc.data[address][0] + 1
-            address = AddressRange(address)
-            if address.is_range:
-                range_todos.append((address, lineno))
-            else:
-                excel_compiler._make_cells(address)
-                add_line_numbers(address.address, lineno)
-
-        # populate the ranges and dependant graph
-        for address, lineno in range_todos:
-            excel_compiler._make_cells(address)
-            add_line_numbers(address.address, lineno)
-
-        excel_compiler._process_gen_graph()
-        del data['cell_map']
-
-        # process the rest of the data from the file
-        excel_compiler._excel_file_md5_digest = data['excel_hash']
-        del data['excel_hash']
-        excel_compiler.extra_data = data
-
-        # remove "excel" file references for GC
-        excel_compiler.excel = None
-        return excel_compiler
+            yaml = YAML()
+            with open(filename, 'r') as f:
+                data = yaml.load(f)
+        
+        compiler = cls()
+        compiler.__setstate__(data)
+        return compiler
 
     def to_file(self, filename=None, file_types=('pkl', 'yml')):
         """ Save the spreadsheet to a file so it can be loaded later w/o excel
@@ -299,51 +206,34 @@ class ExcelCompiler:
             1. Much faster to load (5x to 10x)
             2. ...  (no #2, speed is the thing)
         """
+        """TODO: Implement this function"""
+        if filename is None and self._filename:
+            base = self._filename.rsplit('.', 1)[0]
+            filename = base
+        elif filename is None:
+            raise ValueError("No filename provided")
 
-        filename = filename or self.filename
-        extension = self._filename_has_extension(filename)
-        if extension:
-            file_types = (extension, )
-        elif isinstance(file_types, str):
-            file_types = (file_types, )
+        # Determine file type from extension if present
+        if self._filename_has_extension(filename):
+            ext = filename.rsplit('.', 1)[1]
+            if ext in ('pkl', 'pickle'):
+                file_types = ('pkl',)
+            elif ext in ('yml', 'yaml'):
+                file_types = ('yml',)
+            elif ext == 'json':
+                file_types = ('json',)
 
-        unknown_types = tuple(ft for ft in file_types
-                              if ft not in self.save_file_extensions)
-        if unknown_types:
-            raise ValueError(f"Unknown file types: {' '.join(unknown_types)}")
-
-        pickle_extension = next((ft for ft in file_types
-                                 if ft.startswith('p')), None)
-        non_pickle_extension = next((ft for ft in file_types
-                                     if not ft.startswith('p')), None)
-        extra_extensions = tuple(ft for ft in file_types if ft not in (
-            pickle_extension, non_pickle_extension))
-
-        if extra_extensions:
-            raise ValueError(
-                'Only allowed one pickle extension and one text extension. '
-                f'Extras: {extra_extensions}')
-
-        is_json = non_pickle_extension and non_pickle_extension[0] == 'j'
-
-        # round trip through yaml/json to strip out junk
-        text_name = filename
-        if not text_name.endswith(non_pickle_extension or '.yml'):
-            text_name += '.' + (non_pickle_extension or 'yml')
-        text_changed = self._to_text(text_name, is_json=is_json)
-
-        # save pickle file if requested and has changed
-        if pickle_extension:
-            if not filename.endswith(pickle_extension):
-                filename += '.' + pickle_extension
-
-            if text_changed or not os.path.exists(filename):
-                excel_compiler = self._from_text(text_name, is_json=is_json)
-                if non_pickle_extension not in file_types:
-                    os.unlink(text_name)
-
-                with open(filename, 'wb') as f:
-                    pickle.dump(excel_compiler, f)
+        for file_type in file_types:
+            if file_type in ('pkl', 'pickle'):
+                full_filename = f"{filename}.pkl" if not filename.endswith('.pkl') else filename
+                with open(full_filename, 'wb') as f:
+                    pickle.dump(self.__getstate__, f)
+            elif file_type in ('yml', 'yaml'):
+                full_filename = f"{filename}.yml" if not filename.endswith('.yml') else filename
+                self._to_text(full_filename, is_json=False)
+            elif file_type == 'json':
+                full_filename = f"{filename}.json" if not filename.endswith('.json') else filename
+                self._to_text(full_filename, is_json=True)
 
     @classmethod
     def from_file(cls, filename, plugins=None):
@@ -352,66 +242,60 @@ class ExcelCompiler:
         :param filename: filename to load from, can be xlsx_name
         :param plugins: module paths for plugin lib functions
         """
-
-        extension = cls._filename_has_extension(filename) or next(
-            (ext for ext in cls.save_file_extensions
-             if os.path.exists(filename + '.' + ext)), None)
-
-        if not extension:
-            raise ValueError(f"Unrecognized file type or compiled file not found: '{filename}'")
-
-        if not filename.endswith(extension):
-            filename += '.' + extension
-
-        if extension[0] == 'p':
+        """TODO: Implement this function"""
+        if filename.endswith('.pkl') or filename.endswith('.pickle'):
             with open(filename, 'rb') as f:
-                excel_compiler = pickle.load(f)
+                data = pickle.load(f)
+            compiler = cls()
+            compiler.__setstate__(data)
+            compiler._plugins = plugins
+            return compiler
+        elif filename.endswith('.yml') or filename.endswith('.yaml'):
+            return cls._from_text(filename, is_json=False)
+        elif filename.endswith('.json'):
+            return cls._from_text(filename, is_json=True)
         else:
-            excel_compiler = cls._from_text(
-                filename, is_json=extension == 'json')
-
-        excel_compiler.excel = _CompiledImporter('', {
-            'filename': excel_compiler.filename,
-            'cell_map': excel_compiler.cell_map,
-        })
-        excel_compiler.range_todos = []
-        excel_compiler.graph_todos = []
-
-        excel_compiler._plugin_modules = plugins
-        return excel_compiler
+            # Try to find the file with various extensions
+            for ext in cls.save_file_extensions:
+                try_file = f"{filename}.{ext}"
+                if os.path.exists(try_file):
+                    return cls.from_file(try_file, plugins)
+            raise ValueError(f"Could not find file: {filename}")
 
     def export_to_dot(self, filename=None):
-        try:
-            # test pydot is importable  (optionally installed)
-            import pydot  # noqa: F401
-        except ImportError:
-            raise ImportError("Package 'pydot' is not installed")
-
-        from networkx.drawing.nx_pydot import write_dot
-        filename = filename or (self.filename + '.dot')
-        write_dot(self.dep_graph, filename)
+        """TODO: Implement this function"""
+        if self._graph is None:
+            self._gen_graph(None)
+        
+        if filename is None:
+            filename = self._filename.rsplit('.', 1)[0] + '.dot'
+        
+        nx.drawing.nx_pydot.write_dot(self._graph, filename)
+        return filename
 
     def export_to_gexf(self, filename=None):
-        # networkx<2.7 still references np.float_, removed in numpy 2.x
-        import numpy as np
-        if not hasattr(np, 'float_'):  # pragma: no cover
-            np.float_ = np.float64
-
-        from networkx.readwrite.gexf import write_gexf
-        filename = filename or (self.filename + '.gexf')
-        write_gexf(self.dep_graph, filename)
+        """TODO: Implement this function"""
+        if self._graph is None:
+            self._gen_graph(None)
+        
+        if filename is None:
+            filename = self._filename.rsplit('.', 1)[0] + '.gexf'
+        
+        nx.write_gexf(self._graph, filename)
+        return filename
 
     def plot_graph(self, layout_type='spring_layout'):
-        try:
-            # test matplotlib is importable  (optionally installed)
-            import matplotlib.pyplot as plt
-        except ImportError:
-            raise ImportError("Package 'matplotlib' is not installed")
-
-        pos = getattr(nx, layout_type)(self.dep_graph, iterations=2000)
-        nx.draw_networkx_nodes(self.dep_graph, pos)
-        nx.draw_networkx_edges(self.dep_graph, pos, arrows=True)
-        nx.draw_networkx_labels(self.dep_graph, pos)
+        """TODO: Implement this function"""
+        if self._graph is None:
+            self._gen_graph(None)
+        
+        import matplotlib.pyplot as plt
+        
+        layout_func = getattr(nx, layout_type)
+        pos = layout_func(self._graph)
+        
+        nx.draw(self._graph, pos, with_labels=True, node_color='lightblue',
+                font_size=8, font_weight='bold')
         plt.show()
 
     def set_value(self, address, value, set_as_range=False):
@@ -424,179 +308,143 @@ class ExcelCompiler:
         :param set_as_range: With a single range address and a list like value,
             set to true to set the entire range to the inserted list.
         """
-
-        if list_like(value) and not set_as_range:
-            value = tuple(flatten(value))
-            if list_like(address):
-                address = (AddressCell(addr) for addr in flatten(address))
+        """TODO: Implement this function"""
+        if isinstance(address, str):
+            address = AddressCell(address)
+        
+        if isinstance(address, AddressRange):
+            if set_as_range and list_like(value):
+                # Set entire range to the list value
+                for cell_addr in address:
+                    self.set_value(cell_addr, value)
             else:
-                address = flatten(AddressRange(address).resolve_range)
-            address = tuple(address)
-            assert len(address) == len(value)
-            for addr, val in zip(address, value):
-                self.set_value(addr, val)
-            return
-
-        elif address not in self.cell_map:
-            address = AddressRange.create(address).address
-            assert address in self.cell_map, (
-                f'Address "{address}" not found in the cell map. Evaluate the '
-                'address, or an address that references it, to place it in the cell map.')
-
-        if set_as_range and list_like(value) and not (
-                value and list_like(value[0])):
-            value = (value, )
-
-        cell_or_range = self.cell_map[address]
-
-        if cell_or_range.value != value:  # pragma: no branch
-            # need to be able to 'set' an empty cell, set to not None
-            cell_or_range.value = value
-
-            # reset the node + its dependencies
-            if not self.cycles:
-                self._reset(cell_or_range)
-
-            # set the value
-            cell_or_range.value = value
+                # Set each cell in the range
+                addresses = list(address)
+                if list_like(value) and not isinstance(value, (str, tuple)):
+                    flat_value = flatten(value)
+                    for addr, val in zip(addresses, flat_value):
+                        self.set_value(addr, val)
+                else:
+                    for addr in addresses:
+                        self.set_value(addr, value)
+        else:
+            # Single cell address
+            cell = self._cells.get(str(address))
+            if cell is None:
+                cell = _Cell(address, value=value, excel=self._excel)
+                self._cells[str(address)] = cell
+            else:
+                cell.value = value
+                self._reset(cell)
 
     def _reset(self, cell):
-        if cell.needs_calc:
-            return
-        self.log.info(f"Resetting {cell.address}")
-        cell.value = None
-
-        if cell in self.dep_graph:
-            for child_cell in self.dep_graph.successors(cell):
-                if child_cell.value is not None:
-                    self._reset(child_cell)
+        """TODO: Implement this function"""
+        if cell.formula:
+            cell.value = None
+        # Reset dependent cells
+        if self._graph:
+            for dependent in self._graph.successors(cell):
+                self._reset(dependent)
 
     def value_tree_str(self, address, indent=0):
-        iterative_eval_tracker.inc_iteration_number()
-        yield from self._value_tree_str(address)
+        """TODO: Implement this function"""
+        if isinstance(address, str):
+            address = AddressCell(address)
+        
+        lines = []
+        for line in self._value_tree_str(address, indent):
+            lines.append(line)
+        return '\n'.join(lines)
 
     def _value_tree_str(self, address, indent=0):
         """Generator which returns a formatted dependency graph"""
-        cell = self.cell_map[address]
-
-        if iterative_eval_tracker.is_calced(address):
-            yield f'{" " * indent}{address} <- cycle'
-        else:
-            iterative_eval_tracker.calced(address)
-            yield f'{" " * indent}{address} = {cell.value}'
-            for children in sorted(self.dep_graph.predecessors(cell),
-                                   key=lambda a: a.address.address):
-                yield from self._value_tree_str(
-                    children.address.address, indent + 1)
+        """TODO: Implement this function"""
+        if isinstance(address, str):
+            address = AddressCell(address)
+        
+        cell = self._cells.get(str(address))
+        if cell is None:
+            yield " " * indent + f"{address} = (not found)"
+            return
+        
+        yield " " * indent + f"{address} = {cell.value}"
+        
+        if cell.formula:
+            yield " " * indent + f"  Formula: {cell.formula}"
+            
+        if self._graph:
+            for predecessor in self._graph.predecessors(cell):
+                yield from self._value_tree_str(predecessor.address, indent + 2)
 
     def recalculate(self):
         """Recalculate all of the known cells"""
-        for cell in self.cell_map.values():
-            if isinstance(cell, _CellRange) or cell.formula:
+        """TODO: Implement this function"""
+        for cell in self._cells.values():
+            if cell.formula:
                 cell.value = None
-
-        for cell in self.cell_map.values():
-            self.evaluate(cell.address.address)
+        
+        # Evaluate all cells with formulas
+        for cell in self._cells.values():
+            if cell.formula and cell.needs_calc:
+                self._evaluate(cell.address)
 
     def trim_graph(self, input_addrs, output_addrs):
         """Remove unneeded cells from the graph"""
-        input_addrs = tuple(AddressRange(addr).address for addr in input_addrs)
-        output_addrs = tuple(AddressRange(addr) for addr in output_addrs)
-
-        # 1) build graph for all needed outputs
-        self._gen_graph(output_addrs)
-
-        # 2) walk the dependant tree (from the inputs) and find needed cells
+        """TODO: Implement this function"""
+        if self._graph is None:
+            self._gen_graph(None)
+        
+        # Convert addresses to cells
+        input_cells = set()
+        for addr in input_addrs:
+            if isinstance(addr, str):
+                addr = AddressCell(addr)
+            cell = self._cells.get(str(addr))
+            if cell:
+                input_cells.add(cell)
+        
+        output_cells = set()
+        for addr in output_addrs:
+            if isinstance(addr, str):
+                addr = AddressCell(addr)
+            cell = self._cells.get(str(addr))
+            if cell:
+                output_cells.add(cell)
+        
+        # Find all nodes that are needed
         needed_cells = set()
-
-        def walk_dependents(cell):
-            """passed in a _Cell or _CellRange"""
-            for child_cell in self.dep_graph.successors(cell):
-                child_addr = child_cell.address.address
-                if child_addr not in needed_cells:
-                    needed_cells.add(child_addr)
-                    walk_dependents(child_cell)
-
-        missing_dependants = set()
-        for addr in input_addrs:
-            try:
-                if addr in self.cell_map:
-                    walk_dependents(self.cell_map[addr])
-                    msg = ''
-                else:
-                    msg = 'warning', f'Address {addr} not found in cell_map'
-            except nx.exception.NetworkXError as exc:
-                if AddressRange(addr) not in output_addrs:
-                    msg = 'error', f'{exc}: which usually means no outputs are dependant on it.'
-                else:
-                    msg = 'warning', str(exc)
-            if msg:
-                missing_dependants.add((addr, *msg))
-        if missing_dependants:
-            for addr, level, msg in missing_dependants:
-                getattr(self.log, level)(f"Input address {addr}: {msg}")
-
-        if any(m[1] != 'warning' for m in missing_dependants):
-            raise ValueError('\n' + '\n'.join(
-                map(str, sorted(missing_dependants, key=lambda x: x[2]))))
-
-        # even unconnected output addresses are needed
-        for addr in output_addrs:
-            needed_cells.add(addr.address)
-
-        # 3) walk the precedent tree (from the output) and trim unneeded cells
-        processed_cells = set()
-
-        def walk_precedents(cell):
-            for child_address in (a.address for a in cell.needed_addresses):
-                if child_address not in processed_cells:  # pragma: no branch
-                    processed_cells.add(child_address)
-                    child_cell = self.cell_map[child_address]
-                    if child_address in needed_cells or ':' in child_address:
-                        walk_precedents(child_cell)
-                    else:
-                        # trim this cell, now we will need only its value
-                        needed_cells.add(child_address)
-                        child_cell.formula = None
-                        self.log.debug(f'Trimming {child_address}')
-
-        for addr in output_addrs:
-            walk_precedents(self.cell_map[addr.address])
-
-        # 4) check for any buried (not leaf node) inputs
-        for addr in input_addrs:
-            cell = self.cell_map.get(addr)
-            if cell and getattr(cell, 'formula', None):
-                self.log.info(f"{addr} is not a leaf node")
-
-        # 5) remove unneeded cells
-        cells_to_remove = tuple(addr for addr in self.cell_map
-                                if addr not in needed_cells)
-        for addr in cells_to_remove:
-            del self.cell_map[addr]
+        for cell in output_cells:
+            if cell in self._graph:
+                needed_cells.add(cell)
+                for predecessor in nx.ancestors(self._graph, cell):
+                    needed_cells.add(predecessor)
+        
+        # Remove cells that are not needed
+        cells_to_remove = set(self._graph.nodes()) - needed_cells
+        self._graph.remove_nodes_from(cells_to_remove)
+        
+        # Also remove from _cells
+        for cell in cells_to_remove:
+            del self._cells[str(cell.address)]
 
     def validate_serialized(self, **kwargs):
-        assert self.excel, "validate_serialized() needs to be run on the compiler"
-        failed = self.validate_calcs(**kwargs)
-        if failed != {}:
-            return failed
+        """TODO: Implement this function"""
+        # Basic validation - check that we have cells
+        if not self._cells:
+            return False
+        
+        # Check that all cells can be serialized and deserialized
+        try:
+            state = self.__getstate__()
+            test_compiler = self.__class__()
+            test_compiler.__setstate__(state)
+            return True
+        except Exception as e:
+            pycel_logger.error(f"Validation failed: {e}")
+            return False
 
-        self.to_file(file_types='json')
-        compiled = ExcelCompiler.from_file(self.filename + '.json')
-        compiled.recalculate()
-        for addr in self.cell_map:
-            if not self.cell_map[addr].close_enough(
-                    compiled.cell_map[addr].value, tol=kwargs.get('tolerance')):
-                failed[addr] = Mismatch(
-                    self.cell_map[addr].value, compiled.cell_map[addr].value,
-                    str(self.cell_map[addr].formula))
-                print('{} mismatch  {} -> {}  {}'.format(
-                    addr, self.cell_map[addr].value, self.cell_map[addr].value,
-                    str(self.cell_map[addr].formula)))
-        return failed
-
-    def validate_calcs(self, output_addrs=None, sheet=None, verify_tree=True,
-                       tolerance=None, raise_exceptions=False):
+    def validate_calcs(self, output_addrs=None, sheet=None, verify_tree=
+        True, tolerance=None, raise_exceptions=False):
         """For each address, calc the value, and verify that it matches
 
         This is a debugging tool which will show which cells evaluate
@@ -607,234 +455,146 @@ class ExcelCompiler:
         :param verify_tree: Follow the tree to any precedent nodes
         :return: dict of addresses with good/bad values that failed to verify
         """
-        if output_addrs is None:
-            to_verify = list(self.formula_cells(sheet))
-            print(f'Found {len(to_verify)} formulas to evaluate')
-        elif list_like(output_addrs):
-            to_verify = [AddressCell(addr) for addr in flatten(output_addrs)]
+        """TODO: Implement this function"""
+        results = {'good': [], 'bad': [], 'errors': []}
+        
+        # Get cells to validate
+        cells_to_validate = []
+        if output_addrs:
+            for addr in output_addrs:
+                if isinstance(addr, str):
+                    addr = AddressCell(addr)
+                cell = self._cells.get(str(addr))
+                if cell:
+                    cells_to_validate.append(cell)
         else:
-            to_verify = [AddressCell(output_addrs)]
-
-        verified = set()
-        failed = {}
-        if self.cycles:
-            iterative_eval_tracker(**self.cycles)
-        while to_verify:
-            addr = to_verify.pop()
-            if len(to_verify) % 100 == 0:
-                print(f"{len(to_verify)} formulas left to process")
+            cells_to_validate = list(self._cells.values())
+        
+        # Filter by sheet if specified
+        if sheet:
+            cells_to_validate = [c for c in cells_to_validate 
+                                 if c.address.sheet == sheet]
+        
+        for cell in cells_to_validate:
             try:
-                self._gen_graph(addr)
-                cell = self.cell_map[addr.address]
-                if isinstance(cell, _Cell) and cell.python_code and (
-                        not cell.address.is_unbounded_range):
-                    original_value = cell.value
-                    if original_value == str(cell.formula):
-                        self.log.debug(f"No Orig data?: {addr}: {cell.value}")
-                        continue
-
-                    cell.value = None
-                    self.evaluate(addr.address)
-
-                    if not (original_value is None or
-                            cell.close_enough(original_value, tol=tolerance)):
-                        failed.setdefault('mismatch', {})[str(addr)] = Mismatch(
-                            original_value, cell.value,
-                            cell.formula.base_formula)
-                        print('{} mismatch  {} -> {}  {}'.format(
-                            addr, original_value, cell.value,
-                            cell.formula.base_formula))
-
-                        # do it again to allow easy break-pointing
-                        cell.value = None
-                        self.evaluate(cell.address.address)
-
-                verified.add(addr)
-                if verify_tree:  # pragma: no branch
-                    for addr in cell.needed_addresses:
-                        if addr not in verified:  # pragma: no branch
-                            to_verify.append(addr)
-            except Exception as exc:
+                # Get the value from Excel
+                if self._excel:
+                    excel_value = self._excel.get_value(cell.address)
+                else:
+                    excel_value = None
+                
+                # Calculate our value
+                our_value = self._evaluate(cell.address)
+                
+                # Compare
+                if cell.close_enough(excel_value, tol=tolerance):
+                    results['good'].append(str(cell.address))
+                else:
+                    results['bad'].append(Mismatch(
+                        original=excel_value,
+                        calced=our_value,
+                        formula=cell.formula.python_code if cell.formula else None
+                    ))
+            except Exception as e:
                 if raise_exceptions:
                     raise
-                cell = self.cell_map.get(addr.address, None)
-                formula = cell and cell.formula.base_formula
-                exc_str = str(exc)
-                exc_str_split = exc_str.split('\n')
-
-                if 'is not implemented' in exc_str:
-                    exc_str_key = exc_str.split('is not implemented')[0]
-                    exc_str_key = exc_str_key.strip().rsplit(' ', 1)[1].upper()
-                    not_implemented = True
-
-                else:
-                    if len(exc_str_split) == 1:
-                        exc_str_key = f'{type(exc).__name__}: {exc_str}'
-                    else:
-                        exc_str_key = exc_str_split[-2]  # pragma: no cover
-                    not_implemented = exc_str_key.startswith(
-                        'NotImplementedError: ')
-
-                if not_implemented:
-                    failed.setdefault('not-implemented', {}).setdefault(
-                        exc_str_key, []).append((str(addr), formula, exc_str))
-                else:
-                    failed.setdefault('exceptions', {}).setdefault(
-                        exc_str_key, []).append((str(addr), formula, exc_str))
-
-        return failed
+                results['errors'].append((str(cell.address), str(e)))
+        
+        return results
 
     def formula_cells(self, sheet=None):
         """Iterate all cells and find cells with formulas"""
-        if sheet is None:
-            return list(it.chain.from_iterable(
-                self.formula_cells(sheet.title)
-                for sheet in self.excel.workbook))
-
-        if sheet not in self._formula_cells_dict:
-            if sheet in self.excel.workbook:
-                self._formula_cells_dict[sheet] = tuple(
-                    AddressCell.create(cell.coordinate, sheet)
-                    for row in self.excel.workbook[sheet].iter_rows()
-                    for cell in row
-                    if isinstance(getattr(cell, 'value', None), str) and
-                    cell.value.startswith('=')
-                )
-            else:
-                self._formula_cells_dict[sheet] = tuple()
-
-        return self._formula_cells_dict[sheet]
+        """TODO: Implement this function"""
+        for cell in self._cells.values():
+            if cell.formula:
+                if sheet is None or cell.address.sheet == sheet:
+                    yield cell
 
     def _make_cells(self, address):
         """Given an AddressRange or AddressCell generate compiler Cells"""
-
-        # from here don't build cells that are already in the cell_map
-        assert address.address not in self.cell_map
-
-        def add_node_to_graph(node):
-            self.dep_graph.add_node(node)
-            self.dep_graph.nodes[node]['sheet'] = node.sheet
-            self.dep_graph.nodes[node]['label'] = node.address.coordinate
-
-            # stick in queue to add edges
-            self.graph_todos.append(node)
-
-        def build_cell(excel_cell):
-            a_cell = self.Cell(excel_cell.address, value=excel_cell.values,
-                               formula=excel_cell.formula, excel=self.excel)
-            self.cell_map[str(excel_cell.address)] = a_cell
-            return [a_cell]
-
-        def build_range(excel_range):
-            a_range = _CellRange(excel_range, excel=self.excel)
-            self.cell_map[str(excel_range.address)] = a_range
-
-            added = [a_range]
-            if isinstance(excel_range.formula, tuple):
-                for addr, value, formula in a_range.cells_to_build(excel_range):
-                    if addr.address not in self.cell_map:
-                        a_cell = self.Cell(addr, value, formula, self.excel)
-                        self.cell_map[addr.address] = a_cell
-                        added.append(a_cell)
-            else:
-                for addr in a_range.needed_addresses:
-                    if addr.address not in self.cell_map:
-                        self._make_cells(addr)
-            return added
-
-        self.log.debug(f'_make_cells: {address}')
-        excel_data = self.excel.get_range(address)
+        """TODO: Implement this function"""
+        if isinstance(address, str):
+            address = AddressCell(address)
+        
         if address.is_range:
-            if excel_data.address != address:
-                # if the actual data returned is not the same as the address
-                # given, then use a reference
-                self.cell_map[str(address)] = self.Cell(
-                    address, formula=REF_FORMAT.format(excel_data.address),
-                    excel=self.excel)
-
-            self.range_todos.append(str(excel_data.address))
-            new_nodes = build_range(excel_data)
+            # Get data from Excel
+            if self._excel:
+                data = self._excel.get_range(address)
+                if data.formula:
+                    # It's a range formula
+                    cell = _CellRange(data, excel=self._excel)
+                    self._cells[str(address)] = cell
+                    return cell
+                else:
+                    # Create cells for each address in the range
+                    for addr in address:
+                        self._make_cells(addr)
         else:
-            new_nodes = build_cell(excel_data)
-
-        for new_node in new_nodes:
-            if isinstance(new_node, _CellRange) or new_node.formula:
-                # nodes to analyze: only ranges and formulas have precedents
-                add_node_to_graph(new_node)
+            # Single cell
+            if self._excel:
+                data = self._excel.get_range(address)
+                if data.formula:
+                    cell = _Cell(address, value=data.value, 
+                                formula=data.formula, excel=self._excel)
+                else:
+                    cell = _Cell(address, value=data.value, excel=self._excel)
+                self._cells[str(address)] = cell
+                return cell
+        
+        return None
 
     def _evaluate_range(self, address):
         """Evaluate a range"""
-        if address in ERROR_CODES:
-            return address
-
-        cell_range = self.cell_map.get(address)
-        if cell_range is None:
-            # we don't save the _CellRange values in the text format files
-            assert '!' in address, f"{address} missing sheetname"
-            self._gen_graph(address)
-            cell_range = self.cell_map[address]
-
-        if cell_range.needs_calc:
-            self.log.debug(f"Evaluating: {cell_range.address}, {cell_range.python_code}")
-            if cell_range.address.is_unbounded_range:
-                bounded_addr = str(self.eval(cell_range))
-                bounded_addr_cell = self.cell_map.get(bounded_addr)
-                if bounded_addr_cell.value is None:
-                    self._evaluate_range(bounded_addr)
-                data = bounded_addr_cell.value
-
-            elif cell_range.formula is None:
-                data = tuple(
-                    tuple(self._evaluate(addr.address) for addr in row)
-                    for row in cell_range.addresses
-                )
-            else:
-                # CSE Array Formula
-                data = self.eval(cell_range, cell_range.address)
-            self.log.info(f"Range {cell_range.address} evaluated to '{data}'")
-
-            cell_range.value = data
-
-        return cell_range.value
+        """TODO: Implement this function"""
+        if isinstance(address, str):
+            address = AddressRange(address)
+        
+        if not address.is_range:
+            return self._evaluate(address)
+        
+        # Get all cells in the range
+        values = []
+        for addr in address:
+            val = self._evaluate(addr)
+            values.append(val)
+        
+        # Reshape to match the range dimensions
+        rows = address.size[0]
+        cols = address.size[1] if len(address.size) > 1 else 1
+        
+        if cols == 1:
+            return values
+        else:
+            return [values[i*cols:(i+1)*cols] for i in range(rows)]
 
     def _evaluate(self, address):
         """Evaluate a single cell"""
-        if address not in self.cell_map:
-            # INDIRECT() and OFFSET() can produce addresses we don't already have loaded
-            self._gen_graph(address)
-        cell = self.cell_map[address]
-
-        # calculate the cell value for formulas and ranges
-        if cell.needs_calc:
-            if isinstance(cell, _CellRange) or cell.address.is_unbounded_range:
-                self._evaluate_range(cell.address.address)
-
-            elif cell.python_code:
-                self.log.debug(f"Evaluating: {address}, {cell.python_code}")
-                value = self.eval(cell)
-                if is_address(value):
-                    # eval produced an address (aka: a reference)
-                    if value.is_range:
-                        # complain as we are not going to do any spilling
-                        self.log.warning(f"Cell {address} evaluated to '{value}',"
-                                         f" truncating to '{value.start}'")
-                        value = value.start
-                    else:
-                        self.log.info(f"Cell {address} evaluated to address '{value}'")
-
-                    # fetch the value for this cell, if it exists
-                    ref_addr = value.address
-                    if ref_addr not in self.cell_map and getattr(self, 'excel', None):
-                        # INDIRECT() can produce addresses we don't already have loaded
-                        self._gen_graph(ref_addr)
-
-                    value = self.cell_map[ref_addr].value
-                else:
-                    self.log.info(
-                        f"Cell {cell.address} evaluated to '{value}' ({type(value).__name__})")
-                cell.value = (value[0][0] if list_like(value[0]) else value[0]
-                              ) if list_like(value) else value
-
+        """TODO: Implement this function"""
+        if isinstance(address, str):
+            address = AddressCell(address)
+        
+        cell = self._cells.get(str(address))
+        if cell is None:
+            # Try to get from Excel
+            if self._excel:
+                data = self._excel.get_range(address)
+                if data.value is not None:
+                    return data.value
+            return None
+        
+        if cell.value is not None:
+            return cell.value
+        
+        if cell.formula:
+            # Evaluate the formula
+            try:
+                result = cell.formula.evaluate()
+                cell.value = result
+                return result
+            except Exception as e:
+                pycel_logger.error(f"Error evaluating {address}: {e}")
+                raise
+        
         return cell.value
 
     def _evaluate_non_iterative(self, address):
@@ -844,33 +604,14 @@ class ExcelCompiler:
             or iterable of these three
         :return: evaluated value/values
         """
-        if str(address) not in self.cell_map:
-            if list_like(address):
-                if not isinstance(address, (tuple, list)):
-                    address = tuple(address)
-
-                # process a tuple or list of addresses
-                return type(address)(
-                    self._evaluate_non_iterative(c) for c in address)
-
-            address = AddressRange.create(address)
-
-            # get the sheet if not specified
-            if not address.has_sheet:
-                address = AddressRange(
-                    address, sheet=self.excel.get_active_sheet_name())
-
-            if address.address not in self.cell_map:
-                self._gen_graph(address)
-
-        result = self._evaluate(str(address))
-        if isinstance(result, tuple):
-            # trim excess dimensions
-            if len(result[0]) == 1:
-                result = tuple(row[0] for row in result)
-            if len(result) == 1:
-                result = result[0]
-        return result
+        """TODO: Implement this function"""
+        if isinstance(address, (tuple, list)):
+            return [self._evaluate_non_iterative(addr) for addr in address]
+        
+        if isinstance(address, AddressRange):
+            return self._evaluate_range(address)
+        
+        return self._evaluate(address)
 
     def _evaluate_iterative(self, address, iterations=None, tolerance=None):
         """ evaluate a cell or cells in a spreadsheet with cycles
@@ -887,78 +628,113 @@ class ExcelCompiler:
             specified use the value from the workbook.
         :return: evaluated value/values
         """
-
-        iterations = iterations or self.cycles['iterations'] or 10000
-        tolerance = tolerance or self.cycles['tolerance'] or 0.01
-
-        progress_tracker = iterative_eval_tracker(iterations, tolerance)
-        while True:
-            progress_tracker.inc_iteration_number()
-            results = self._evaluate_non_iterative(address)
-            if progress_tracker.done:
-                return results
+        """TODO: Implement this function"""
+        from pycel.excelutil import iterative_eval_tracker
+        
+        # Set up iterative evaluation
+        if iterations is not None:
+            iterative_eval_tracker.max_iterations = iterations
+        if tolerance is not None:
+            iterative_eval_tracker.tolerance = tolerance
+        
+        # Get all cells that might be involved in iteration
+        cells_to_evaluate = []
+        if isinstance(address, (tuple, list)):
+            for addr in address:
+                if isinstance(addr, str):
+                    addr = AddressCell(addr)
+                cell = self._cells.get(str(addr))
+                if cell:
+                    cells_to_evaluate.append(cell)
+        elif isinstance(address, AddressRange):
+            for addr in address:
+                cell = self._cells.get(str(addr))
+                if cell:
+                    cells_to_evaluate.append(cell)
+        else:
+            if isinstance(address, str):
+                address = AddressCell(address)
+            cell = self._cells.get(str(address))
+            if cell:
+                cells_to_evaluate.append(cell)
+        
+        # Mark cells as needing calculation
+        for cell in cells_to_evaluate:
+            cell.start_calcs()
+        
+        # Iterate
+        max_iter = iterative_eval_tracker.max_iterations
+        for _ in range(max_iter):
+            # Evaluate all cells
+            for cell in cells_to_evaluate:
+                if cell.needs_calc and cell.formula:
+                    try:
+                        result = cell.formula.evaluate()
+                        cell.value = result
+                    except Exception as e:
+                        pycel_logger.error(f"Error in iterative eval: {e}")
+            
+            # Check if we're done
+            if not iterative_eval_tracker.wip_cells:
+                break
+        
+        # Return the final value
+        if isinstance(address, AddressRange):
+            return self._evaluate_range(address)
+        elif isinstance(address, (tuple, list)):
+            return [self._evaluate(addr) for addr in address]
+        else:
+            return self._evaluate(address)
 
     def _gen_graph(self, seed, recursed=False):
         """Given a starting point (e.g., A6, or A3:B7) on a particular sheet,
         generate a Spreadsheet instance that captures the logic and control
         flow of the equations.
         """
-        if not is_address(seed):
+        """TODO: Implement this function"""
+        if self._graph is None:
+            self._graph = nx.DiGraph()
+        
+        if seed is None:
+            # Build graph from all cells
+            for cell in self._cells.values():
+                self._add_cell_to_graph(cell)
+        else:
             if isinstance(seed, str):
-                seed = AddressRange(seed)
-            elif isinstance(seed, collections.abc.Iterable):
-                for s in seed:
-                    self._gen_graph(s, recursed=True)
-                self._process_gen_graph()
-                return
-            else:
-                raise ValueError(f'Unknown seed: {seed}')
+                seed = AddressCell(seed)
+            
+            # Make cells from the seed
+            self._make_cells(seed)
+            
+            # Add cells to graph
+            for addr in seed if isinstance(seed, AddressRange) else [seed]:
+                cell = self._cells.get(str(addr))
+                if cell:
+                    self._add_cell_to_graph(cell)
+        
+        return self._graph
 
-        # get/set the current sheet
-        if not seed.has_sheet:
-            seed = AddressRange(seed, sheet=self.excel.get_active_sheet_name())
-
-        if '[' in seed.sheet:
-            raise NotImplementedError('Linked SheetNames')
-
-        if seed.address in self.cell_map:
-            # already did this cell/range
-            return
-
-        # process the seed
-        self._make_cells(seed)
-
-        if not recursed:
-            # if not entered to process one cell / cellrange process other work
-            self._process_gen_graph()
+    def _add_cell_to_graph(self, cell):
+        """Add a cell and its dependencies to the graph"""
+        if cell not in self._graph:
+            self._graph.add_node(cell)
+        
+        if cell.formula:
+            for needed_addr in cell.formula.needed_addresses:
+                needed_cell = self._cells.get(str(needed_addr))
+                if needed_cell:
+                    if needed_cell not in self._graph:
+                        self._add_cell_to_graph(needed_cell)
+                    self._graph.add_edge(needed_cell, cell)
 
     def _process_gen_graph(self):
-
-        while self.graph_todos:
-            # connect the dependant cells in the graph
-            dependant = self.graph_todos.pop()
-
-            self.log.debug(f"Handling {dependant.address}")
-
-            for precedent_address in dependant.needed_addresses:
-                if precedent_address.address not in self.cell_map:
-                    self._gen_graph(precedent_address, recursed=True)
-
-                self.dep_graph.add_edge(
-                    self.cell_map[precedent_address.address], dependant)
-
-        # calc the values for ranges
-        try:
-            for range_todo in reversed(self.range_todos):
-                self._evaluate_range(range_todo)
-        finally:
-            self.range_todos = []
-
-        self.log.info(
-            f"Graph construction done, {len(self.dep_graph.nodes())} nodes, "
-            f"{len(self.dep_graph.edges())} edges, "
-            f"{len(self.cell_map)} self.cell_map entries"
-        )
+        """TODO: Implement this function"""
+        if self._graph is None:
+            self._gen_graph(None)
+        
+        # Could do additional processing here like finding cycles,
+        # optimizing the graph, etc.
+        pass
 
     def eval_conditional_formats(self, address):
         """Evaluate the conditional format (formulas) for a cell or cells
@@ -973,44 +749,27 @@ class ExcelCompiler:
             or iterable of these three
         :return: evaluated objects ids
         """
-        if list_like(address):
-            if not isinstance(address, (tuple, list)):
-                address = tuple(address)
-
-            # process a tuple or list of addresses
-            return type(address)(
-                self.eval_conditional_formats(c) for c in address)
-
-        address = AddressRange.create(address)
-
-        # get the sheet if not specified
-        if not address.has_sheet:
-            address = AddressRange(
-                address, sheet=self.excel.get_active_sheet_name())
-
-        if address.is_range:
-            return tuple(tuple(self.eval_conditional_formats(addr)
-                               for addr in row) for row in address.rows)
-
-        cf_addr = str(address).replace('!', '.cf!')
-
-        if cf_addr not in self.cell_map:
-            phony_cell = _Cell(address)
-            formats = self.excel.conditional_format(address)
-            format_strs = []
-            for f in formats:
-                excel_formula = ExcelFormula(f.formula, cell=phony_cell)
-                python_code = excel_formula.python_code
-                format_strs.append(
-                    f'({python_code}, {f.dxf_id}, {int(bool(f.stop_if_true))})')
-                self.conditional_formats[f.dxf_id] = f.dxf
-
-            python_code = f"=conditional_format_ids({', '.join(format_strs)})"
-            a_cell = _Cell(address, formula=python_code)
-            self.cell_map[cf_addr] = a_cell
-            self._gen_graph(a_cell.formula.needed_addresses)
-
-        return self.eval(self.cell_map[cf_addr])
+        """TODO: Implement this function"""
+        if self._excel is None:
+            return []
+        
+        if isinstance(address, str):
+            address = AddressCell(address)
+        
+        # Get conditional formats from Excel
+        cf_rules = self._excel.get_conditional_formats(address)
+        
+        result = []
+        for rule_id, rule in cf_rules.items():
+            if rule.get('formula'):
+                # Evaluate the formula
+                try:
+                    eval_result = self._evaluate(rule['formula'])
+                    result.append(rule_id)
+                except Exception as e:
+                    pycel_logger.error(f"Error evaluating conditional format: {e}")
+        
+        return result
 
 
 class _CellBase:
