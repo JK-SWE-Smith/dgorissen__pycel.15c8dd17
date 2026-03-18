@@ -384,12 +384,10 @@ class ExcelOpxWrapperNoData(ExcelOpxWrapper):
             return ExcelWrapper.RangeData.__new__(
                 cls, range_data.address, range_data.formula, values)
 
-    class OpxCell(_OpxCell):
-        def __new__(cls, cell_data):
-            value = ExcelOpxWrapperNoData.excel_value(
-                cell_data.formula, cell_data.values)
-            return ExcelWrapper.RangeData.__new__(
-                cls, cell_data.address, cell_data.formula, value)
+    @staticmethod
+    def excel_value(formula, value):
+        """A openpyxl sheet does not have values for formula cells"""
+        return None if formula else value
 
     def __init__(self, workbook, filename='Unknown'):
         super().__init__(filename=filename)
