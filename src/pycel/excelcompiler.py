@@ -686,10 +686,6 @@ class ExcelCompiler:
 
     def formula_cells(self, sheet=None):
         """Iterate all cells and find cells with formulas"""
-        if sheet is None:
-            return list(it.chain.from_iterable(
-                self.formula_cells(sheet.title)
-                for sheet in self.excel.workbook))
 
         if sheet not in self._formula_cells_dict:
             if sheet in self.excel.workbook:
