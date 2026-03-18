@@ -175,12 +175,9 @@ def cse_array_wrapper(f, param_indices=None):
 
     @functools.wraps(f)
     def wrapper(*args, **kwargs):
-        looper = (i for i in param_indices if i < len(args))
         cse_arg_nums = {arg_num for arg_num in looper if is_array_arg(args[arg_num])}
 
         if cse_arg_nums:
-            a_cse_arg = next(iter(cse_arg_nums))
-            num_rows = len(args[a_cse_arg])
             num_cols = len(args[a_cse_arg][0])
 
             return tuple(tuple(
