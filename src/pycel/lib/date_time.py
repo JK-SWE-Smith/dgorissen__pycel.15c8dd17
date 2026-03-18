@@ -129,23 +129,23 @@ def max_days_in_month(month, year):
 
 def normalize_year(y, m, d):
     """taking into account negative month and day values"""
-    if not (1 <= m <= 12):
-        y_plus = math.floor((m - 1) / 12)
-        y += y_plus
-        m -= y_plus * 12
-
-    if d <= 0:
-        d += max_days_in_month(m, y)
-        m -= 1
-        y, m, d = normalize_year(y, m, d)
-
-    else:
-        days_in_month = max_days_in_month(m, y)
-        if d > days_in_month:
-            m += 1
-            d -= days_in_month
-            y, m, d = normalize_year(y, m, d)
-
+    # Handle negative months
+    while m <= 0:
+        y -= 1
+        m += 12
+    
+    # Handle negative days
+    while d <= 0:
+        # Go back to previous month
+        if m == 1:
+            m = 12
+            y -= 1
+        else:
+            m -= 1
+        # Get days in the previous month
+        days_in_prev_month = max_days_in_month(m, y)
+        d += days_in_prev_month
+    
     return y, m, d
 
 
