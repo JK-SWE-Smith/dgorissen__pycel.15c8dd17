@@ -105,8 +105,6 @@ def averageifs(average_range, *args):
     # A returned string is an error code
     if isinstance(coords, str):
         return coords
-
-    data = _numerics((average_range[r][c] for r, c in coords), keep_bools=True)
     if len(data) == 0:
         return DIV0
     return sum(data) / len(data)
