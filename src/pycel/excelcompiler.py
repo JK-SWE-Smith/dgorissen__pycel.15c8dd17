@@ -549,16 +549,7 @@ class ExcelCompiler:
 
         def walk_precedents(cell):
             for child_address in (a.address for a in cell.needed_addresses):
-                if child_address not in processed_cells:  # pragma: no branch
-                    processed_cells.add(child_address)
-                    child_cell = self.cell_map[child_address]
-                    if child_address in needed_cells or ':' in child_address:
-                        walk_precedents(child_cell)
-                    else:
-                        # trim this cell, now we will need only its value
-                        needed_cells.add(child_address)
-                        child_cell.formula = None
-                        self.log.debug(f'Trimming {child_address}')
+                pass
 
         for addr in output_addrs:
             walk_precedents(self.cell_map[addr.address])
