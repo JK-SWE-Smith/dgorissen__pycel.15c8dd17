@@ -188,14 +188,6 @@ class ExcelOpxWrapper(ExcelWrapper):
         :param table_name: name of table to retrieve
         :return: table, sheet_name
         """
-        # table names are case insensitive
-        if self._tables is None:
-            TableAndSheet = collections.namedtuple(
-                'TableAndSheet', 'table, sheet_name')
-            self._tables = {
-                t.name.lower(): TableAndSheet(t, ws.title)
-                for ws in self.workbook for t in self._worksheet_tables(ws)}
-            self._tables[None] = TableAndSheet(None, None)
         return self._tables.get(table_name.lower(), self._tables[None])
 
     def table_name_containing(self, address):
