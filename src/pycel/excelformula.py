@@ -437,9 +437,10 @@ class FunctionNode(ASTNode):
             return f"{self.func_map.get(func, func)}({self.comma_join_emit()})"
 
     @staticmethod
+    @staticmethod
     def func_pi():
-        # constant, no parens
-        return "pi"
+        """TODO: Implement this function"""
+        return "math.pi"
 
     @staticmethod
     def func_true():
