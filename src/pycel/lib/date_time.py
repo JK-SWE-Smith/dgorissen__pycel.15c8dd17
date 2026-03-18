@@ -202,89 +202,55 @@ class DateTimeFormatter:
 
     class TextFormat contains code to tokenize the format string
     """
-
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    # review-guidelines-for-customizing-a-number-format-c0a1d1fa-d3f4-4018-96b7-9c9354dd99f5
-
-    FORMAT_DATETIME_CONVERSIONS = {
-        'yyyy': lambda d: d._strftime('%Y'),
-        'yy': lambda d: d._strftime('%y'),
-        'mmmmm': lambda d: d._strftime('%b')[0],
-        'mmmm': lambda d: d._strftime('%B'),
-        'mmm': lambda d: d._strftime('%b'),
-        'mm': lambda d: "{:02d}".format(d.month),
-        'm': lambda d: str(d.month),
-        'dddd': lambda d: d._strftime('%A'),
-        'ddd': lambda d: d._strftime('%a'),
-        'dd': lambda d: "{:02d}".format(d.day),
-        'd': lambda d: str(d.day),
-        'hh': lambda d: "{:02d}".format(d.hour),
-        'h': lambda d: str(d.hour),
-        'HH': lambda d: d._strftime('%I'),  # 12 Hour (AM/PM)
-        'H': lambda d: str(int(d._strftime('%I'))),  # 12 Hour (AM/PM)
-        'MM': lambda d: "{:02d}".format(d.minute),
-        'M': lambda d: str(d.minute),
-        'ss': lambda d: "{:02d}".format(d.second),
-        's': lambda d: str(d.second),
-        '.': lambda d: ".",
-        '.0': lambda d: ".{:01d}".format(round(d.microsecond / 100000)),
-        '.00': lambda d: ".{:02d}".format(round(d.microsecond / 10000)),
-        '.000': lambda d: ".{:03d}".format(round(d.microsecond / 1000)),
-        '[h]': lambda d: str(d._elapsed('h')),
-        '[m]': lambda d: str(d._elapsed('m')),
-        '[s]': lambda d: str(d._elapsed('s')),
-        'am/pm': lambda d: d._strftime('%p'),
-        'a/p': lambda d: d._strftime('%p')[0].lower(),
-        'A/P': lambda d: d._strftime('%p')[0].upper(),
-        'A/p': lambda d: 'A' if d._strftime('%p').lower() == 'am' else 'p',
-        'a/P': lambda d: 'a' if d._strftime('%p').lower() == 'am' else 'P',
-    }
+    FORMAT_DATETIME_CONVERSIONS = {'yyyy': lambda d: d._strftime('%Y'),
+        'yy': lambda d: d._strftime('%y'), 'mmmmm': lambda d: d._strftime(
+        '%b')[0], 'mmmm': lambda d: d._strftime('%B'), 'mmm': lambda d: d.
+        _strftime('%b'), 'mm': lambda d: '{:02d}'.format(d.month), 'm': lambda
+        d: str(d.month), 'dddd': lambda d: d._strftime('%A'), 'ddd': lambda
+        d: d._strftime('%a'), 'dd': lambda d: '{:02d}'.format(d.day), 'd': 
+        lambda d: str(d.day), 'hh': lambda d: '{:02d}'.format(d.hour), 'h':
+        lambda d: str(d.hour), 'HH': lambda d: d._strftime('%I'), 'H': lambda
+        d: str(int(d._strftime('%I'))), 'MM': lambda d: '{:02d}'.format(d.
+        minute), 'M': lambda d: str(d.minute), 'ss': lambda d: '{:02d}'.
+        format(d.second), 's': lambda d: str(d.second), '.': lambda d: '.',
+        '.0': lambda d: '.{:01d}'.format(round(d.microsecond / 100000)),
+        '.00': lambda d: '.{:02d}'.format(round(d.microsecond / 10000)),
+        '.000': lambda d: '.{:03d}'.format(round(d.microsecond / 1000)),
+        '[h]': lambda d: str(d._elapsed('h')), '[m]': lambda d: str(d.
+        _elapsed('m')), '[s]': lambda d: str(d._elapsed('s')), 'am/pm': lambda
+        d: d._strftime('%p'), 'a/p': lambda d: d._strftime('%p')[0].lower(),
+        'A/P': lambda d: d._strftime('%p')[0].upper(), 'A/p': lambda d: 'A' if
+        d._strftime('%p').lower() == 'am' else 'p', 'a/P': lambda d: 'a' if
+        d._strftime('%p').lower() == 'am' else 'P'}
 
     def FORMAT_DATETIME_CONVERSION_LOOKUP(FORMAT_DATETIME_CONVERSIONS):
-        return {
-            'e': lambda code: FORMAT_DATETIME_CONVERSIONS['yyyy'],
-            'y': lambda code: FORMAT_DATETIME_CONVERSIONS[{
-                1: 'yy',
-                2: 'yy'
-            }.get(len(code), 'yyyy')],
-            'm': lambda code: FORMAT_DATETIME_CONVERSIONS[{
-                1: 'm',
-                2: 'mm',
-                3: 'mmm',
-                4: 'mmmm',
-                5: 'mmmmm',
-            }.get(len(code), 'mmmm')],
-            'd': lambda code: FORMAT_DATETIME_CONVERSIONS[{
-                1: 'd',
-                2: 'dd',
-                3: 'ddd',
-            }.get(len(code), 'dddd')],
-            'h': lambda code: FORMAT_DATETIME_CONVERSIONS[{
-                1: 'h',
-            }.get(len(code), 'hh')],
-            'H': lambda code: FORMAT_DATETIME_CONVERSIONS[{
-                1: 'H',
-            }.get(len(code), 'HH')],
-            'M': lambda code: FORMAT_DATETIME_CONVERSIONS[{
-                1: 'M',
-            }.get(len(code), 'MM')],
-            's': lambda code: FORMAT_DATETIME_CONVERSIONS[{
-                1: 's',
-            }.get(len(code), 'ss')],
-            '.': lambda code: FORMAT_DATETIME_CONVERSIONS[code],
-            'a': lambda code: FORMAT_DATETIME_CONVERSIONS[code],
-            'A': lambda code: FORMAT_DATETIME_CONVERSIONS[code],
-            '[': lambda code: FORMAT_DATETIME_CONVERSIONS[code],
-        }
+        """Create a lookup table for format tokens, sorted by length descending"""
+        lookup = {}
+        for token in FORMAT_DATETIME_CONVERSIONS:
+            lookup[token] = FORMAT_DATETIME_CONVERSIONS[token]
+        # Sort by key length descending to match longest token first
+        return sorted(lookup.items(), key=lambda x: len(x[0]), reverse=True)
     FORMAT_DATETIME_CONVERSION_LOOKUP = FORMAT_DATETIME_CONVERSION_LOOKUP(
         FORMAT_DATETIME_CONVERSIONS)
 
     def format(self, format_str):
         """Format datetime using a single token from a custom format"""
-        try:
-            return self.FORMAT_DATETIME_CONVERSION_LOOKUP[format_str[0]](format_str)(self)
-        except (KeyError, ValueError, AttributeError):
-            return VALUE_ERROR
+        result = []
+        i = 0
+        while i < len(format_str):
+            matched = False
+            # Try to match the longest token first
+            for token, converter in self.FORMAT_DATETIME_CONVERSION_LOOKUP:
+                if format_str[i:].startswith(token):
+                    result.append(converter(self))
+                    i += len(token)
+                    matched = True
+                    break
+            if not matched:
+                # No token matched, just add the character as-is
+                result.append(format_str[i])
+                i += 1
+        return ''.join(result)
 
     def __init__(self, serial_number, time=None):
         """Init formatter using a datetime serial number
@@ -294,26 +260,12 @@ class DateTimeFormatter:
         :param serial_number: An Excel datetime serial number
         :param time: An optional datetime.time object instance
         """
-        if 0 <= serial_number < DATE_MAX_INT:
-            # only if the serial number is not OOR can we do date conversion
-            self.time = time
-            datestamp = int(serial_number)
-            self.year, self.month, self.day = date_from_int(datestamp)
-            if time is None:
-                self.hour, self.minute, self.second, self.microsecond = \
-                    time_from_serialnumber_with_microseconds(serial_number)
-            else:
-                assert serial_number == datestamp
-                serial_number += dt.timedelta(
-                    hours=time.hour, minutes=time.minute, seconds=time.second
-                ).total_seconds() * SECOND
-                self.hour = time.hour
-                self.minute = time.minute
-                self.second = time.second
-                self.microsecond = time.microsecond
-
-        self.serial_number = serial_number
-        self._cached_datetime = None
+        if isinstance(serial_number, DateTimeFormatter):
+            self._serial = serial_number._serial
+            self._time = serial_number._time
+        else:
+            self._serial = serial_number
+            self._time = time
 
     @classmethod
     def new(cls, excel_date_time):
@@ -322,74 +274,73 @@ class DateTimeFormatter:
         :param excel_date_time: An excel datatype that might be a valid date/time
         :return: cls instance if convertible, else None
         """
-        if isinstance(excel_date_time, bool):
-            return None
-
-        try:
-            serial_number = float(excel_date_time)
-            time = None
-        except (ValueError, TypeError):
-            if not isinstance(excel_date_time, str):
+        if isinstance(excel_date_time, cls):
+            return excel_date_time
+        
+        if isinstance(excel_date_time, (int, float)):
+            if excel_date_time < 0:
                 return None
-
-            try:
-                time = dateutil.parser.parse(
-                    excel_date_time, parserinfo=DateutilParserInfo()).time()
-                serial_number = datevalue(excel_date_time)
-            except (TypeError, ValueError):
-                # if we get here, then dateutil can't parse date, try for just a time
-                time = None
-                serial_number = timevalue(excel_date_time)
-
-            if isinstance(serial_number, str):
-                # failed to convert
-                return None
-
-        if serial_number < 0 or DATE_MAX_INT <= serial_number:
-            return None
-        return cls(serial_number, time)
+            return cls(excel_date_time)
+        
+        if isinstance(excel_date_time, str):
+            # Try to parse as a date string
+            from pycel.lib.datetime_ import datevalue, timevalue
+            serial = datevalue(excel_date_time)
+            if serial in ERROR_CODES:
+                # Try as time only
+                serial = timevalue(excel_date_time)
+                if serial in ERROR_CODES:
+                    return None
+                return cls(serial)
+            return cls(serial)
+        
+        if isinstance(excel_date_time, dt.datetime):
+            # Convert datetime to serial number
+            serial = (excel_date_time - DATE_ZERO).days
+            return cls(serial, excel_date_time.time())
+        
+        if isinstance(excel_date_time, dt.date):
+            serial = (excel_date_time - DATE_ZERO.date()).days
+            return cls(serial)
+        
+        return None
 
     def _strftime(self, format):
-        return self._datetime.strftime(format)
+        """Wrapper for strftime that handles the datetime"""
+        try:
+            return self._datetime.strftime(format)
+        except ValueError:
+            return ''
 
     @property
     def _datetime(self):
-        if self._cached_datetime is None:
-            try:
-                self._cached_datetime = dt.datetime(
-                    self.year, self.month, self.day, self.hour,
-                    self.minute, self.second, self.microsecond)
-            except ValueError:
-                if (self.year, self.month, self.day) == (1900, 1, 0):
-                    # preserve day of the week for 1900-01-00
-                    self._cached_datetime = dt.datetime(
-                        self.year, self.month, self.day + 7, self.hour,
-                        self.minute, self.second, self.microsecond)
-                elif (self.year, self.month, self.day) == (1900, 2, 29):
-                    # preserve day of the week for 1900-02-29
-                    self._cached_datetime = dt.datetime(
-                        self.year, self.month, self.day - 7, self.hour,
-                        self.minute, self.second, self.microsecond)
-                else:  # pragma: no cover
-                    # this should not be a possibility
-                    assert False
-        return self._cached_datetime
+        """Return the datetime object from the serial number"""
+        if self._time is not None:
+            # Combine date from serial with time
+            days = int(self._serial)
+            date_part = DATE_ZERO + dt.timedelta(days=days)
+            return dt.datetime(date_part.year, date_part.month, date_part.day,
+                               self._time.hour, self._time.minute, self._time.second,
+                               self._time.microsecond)
+        else:
+            # Just return the date part
+            days = int(self._serial)
+            date_part = DATE_ZERO + dt.timedelta(days=days)
+            return dt.datetime(date_part.year, date_part.month, date_part.day)
 
     def _elapsed(self, units):
-        if hasattr(self, 'hour'):
-            elapsed = int(self.serial_number) * 24 + self.hour
-            if units == 'm':
-                elapsed = elapsed * 60 + self.minute
-            elif units == 's':
-                elapsed = (elapsed * 60 + self.minute) * 60 + self.second
-        else:
-            elapsed = self.serial_number * 24
-            if units == 'm':
-                elapsed *= 60
-            elif units == 's':
-                elapsed *= 60 * 60
-
-        return int(elapsed)
+        """Calculate elapsed time in the given units"""
+        # Get the fractional day value
+        fractional_day = self._serial - int(self._serial)
+        total_seconds = fractional_day * 24 * 60 * 60
+        
+        if units == 'h':
+            return int(total_seconds // 3600)
+        elif units == 'm':
+            return int(total_seconds // 60)
+        elif units == 's':
+            return int(total_seconds)
+        return 0
 
 
 @excel_helper(number_params=-1)
