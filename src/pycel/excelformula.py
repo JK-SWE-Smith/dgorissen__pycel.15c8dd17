@@ -976,7 +976,6 @@ class ExcelFormula:
 
             def visit_Name(self, node):
                 """ Gather up all names needed """
-                node = ast.NodeTransformer.generic_visit(self, node)
                 names.add(node.id)
                 return node
 
@@ -1001,8 +1000,6 @@ class ExcelFormula:
 
             def replace_op(self, node, left, node_op, right):
                 """ change the compare node to a function node """
-
-                op = ast.Constant(value=type(node_op).__name__)
                 return ast.Call(
                     func=ast.Name(id='excel_operator_operand_fixup',
                                   ctx=ast.Load()),
@@ -1025,4 +1022,3 @@ class ExcelFormula:
 
         # compile the tree
         self._compiled_python = compile(tree, **kwargs), names
-        self._marshalled_python = marshal.dumps(self._compiled_python[0]), names
