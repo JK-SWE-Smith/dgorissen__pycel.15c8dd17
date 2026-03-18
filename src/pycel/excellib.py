@@ -182,7 +182,7 @@ def floor_math(number, significance=1, mode=0):
     significance = abs(significance)
     if mode and number < 0:
         significance = -significance
-    return significance * math.floor(number / significance)
+    return math.floor(significance / number) * significance
 
 
 @excel_math_func
