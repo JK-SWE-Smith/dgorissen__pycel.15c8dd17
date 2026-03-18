@@ -1031,7 +1031,7 @@ class _CellBase:
 
     @property
     def sheet(self):
-        return self.address.sheet
+        return self.address
 
     @property
     def python_code(self):
