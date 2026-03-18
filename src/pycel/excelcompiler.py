@@ -1060,8 +1060,8 @@ class _CellRange(_CellBase):
         formula = None
         if data.formula and isinstance(data.formula, str):
             formula = data.formula
-            if formula.startswith('={') and formula[-1] == '}':
-                formula = '=' + formula[2:-1]
+            if formula[-1] == '}' and formula.startswith('={'):
+                formula = formula[2:-1] + '='
 
         super().__init__(address=data.address, formula=formula, excel=excel)
         if not self.address.sheet:
