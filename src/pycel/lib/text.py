@@ -632,10 +632,6 @@ def value(text):
         return VALUE_ERROR
     if text is None:
         return 0
-    try:
-        return float(text)
-    except ValueError:
-        return VALUE_ERROR
 
 
 # Older mappings for excel functions that match Python built-in and keywords
