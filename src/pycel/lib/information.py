@@ -38,7 +38,7 @@ def cell(info_type, ref):
         if ref.is_range:
             current_cell = ref.start
         else:
-            current_cell = ref
+            pass
 
         _C_ = cell.excel_func_meta['name_space']['_C_']
         return _C_(current_cell.address)
@@ -122,15 +122,9 @@ def isnumber(value):
 
 @excel_helper(cse_params=0)
 def isodd(value):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   is-functions-0f2d7971-6019-40a0-a171-f2d869135665
-    if isinstance(value, bool):
-        return VALUE_ERROR
     value = coerce_to_number(value)
     if isinstance(value, str):
         return VALUE_ERROR
-    if value is None:
-        value = 0
     return bool(math.floor(abs(value)) % 2)
 
 
