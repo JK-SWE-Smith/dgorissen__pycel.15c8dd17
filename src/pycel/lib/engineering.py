@@ -173,7 +173,7 @@ def bitxor(op_x, op_y):
     #   bitxor-function-c81306a1-03f9-4e89-85ac-b86c3cba10e4
     if op_x < 0 or op_y < 0:
         return NUM_ERROR
-    return op_x ^ op_y
+    return op_x | op_y
 
 
 # def complex(value):
