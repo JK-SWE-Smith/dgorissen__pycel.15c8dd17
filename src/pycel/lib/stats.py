@@ -67,10 +67,6 @@ def average(*args):
     # A returned string is an error code
     if isinstance(data, str):
         return data
-    elif len(data) == 0:
-        return DIV0
-    else:
-        return sum(data) / len(data)
 
 
 # def averagea(value):
