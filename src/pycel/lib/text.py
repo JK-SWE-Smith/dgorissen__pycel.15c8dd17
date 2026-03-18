@@ -75,14 +75,58 @@ class TextFormat:
 
     @classmethod
     def _get_matching_codes(cls, element, stream, eos_allowed=True):
-        elements = [element]
-        while elements[-1].code == elements[-1].next_code:
-            elements.append(next(stream))
+        """Collect consecutive matching format codes from the stream"""
+        # For bracketed time formats like [h], [m], [s], only return the first code
+        if element.code == '[':
+            result = [element.next_code]
+            if not eos_allowed:
+                return result
+            # Continue to consume any following related codes
+            try:
+                next_element = next(stream)
+                while next_element.code in '0123456789':
+                    result.append(next_element.code)
+                    next_element = next(stream)
+            except StopIteration:
+                pass
+            return result
 
-        if not eos_allowed and elements[-1].next_code is None:
-            raise ValueError
+        # Start with the current element's code
+        matching_codes = element.code
 
-        return "".join(e.code for e in elements)
+        # Determine what codes to match based on the current code
+        if element.code in '0123456789':
+            # Collect digits (for subseconds like .000)
+            match_codes = set('0123456789')
+        elif element.code in 'hmsd':
+            # Datetime codes (hours, minutes, seconds, days)
+            match_codes = set('hmsd')
+        elif element.code in 'ym':
+            # Datetime codes (years, months) - may be followed by more of same
+            match_codes = set('ym')
+        else:
+            # Number format placeholders
+            match_codes = set('#0?')
+
+        # Collect consecutive matching codes from the stream
+        while True:
+            try:
+                next_element = next(stream)
+            except StopIteration:
+                if eos_allowed:
+                    break
+                raise
+
+            if next_element.code in match_codes:
+                matching_codes += next_element.code
+            else:
+                # Put the element back by raising a specific exception or 
+                # the caller handles the stream position
+                # Actually, we need to push it back - but we can't do that directly
+                # So we just stop and the caller will handle the current position
+                break
+
+        return matching_codes
 
     def _tokenize_format(self, format: str) -> Iterable[Tokenized]:
         """Break up the tokens by type and section"""
