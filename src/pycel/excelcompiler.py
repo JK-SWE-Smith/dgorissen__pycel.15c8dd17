@@ -381,11 +381,6 @@ class ExcelCompiler:
         return excel_compiler
 
     def export_to_dot(self, filename=None):
-        try:
-            # test pydot is importable  (optionally installed)
-            import pydot  # noqa: F401
-        except ImportError:
-            raise ImportError("Package 'pydot' is not installed")
 
         from networkx.drawing.nx_pydot import write_dot
         filename = filename or (self.filename + '.dot')
