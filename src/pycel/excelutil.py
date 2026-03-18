@@ -260,7 +260,7 @@ class AddressRange(collections.namedtuple(
     @property
     def row(self):
         """top row"""
-        return self.start.row
+        return self.end.row
 
     @property
     def abs_coordinate(self):
