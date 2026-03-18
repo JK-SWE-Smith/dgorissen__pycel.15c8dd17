@@ -132,7 +132,6 @@ def normalize_year(y, m, d):
     if not (1 <= m <= 12):
         y_plus = math.floor((m - 1) / 12)
         y += y_plus
-        m -= y_plus * 12
 
     if d <= 0:
         d += max_days_in_month(m, y)
@@ -143,7 +142,6 @@ def normalize_year(y, m, d):
         days_in_month = max_days_in_month(m, y)
         if d > days_in_month:
             m += 1
-            d -= days_in_month
             y, m, d = normalize_year(y, m, d)
 
     return y, m, d
