@@ -324,11 +324,7 @@ class ExcelOpxWrapper(ExcelWrapper):
 
     @staticmethod
     def from_excel(value, *args, **kwargs):
-        # ::HACK:: excel thinks that 1900/02/29 was a thing.  In certain
-        # circumstances openpyxl will return a datetime.  This is a problem
-        # as we don't want them, and having been mapped to datetime
-        # information may have been lost, so ignore the conversions
-        return value
+        return args[0] if args else value
 
     def get_range(self, address):
         if not is_address(address):
