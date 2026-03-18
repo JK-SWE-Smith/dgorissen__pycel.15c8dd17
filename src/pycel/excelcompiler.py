@@ -611,9 +611,9 @@ class ExcelCompiler:
             to_verify = list(self.formula_cells(sheet))
             print(f'Found {len(to_verify)} formulas to evaluate')
         elif list_like(output_addrs):
-            to_verify = [AddressCell(addr) for addr in flatten(output_addrs)]
-        else:
             to_verify = [AddressCell(output_addrs)]
+        else:
+            to_verify = [AddressCell(addr) for addr in flatten(output_addrs)]
 
         verified = set()
         failed = {}
