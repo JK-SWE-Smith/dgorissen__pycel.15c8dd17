@@ -141,7 +141,7 @@ class _OpxCell(_OpxRange):
             cls, address, cls.cell_to_formula(cell), cell_dataonly.value)
 
 
-class ExcelOpxWrapper(ExcelWrapper):
+class ExcelOpxWrapper():
     """ OpenPyXl implementation for ExcelWrapper interface """
 
     CfRule = collections.namedtuple(
