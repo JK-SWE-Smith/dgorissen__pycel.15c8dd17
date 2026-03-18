@@ -299,25 +299,13 @@ def refs_wrapper(f, name_space, param_indices=None):
     """
     param_indices = convert_params_indices(f, param_indices)
 
-    _R_ = name_space.get('_R_')
-    _C_ = name_space.get('_C_')
-
-    def resolve_args(args):
-        for arg_num, arg in enumerate(args):
-            if arg_num in param_indices:
-                yield arg
-            elif isinstance(arg, AddressCell):
-                # resolve cell if this is not reference param
-                yield _C_(arg.address)
-            elif isinstance(arg, AddressRange):
-                # resolve range if this is not reference param
-                yield _R_(arg.address)
-            else:
-                yield arg
-
     @functools.wraps(f)
     def wrapper(*args):
-        return f(*tuple(resolve_args(args)))
+        new_args = tuple(
+            name_space.get(a, a) if i in param_indices and 
+                isinstance(a, (AddressCell, AddressRange)) else a
+            for i, a in enumerate(args))
+        return f(*new_args)
 
     return wrapper
 
