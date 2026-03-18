@@ -523,7 +523,16 @@ def is_address(addr):
 
 
 def is_array_arg(arg):
-    return isinstance(arg, tuple) and not is_address(arg) and isinstance(arg[0], tuple)
+    """TODO: Implement this function"""
+    # Check if it's a list-like structure (but not str, AddressRange, or AddressCell)
+    if list_like(arg):
+        return True
+    
+    # Check if it's an AddressRange with more than one cell
+    if isinstance(arg, AddressRange):
+        return arg.size.width > 1 or arg.size.height > 1
+    
+    return False
 
 
 def has_array_arg(*args):
