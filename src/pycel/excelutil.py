@@ -1003,15 +1003,6 @@ def handle_ifs(args, op_range=None):
     if len(sizes) != 1:
         return VALUE_ERROR
 
-    if op_range is not None:
-        if not list_like(op_range):
-            op_range = ((op_range, ), )
-
-        size = len(op_range), len(op_range[0])
-        for rng in ranges:  # pragma: no branch
-            if size != (len(rng), len(rng[0])):
-                return VALUE_ERROR
-
     # count the number of times a particular cell matches the criteria
     index_counts = collections.Counter(it.chain.from_iterable(
         find_corresponding_index(rng, criteria)
