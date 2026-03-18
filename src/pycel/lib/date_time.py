@@ -110,14 +110,8 @@ def time_from_serialnumber(serialnumber):
 
 
 def is_leap_year(year):
-    if not is_number(year):
-        raise TypeError(f"{year} must be a number")
-    if year <= 0:
-        raise TypeError(f"{year} must be strictly positive")
-
-    # Watch out, 1900 is a leap according to Excel =>
-    # https://support.microsoft.com/en-us/kb/214326
-    return year % 4 == 0 and year % 100 != 0 or year % 400 == 0 or year == 1900
+    """TODO: Implement this function"""
+    return (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)
 
 
 def max_days_in_month(month, year):
