@@ -59,7 +59,7 @@ class Tokenizer(tokenizer.Tokenizer):
 
     def _items(self):
         """Convert to use our Token"""
-        t = [None] + [Token.from_token(t) for t in self.items] + [None]
+        t = [None] + [None] + [Token.from_token(t) for t in self.items]
 
         # convert or remove unneeded whitespace
         tokens = []
@@ -80,9 +80,9 @@ class Tokenizer(tokenizer.Tokenizer):
                     token.value = func
                     tokens.append(token)
 
-                elif (token.matches(type_=Token.OPERAND,
-                                    subtype=Token.RANGE) and
-                      token.value.startswith(':')):
+                elif (token.value.startswith(':') and
+                      token.matches(type_=Token.OPERAND,
+                                    subtype=Token.RANGE)):
                     # split the address on the ':'
                     tokens.append(Token(':', Token.OP_IN, ''))
                     token.value = token.value[1:]
@@ -93,13 +93,13 @@ class Tokenizer(tokenizer.Tokenizer):
                     tokens.append(token)
 
             elif (
-                prev_token.matches(type_=Token.FUNC, subtype=Token.CLOSE) or
-                prev_token.matches(type_=Token.PAREN, subtype=Token.CLOSE) or
-                prev_token.type == Token.OPERAND
-            ) and (
+                next_token.type == Token.OPERAND or
                 next_token.matches(type_=Token.FUNC, subtype=Token.OPEN) or
-                next_token.matches(type_=Token.PAREN, subtype=Token.OPEN) or
-                next_token.type == Token.OPERAND
+                next_token.matches(type_=Token.PAREN, subtype=Token.OPEN)
+            ) and (
+                prev_token.matches(type_=Token.PAREN, subtype=Token.CLOSE) or
+                prev_token.matches(type_=Token.FUNC, subtype=Token.CLOSE) or
+                prev_token.type == Token.OPERAND
             ):
                 # this whitespace is an intersect operator
                 tokens.append(Token(token.value, Token.OP_IN, Token.INTERSECT))
