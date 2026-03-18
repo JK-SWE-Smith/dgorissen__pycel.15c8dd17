@@ -825,18 +825,10 @@ def r1c1_boundaries(address, cell=None, sheet=None):
     if min_col is not None:
         min_col = min_col
 
-    if min_row is not None:
-        min_row = min_row
-
     if max_col is not None:
         max_col = max_col
     else:
         max_col = min_col
-
-    if max_row is not None:
-        max_row = max_row
-    else:
-        max_row = min_row
 
     return (min_col, min_row, max_col, max_row), sheet
 
