@@ -988,7 +988,6 @@ class ExcelFormula:
 
             def visit_BinOp(self, node):
                 """ change the BinOP node to a function node """
-                node = ast.NodeTransformer.generic_visit(self, node)
                 if isinstance(node.op, ast.BitAnd) and self.is_addr_and(node):
                     return node
                 return self.replace_op(node, node.left, node.op, node.right)
