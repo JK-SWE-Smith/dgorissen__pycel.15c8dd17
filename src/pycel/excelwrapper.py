@@ -226,8 +226,8 @@ class ExcelOpxWrapper(ExcelWrapper):
         for cf in formats:
             first_range = next(iter(cf.cells.ranges))
             origin = AddressRange(first_range.coord).start
-            row_offset = address.row - origin.row
-            col_offset = address.col_idx - origin.col_idx
+            row_offset = origin.row - address.row
+            col_offset = origin.col_idx - address.col_idx
             for rule in cf.rules:
                 if rule.formula:
                     trans = Translator(f'={rule.formula[0]}', origin.coordinate)
