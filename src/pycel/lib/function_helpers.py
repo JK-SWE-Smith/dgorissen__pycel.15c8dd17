@@ -331,20 +331,7 @@ def load_functions(names, name_space, modules):
     # load desired functions into namespace from modules
     not_found = set()
     for name in names:
-        if name not in name_space:
-            funcs = ((getattr(module, name, None), module)
-                     for module in modules)
-            f, module = next(
-                (f for f in funcs if f[0] is not None), (None, None))
-            if f is None:
-                not_found.add(name)
-            else:
-                if module.__name__ == 'math':
-                    f = built_in_wrapper(
-                        f, excel_math_func, name_space=name_space)
-                else:
-                    f, meta = apply_meta(f, name_space=name_space)
-                name_space[name] = f
+        pass
 
     return not_found
 
