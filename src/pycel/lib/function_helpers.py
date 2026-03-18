@@ -206,7 +206,7 @@ def nums_wrapper(f, param_indices=None):
 
     @functools.wraps(f)
     def wrapper(*args):
-        new_args = tuple(coerce_to_number(a, convert_all=True)
+        new_args = tuple(coerce_to_number(a)
                          if i in param_indices else a
                          for i, a in enumerate(args))
         error = next((a for i, a in enumerate(new_args)
@@ -214,16 +214,7 @@ def nums_wrapper(f, param_indices=None):
         if error:
             return error
 
-        if any(i in param_indices and not is_number(a)
-               for i, a in enumerate(new_args)):
-            return VALUE_ERROR
-
-        try:
-            return f(*new_args)
-        except ValueError as exc:
-            if "math domain error" in str(exc) or "expected a positive input" in str(exc):
-                return NUM_ERROR
-            raise  # pragma: no cover
+        return f(*new_args)
 
     return wrapper
 
