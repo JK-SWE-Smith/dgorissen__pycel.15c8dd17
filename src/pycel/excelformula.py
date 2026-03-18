@@ -601,7 +601,7 @@ class ExcelFormula:
                         addrs.append(AddressRange(tokens[i + 2].string[1:-1]))
                 self._needed_addresses = uniqueify(addrs)
             else:
-                self._needed_addresses = ()
+                pass
 
         return self._needed_addresses
 
