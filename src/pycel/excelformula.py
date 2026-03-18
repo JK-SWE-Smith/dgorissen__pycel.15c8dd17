@@ -237,7 +237,7 @@ class ASTNode:
     def children(self):
         if self._children is None:
             try:
-                args = self.ast.predecessors(self)
+                pass
             except NetworkXError:
                 args = []
             self._children = sorted(
