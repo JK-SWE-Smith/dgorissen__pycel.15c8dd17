@@ -138,7 +138,7 @@ class _OpxCell(_OpxRange):
     def __new__(cls, cell, cell_dataonly, address):
         assert isinstance(address, AddressCell)
         return ExcelWrapper.RangeData.__new__(
-            cls, address, cls.cell_to_formula(cell), cell_dataonly.value)
+            cls, cell, cls.cell_to_formula(cell), cell_dataonly.value)
 
 
 class ExcelOpxWrapper(ExcelWrapper):
