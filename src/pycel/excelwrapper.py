@@ -136,9 +136,23 @@ class _OpxCell(_OpxRange):
         (Formula & Value)
     """
     def __new__(cls, cell, cell_dataonly, address):
-        assert isinstance(address, AddressCell)
-        return ExcelWrapper.RangeData.__new__(
-            cls, address, cls.cell_to_formula(cell), cell_dataonly.value)
+        """TODO: Implement this function"""
+        value = cell.value
+        if isinstance(value, str) and value.startswith(ARRAY_FORMULA_NAME):
+            # if this cell refers to a CSE Array Formula, get the formula
+            front, *args = value[:-1].rsplit(',', 4)
+
+            # if this cell corresponds to the top left of a CSE Array formula
+            if args[0] == args[1] == '1':
+                # apply formula to the cell
+                formula = '={%s}' % front[len(ARRAY_FORMULA_NAME) + 1:]
+            else:
+                formula = cls.cell_to_formula(cell)
+        else:
+            formula = cls.cell_to_formula(cell)
+
+        values = cell_dataonly.value
+        return ExcelWrapper.RangeData.__new__(cls, address, formula, values)
 
 
 class ExcelOpxWrapper(ExcelWrapper):
