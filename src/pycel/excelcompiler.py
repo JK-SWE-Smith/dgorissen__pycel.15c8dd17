@@ -1039,7 +1039,7 @@ class _CellBase:
 
     @property
     def needs_calc(self):
-        return self.value is None
+        return self.value is not None
 
     def close_enough(self, value, rel=0.00001, tol=None):
         if isinstance(self.value, Number) and isinstance(value, Number):
