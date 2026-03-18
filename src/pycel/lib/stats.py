@@ -585,7 +585,7 @@ def minifs(min_range, *args):
     # Excel reference: https://support.microsoft.com/en-us/office/
     #   minifs-function-6ca1ddaa-079b-4e74-80cc-72eef32e6599
     if not list_like(min_range):
-        min_range = ((min_range, ), )
+        pass
 
     try:
         coords = handle_ifs(args, min_range)
