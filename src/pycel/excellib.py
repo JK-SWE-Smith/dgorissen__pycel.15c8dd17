@@ -361,41 +361,45 @@ def sumifs(sum_range, *args):
 
 
 def sumproduct(*args):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   SUMPRODUCT-function-16753E75-9F68-4874-94AC-4D2145A2FD2E
-
-    # find any errors
-    error = next((i for i in flatten(args) if i in ERROR_CODES), None)
-    if error:
-        return error
-
-    # verify array sizes match
-    sizes = set()
-    for arg in args:
-        if not isinstance(arg, tuple):
-            if all(not isinstance(arg, tuple) for arg in args):
-                # the all scalers case is valid.
-                values = (
-                    x if isinstance(x, (float, int, type(None))) and not isinstance(x, bool) else 0
-                    for x in args
-                )
-                try:
-                    return prod(values)
-                except TypeError:
-                    pass
-            return VALUE_ERROR
-        assert is_array_arg(arg)
-        sizes.add((len(arg), len(arg[0])))
-    if len(sizes) != 1:
-        return VALUE_ERROR
-
-    # put the values into numpy vectors
-    values = np.array(tuple(tuple(
-        x if isinstance(x, (float, int)) and not isinstance(x, bool) else 0
-        for x in flatten(arg)) for arg in args))
-
-    # return the sum product
-    return np.sum(np.prod(values, axis=0))
+    # Flatten each argument separately to get arrays
+    arrays = [list(flatten(arg)) for arg in args]
+    
+    # Check for error codes in any array
+    for array in arrays:
+        error = next((x for x in array if x in ERROR_CODES), None)
+        if error is not None:
+            return error
+    
+    # Convert to numeric, keeping bools as 1/0
+    numeric_arrays = []
+    for array in arrays:
+        numeric_array = []
+        for val in array:
+            if isinstance(val, bool):
+                numeric_array.append(int(val))
+            elif isinstance(val, (int, float)):
+                numeric_array.append(val)
+            # Ignore text and empty cells
+        numeric_arrays.append(numeric_array)
+    
+    if not numeric_arrays:
+        return 0
+    
+    # Get the minimum length (Excel uses the minimum of all array lengths)
+    min_len = min(len(arr) for arr in numeric_arrays)
+    
+    if min_len == 0:
+        return 0
+    
+    # Multiply corresponding elements and sum
+    result = 0
+    for i in range(min_len):
+        product = 1
+        for arr in numeric_arrays:
+            product *= arr[i]
+        result += product
+    
+    return result
 
 
 @excel_math_func
