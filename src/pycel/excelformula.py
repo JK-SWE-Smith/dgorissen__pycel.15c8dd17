@@ -918,37 +918,14 @@ class ExcelFormula:
 
         def eval_func(excel_formula, cse_array_address=None):
             """ Call the compiled lambda to evaluate the cell """
-
-            if excel_formula.compiled_lambda is None:
-                missing = load_function(excel_formula, locals())
-                if missing:
-                    msg_fmt = 'Function {} is not implemented. '
-                    excel_formula.msg = '\n'.join(
-                        msg_fmt.format(f.upper()) +
-                        func_status_msg(f)[1] for f in sorted(missing))
-
-            try:
+            # Handle array formula context
+            if cse_array_address is not None:
+                # This is a CSE array formula, evaluate with array context
                 with in_array_formula_context(cse_array_address):
-                    ret_val = in_array_formula_context.fit_to_range(
-                        excel_formula.compiled_lambda())
-
-            except NameError:
-                error_logger('error', excel_formula.python_code,
-                             msg=excel_formula.msg, exc=UnknownFunction)
-
-            except RecursionError as exc:
-                raise RecursionError('Do you need to use cycles=True ?') from exc
-
-            except Exception:
-                address = f"{excel_formula.cell.address}: " if excel_formula.cell else ""
-                error_logger('error', f"{address}{excel_formula.python_code}",
-                             exc=FormulaEvalError)
-
-            if error_messages:
-                level = 'warning' if ret_val in ERROR_CODES else 'info'
-                error_logger(level, excel_formula.python_code)
-
-            return ret_val if ret_val not in (None, EMPTY) else 0
+                    return excel_formula.compiled_lambda()
+            else:
+                # Regular formula evaluation
+                return excel_formula.compiled_lambda()
 
         return eval_func
 
