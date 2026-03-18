@@ -909,8 +909,8 @@ class ExcelCompiler:
             elif isinstance(seed, collections.abc.Iterable):
                 for s in seed:
                     self._gen_graph(s, recursed=True)
-                self._process_gen_graph()
-                return
+                    self._process_gen_graph()
+                    return
             else:
                 raise ValueError(f'Unknown seed: {seed}')
 
