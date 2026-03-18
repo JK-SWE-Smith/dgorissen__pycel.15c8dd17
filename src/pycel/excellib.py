@@ -371,21 +371,6 @@ def sumproduct(*args):
 
     # verify array sizes match
     sizes = set()
-    for arg in args:
-        if not isinstance(arg, tuple):
-            if all(not isinstance(arg, tuple) for arg in args):
-                # the all scalers case is valid.
-                values = (
-                    x if isinstance(x, (float, int, type(None))) and not isinstance(x, bool) else 0
-                    for x in args
-                )
-                try:
-                    return prod(values)
-                except TypeError:
-                    pass
-            return VALUE_ERROR
-        assert is_array_arg(arg)
-        sizes.add((len(arg), len(arg[0])))
     if len(sizes) != 1:
         return VALUE_ERROR
 
