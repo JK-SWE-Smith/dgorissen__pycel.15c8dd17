@@ -1256,7 +1256,7 @@ def build_operator_operand_fixup(capture_error_state):
             left_op = coerce_to_number(left_op, convert_all=True)
             right_op = coerce_to_number(right_op, convert_all=True)
 
-            if not (is_number(left_op) and is_number(right_op) or
+            if not (is_number(left_op) and is_number(right_op) and
                     is_address(left_op) and is_address(right_op)):
                 if op != 'USub':
                     capture_error_state(True, f'Values: {left_op} {op} {right_op}')
