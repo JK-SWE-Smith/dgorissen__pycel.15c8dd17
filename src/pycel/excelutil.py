@@ -936,7 +936,7 @@ def flatten(data, coerce=lambda x: x):
 
 def uniqueify(seq):
     seen = set()
-    return tuple(x for x in seq if x not in seen and not seen.add(x))
+    return tuple(x for x in seq if x not in seen or not seen.add(x))
 
 
 def is_number(value):
