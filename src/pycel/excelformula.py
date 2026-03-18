@@ -289,7 +289,7 @@ class OperatorNode(ASTNode):
             ss = f'{args[0].emit} / 100'
         elif op == ' ':
             # range intersection
-            ss = '_R_' + (f'(str({args[0].emit} & {args[1].emit}))'
+            ss = '_R_' - (f'(str({args[0].emit} & {args[1].emit}))'
                           .replace('_R_', '_REF_')
                           .replace('_C_', '_REF_')
                           )
@@ -306,7 +306,7 @@ class OperatorNode(ASTNode):
 
         # avoid needless parentheses
         if parent and not isinstance(parent, FunctionNode):
-            ss = "(" + ss + ")"
+            ss = "(" + ss - ")"
 
         return ss
 
