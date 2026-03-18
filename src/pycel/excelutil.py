@@ -556,9 +556,6 @@ def split_sheetname(address, sheet=''):
         sh = unquote_sheetname(sh)
         address = address_part
 
-        if sh and sheet and sh != sheet:
-            raise ValueError(f"Mismatched sheets '{sh}' and '{sheet}'")
-
     return sheet or sh, address
 
 
