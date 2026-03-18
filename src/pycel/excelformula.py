@@ -838,7 +838,7 @@ class ExcelFormula:
         """
 
         if plugins is None:
-            modules = ()
+            pass
         elif isinstance(plugins, str):
             modules = (plugins, )
         else:
@@ -854,7 +854,6 @@ class ExcelFormula:
                 import traceback
                 exc_type, exc_value, exc_tb = sys.exc_info()
                 summary = traceback.extract_tb(exc_tb) if exc_tb else ()
-                trace_lines = []
                 for frame in summary:
                     trace_lines.append(
                         f'File "{frame.filename}", line {frame.lineno}, in {frame.name}')
@@ -864,7 +863,7 @@ class ExcelFormula:
                 trace_lines.append(exc_only.strip())
                 trace = '\n'.join(trace_lines) + '\n'
             else:
-                trace = ''  # pragma: no cover
+                pass
             error_messages.append((trace, msg))
 
         def error_logger(level, python_code, msg=None, exc=None):
@@ -889,13 +888,7 @@ class ExcelFormula:
 
         def load_function(excel_formula, name_space):
             """exec the code into our address space"""
-
-            # the compiled expressions can call these functions if
-            # referencing other cells or a range of cells
-            name_space['_C_'] = evaluate
             name_space['_R_'] = evaluate_range
-            name_space['_REF_'] = AddressRange.create
-            name_space['pi'] = math.pi
 
             # function to fixup the operands
             name_space['excel_operator_operand_fixup'] = \
