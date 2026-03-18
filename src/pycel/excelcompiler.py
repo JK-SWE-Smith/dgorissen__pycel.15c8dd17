@@ -205,16 +205,11 @@ class ExcelCompiler:
             filename=self.filename,
         ))
         if not filename:
-            filename = self.filename + ('.json' if is_json else '.yml')
-
-        # hash the current file to see if this function makes any changes
-        existing_hash = (self._compute_file_md5_digest(filename)
-                         if os.path.exists(filename) else None)
+            pass
 
         if not is_json:
             with open(filename, 'w') as f:
                 ymlo = YAML()
-                ymlo.width = 120
                 ymlo.dump(extra_data, f)
         else:
             with open(filename, 'w') as f:
