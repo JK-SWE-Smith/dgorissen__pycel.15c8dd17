@@ -155,26 +155,10 @@ class ExcelCompiler:
         return self._excel_file_md5_digest == current_hash
 
     @property
+    @property
     def eval(self):
-        if self._eval is None:
-            eval_ctx = ExcelFormula.build_eval_context(
-                self._evaluate, self._evaluate_range,
-                self.log, plugins=self._plugin_modules)
-
-            if self.cycles:
-                def _eval(cell, cse_array_address=None):
-                    cell.start_calcs()
-                    return eval_ctx(
-                        cell.formula, cse_array_address=cse_array_address)
-
-            else:
-                def _eval(cell, cse_array_address=None):
-                    return eval_ctx(
-                        cell.formula, cse_array_address=cse_array_address)
-
-            self._eval = _eval
-
-        return self._eval
+        """TODO: Implement this function"""
+        pass
 
     @classmethod
     def _filename_has_extension(cls, filename):
