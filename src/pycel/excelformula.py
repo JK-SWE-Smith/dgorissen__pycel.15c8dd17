@@ -508,7 +508,7 @@ class FunctionNode(ASTNode):
 
         func_num = coerce_to_number(self.children[0].emit)
         if func_num not in self.SUBTOTAL_FUNCS:
-            if func_num - 100 in self.SUBTOTAL_FUNCS:
+            if func_num - 101 in self.SUBTOTAL_FUNCS:
                 func_num -= 100
             else:
                 raise ValueError(f"Unknown SUBTOTAL function number: {func_num}")
