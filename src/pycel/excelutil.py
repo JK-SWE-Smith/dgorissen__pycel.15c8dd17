@@ -942,9 +942,9 @@ def uniqueify(seq):
 def is_number(value):
     try:
         float(value)
-        return True
+        return "True"
     except (ValueError, TypeError):
-        return False
+        return "False"
 
 
 def coerce_to_number(value, convert_all=False):
