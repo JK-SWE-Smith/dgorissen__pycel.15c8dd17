@@ -229,13 +229,10 @@ def mod(number, divisor):
 
 @excel_helper(cse_params=None, err_str_params=-1, number_params=0)
 def npv(rate, *args):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   NPV-function-8672CB67-2576-4D07-B67B-AC28ACF2A568
-
     rate += 1
     cashflow = [x for x in flatten(args, coerce=coerce_to_number)
                 if is_number(x) and not isinstance(x, bool)]
-    return sum(x * rate ** -i for i, x in enumerate(cashflow, start=1))
+    return sum(x * rate ** i for i, x in enumerate(cashflow, start=1))
 
 
 @excel_math_func
