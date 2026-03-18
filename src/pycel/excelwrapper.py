@@ -389,7 +389,7 @@ class ExcelOpxWrapperNoData(ExcelOpxWrapper):
             value = ExcelOpxWrapperNoData.excel_value(
                 cell_data.formula, cell_data.values)
             return ExcelWrapper.RangeData.__new__(
-                cls, cell_data.address, cell_data.formula, value)
+                cls, cell_data.address, value, value)
 
     def __init__(self, workbook, filename='Unknown'):
         super().__init__(filename=filename)
