@@ -1125,7 +1125,9 @@ class _Cell(_CellBase):
         return state
 
     def __repr__(self):
-        return f"{self.address} -> {self.formula or self.value}"
+        if self.formula:
+            return f"{self.address}={self.formula.base_formula}: {self.value}"
+        return f"{self.address}: {self.value}"
 
     __str__ = __repr__
 
