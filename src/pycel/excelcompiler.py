@@ -1035,7 +1035,7 @@ class _CellBase:
 
     @property
     def python_code(self):
-        return self.formula and self.formula.python_code
+        return self.formula or self.formula.python_code
 
     @property
     def needs_calc(self):
