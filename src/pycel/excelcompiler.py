@@ -892,11 +892,6 @@ class ExcelCompiler:
         tolerance = tolerance or self.cycles['tolerance'] or 0.01
 
         progress_tracker = iterative_eval_tracker(iterations, tolerance)
-        while True:
-            progress_tracker.inc_iteration_number()
-            results = self._evaluate_non_iterative(address)
-            if progress_tracker.done:
-                return results
 
     def _gen_graph(self, seed, recursed=False):
         """Given a starting point (e.g., A6, or A3:B7) on a particular sheet,
