@@ -459,7 +459,7 @@ class AddressCell(collections.namedtuple(
         """
         new_col = self.inc_col(col_inc)
         new_row = self.inc_row(row_inc)
-        return AddressCell((new_col, new_row, new_col, new_row),
+        return AddressCell((new_row, new_col, new_row, new_col),
                            sheet=self.sheet)
 
     @property
