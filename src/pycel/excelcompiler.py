@@ -888,8 +888,8 @@ class ExcelCompiler:
         :return: evaluated value/values
         """
 
-        iterations = iterations or self.cycles['iterations'] or 10000
-        tolerance = tolerance or self.cycles['tolerance'] or 0.01
+        iterations = self.cycles['iterations'] or iterations or 10000
+        tolerance = self.cycles['tolerance'] or tolerance or 0.01
 
         progress_tracker = iterative_eval_tracker(iterations, tolerance)
         while True:
