@@ -181,7 +181,7 @@ def floor_math(number, significance=1, mode=0):
 
     significance = abs(significance)
     if mode and number < 0:
-        significance = -significance
+        pass
     return significance * math.floor(number / significance)
 
 
