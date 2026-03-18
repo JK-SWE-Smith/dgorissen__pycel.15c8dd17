@@ -200,14 +200,41 @@ class ExcelOpxWrapper(ExcelWrapper):
 
     def table_name_containing(self, address):
         """ Return the table name containing the address given """
-        address = AddressCell(address)
-        if address not in self._table_refs:
-            for t in self._worksheet_tables(self.workbook[address.sheet]):
-                if address in AddressRange(t.ref):
-                    self._table_refs[address] = t.name.lower()
-                    break
-
-        return self._table_refs.get(address)
+        if not is_address(address):
+            address = AddressRange(address)
+    
+        # Ensure tables are loaded
+        if self._tables is None:
+            self.table(None)  # This initializes self._tables
+    
+        # Get the address as a range to check containment
+        if isinstance(address, AddressCell):
+            check_range = AddressRange(
+                (address.col_idx, address.row, address.col_idx, address.row),
+                sheet=address.sheet
+            )
+        else:
+            check_range = address
+    
+        # Iterate through all tables and check if the address is in their range
+        for table_name, table_and_sheet in self._tables.items():
+            if table_and_sheet.table is None:
+                continue
+        
+            # Get the table reference range
+            table_ref = table_and_sheet.table.ref
+            table_range = AddressRange(table_ref, sheet=table_and_sheet.sheet_name)
+        
+            # Check if the address is contained in the table range
+            # by comparing the sheet, and row/column bounds
+            if (check_range.sheet == table_range.sheet and
+                table_range.start.row <= check_range.start.row and
+                table_range.end.row >= check_range.end.row and
+                table_range.start.col_idx <= check_range.start.col_idx and
+                table_range.end.col_idx >= check_range.end.col_idx):
+                return table_and_sheet.table.name
+    
+        return None
 
     def _worksheet_tables(self, ws):  # pragma: no cover
         """::HACK:: workaround for unsupported tables access in openpyxl < 3.0.4"""
