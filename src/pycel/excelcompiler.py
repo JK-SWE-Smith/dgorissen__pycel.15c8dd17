@@ -299,51 +299,29 @@ class ExcelCompiler:
             1. Much faster to load (5x to 10x)
             2. ...  (no #2, speed is the thing)
         """
-
-        filename = filename or self.filename
+        # Determine the filename
+        if filename is None:
+            filename = self.filename
+    
+        # Check if filename already has a valid extension
         extension = self._filename_has_extension(filename)
-        if extension:
-            file_types = (extension, )
-        elif isinstance(file_types, str):
-            file_types = (file_types, )
-
-        unknown_types = tuple(ft for ft in file_types
-                              if ft not in self.save_file_extensions)
-        if unknown_types:
-            raise ValueError(f"Unknown file types: {' '.join(unknown_types)}")
-
-        pickle_extension = next((ft for ft in file_types
-                                 if ft.startswith('p')), None)
-        non_pickle_extension = next((ft for ft in file_types
-                                     if not ft.startswith('p')), None)
-        extra_extensions = tuple(ft for ft in file_types if ft not in (
-            pickle_extension, non_pickle_extension))
-
-        if extra_extensions:
-            raise ValueError(
-                'Only allowed one pickle extension and one text extension. '
-                f'Extras: {extra_extensions}')
-
-        is_json = non_pickle_extension and non_pickle_extension[0] == 'j'
-
-        # round trip through yaml/json to strip out junk
-        text_name = filename
-        if not text_name.endswith(non_pickle_extension or '.yml'):
-            text_name += '.' + (non_pickle_extension or 'yml')
-        text_changed = self._to_text(text_name, is_json=is_json)
-
-        # save pickle file if requested and has changed
-        if pickle_extension:
-            if not filename.endswith(pickle_extension):
-                filename += '.' + pickle_extension
-
-            if text_changed or not os.path.exists(filename):
-                excel_compiler = self._from_text(text_name, is_json=is_json)
-                if non_pickle_extension not in file_types:
-                    os.unlink(text_name)
-
-                with open(filename, 'wb') as f:
-                    pickle.dump(excel_compiler, f)
+    
+        if not extension:
+            # Use the first file_type as the extension
+            if isinstance(file_types, str):
+                file_types = (file_types,)
+            extension = file_types[0]
+            if not filename.endswith('.' + extension):
+                filename = filename + '.' + extension
+    
+        # Save based on extension
+        if extension[0] == 'p':  # pkl or pickle
+            with open(filename, 'wb') as f:
+                pickle.dump(self, f)
+        else:
+            # yaml or json
+            is_json = extension == 'json'
+            self._to_text(filename, is_json=is_json)
 
     @classmethod
     def from_file(cls, filename, plugins=None):
