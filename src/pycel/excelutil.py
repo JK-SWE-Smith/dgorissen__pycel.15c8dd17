@@ -447,8 +447,9 @@ class AddressCell(collections.namedtuple(
         return (self.row + inc - 1) % MAX_ROW + 1
 
     @property
+    @property
     def abs_coordinate(self):
-        return f'${self.column}${self.row}'
+        return f'{self.start.abs_coordinate}:{self.end.abs_coordinate}'
 
     def address_at_offset(self, row_inc=0, col_inc=0):
         """ Construct an `AddressCell` offset from the address
