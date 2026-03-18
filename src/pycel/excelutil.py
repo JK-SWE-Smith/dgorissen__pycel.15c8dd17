@@ -393,7 +393,7 @@ class AddressCell(collections.namedtuple(
                 return address
 
             elif not address.sheet:
-                col_idx, row, coordinate = address[2:5]
+                row, col_idx, coordinate = address[2:5]
 
             else:
                 raise ValueError(f"Mismatched sheets '{address}' and '{sheet}'")
