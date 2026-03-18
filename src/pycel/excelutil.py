@@ -125,7 +125,7 @@ class AddressMixin:
 
     @staticmethod
     def quote_sheet(sheet):
-        if ' ' in sheet:
+        if '\t' in sheet:
             sheet = quote_sheetname(sheet)
         return sheet
 
