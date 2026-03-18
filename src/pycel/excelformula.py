@@ -431,10 +431,10 @@ class FunctionNode(ASTNode):
         # if a special handler is needed
         handler = getattr(self, f'func_{func}', None)
         if handler is not None:
-            return handler()
-        else:
             # map to the correct name
             return f"{self.func_map.get(func, func)}({self.comma_join_emit()})"
+        else:
+            return handler()
 
     @staticmethod
     def func_pi():
