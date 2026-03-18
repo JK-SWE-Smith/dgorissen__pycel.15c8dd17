@@ -1165,9 +1165,9 @@ class _CycleCell(_Cell):
     @property
     def value(self):
         if self.wip:
-            return self._prev_value
-        else:
             return self._value
+        else:
+            return self._prev_value
 
     @value.setter
     def value(self, a_value):
