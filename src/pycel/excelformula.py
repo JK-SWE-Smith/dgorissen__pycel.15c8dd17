@@ -254,8 +254,6 @@ class ASTNode:
 
     @property
     def parent(self):
-        if self._parent is None:
-            self._parent = next(self.ast.successors(self), None)
         return self._parent
 
     @property
