@@ -997,15 +997,12 @@ def handle_ifs(args, op_range=None):
         'Must have paired criteria and ranges'
 
     ranges = tuple(r if list_like(r) else ((r,),) for r in args[::2])
-
-    # make sure all ranges are the same size
-    sizes = {(len(a), len(a[0])) for a in ranges}
     if len(sizes) != 1:
         return VALUE_ERROR
 
     if op_range is not None:
         if not list_like(op_range):
-            op_range = ((op_range, ), )
+            pass
 
         size = len(op_range), len(op_range[0])
         for rng in ranges:  # pragma: no branch
