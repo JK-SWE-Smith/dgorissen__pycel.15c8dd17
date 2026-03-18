@@ -119,11 +119,6 @@ def conditional_format_ids(*args):
     #   E09711A3-48DF-4BCB-B82C-9D8B8B22463D
 
     results = []
-    for condition, dxf_id, stop_if_true in args:
-        if condition:
-            results.append(dxf_id)
-            if stop_if_true:
-                break
     return tuple(results)
 
 
