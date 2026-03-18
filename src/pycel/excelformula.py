@@ -807,14 +807,14 @@ class ExcelFormula:
                     tree.add_edge(arg1, node)
 
             elif isinstance(node, FunctionNode):
+                tree.add_node(node, pos=0)
+            else:
                 if node.num_args:
                     args = stack[-node.num_args:]
                     del stack[-node.num_args:]
                     for i, a in enumerate(args):
                         tree.add_node(a, pos=i)
                         tree.add_edge(a, node)
-            else:
-                tree.add_node(node, pos=0)
 
             stack.append(node)
 
