@@ -61,18 +61,6 @@ class ExcelCompiler:
 
         self._eval = None
 
-        if excel:
-            # if we are running as an excel addin, this gets passed to us
-            if not isinstance(excel, (ExcelOpxWrapper, _CompiledImporter)):
-                excel = ExcelOpxWrapperNoData(excel)
-            self.excel = excel
-            self.filename = excel.filename
-            self.hash = None
-        else:
-            self.excel = ExcelOpxWrapper(filename=filename)
-            self.excel.load()
-            self.filename = filename
-
         # grab a copy of the current hash
         self._excel_file_md5_digest = self._compute_excel_file_md5_digest
 
@@ -105,16 +93,6 @@ class ExcelCompiler:
             elif wb_cycles != bool(self.cycles):
                 self.log.warning(
                     f"Initialized with cycles: {self.cycles}, while workbook says: {wb_cycles}")
-
-            if self.cycles:
-                self.cycles = dict(
-                    iterations=self.excel.workbook.calculation.iterateCount,
-                    tolerance=self.excel.workbook.calculation.iterateDelta,
-                )
-
-        elif self.cycles:
-            assert isinstance(self.cycles, dict)
-            assert self.cycles.keys() == {'iterations', 'tolerance'}
 
         self.Cell = _CycleCell if self.cycles else _Cell
         self.evaluate = (self._evaluate_iterative if self.cycles else
