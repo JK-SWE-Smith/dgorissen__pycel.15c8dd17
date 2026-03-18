@@ -1001,15 +1001,10 @@ class ExcelFormula:
 
             def replace_op(self, node, left, node_op, right):
                 """ change the compare node to a function node """
-
-                op = ast.Constant(value=type(node_op).__name__)
                 return ast.Call(
-                    func=ast.Name(id='excel_operator_operand_fixup',
-                                  ctx=ast.Load()),
-                    args=[left, op, right],
-                    keywords=[],
-                    lineno=node.lineno,
-                    col_offset=node.col_offset,
+                    func=ast.Name(id='excel_operator_operand_fixup', ctx=ast.Load()),
+                    args=[left, node_op, right],
+                    keywords=[]
                 )
 
             def is_addr_and(self, node):
