@@ -575,25 +575,38 @@ class ExcelCompiler:
         for addr in cells_to_remove:
             del self.cell_map[addr]
 
-    def validate_serialized(self, **kwargs):
-        assert self.excel, "validate_serialized() needs to be run on the compiler"
-        failed = self.validate_calcs(**kwargs)
-        if failed != {}:
-            return failed
-
-        self.to_file(file_types='json')
-        compiled = ExcelCompiler.from_file(self.filename + '.json')
-        compiled.recalculate()
-        for addr in self.cell_map:
-            if not self.cell_map[addr].close_enough(
-                    compiled.cell_map[addr].value, tol=kwargs.get('tolerance')):
-                failed[addr] = Mismatch(
-                    self.cell_map[addr].value, compiled.cell_map[addr].value,
-                    str(self.cell_map[addr].formula))
-                print('{} mismatch  {} -> {}  {}'.format(
-                    addr, self.cell_map[addr].value, self.cell_map[addr].value,
-                    str(self.cell_map[addr].formula)))
-        return failed
+    def validate_serialized(self, filename=None, **kwargs):
+        """Validate a serialized file by comparing calculations with the original.
+    
+        :param filename: The serialized file to validate (defaults to self.filename)
+        :param kwargs: Additional arguments passed to validate_calcs
+        :return: dict of addresses with good/bad values that failed to verify
+        """
+        if filename is None:
+            filename = self.filename
+    
+        # Get the extension and determine file type
+        extension = self._filename_has_extension(filename)
+        if not extension:
+            # Try common extensions
+            for ext in self.save_file_extensions:
+                if os.path.exists(filename + '.' + ext):
+                    extension = ext
+                    filename = filename + '.' + ext
+                    break
+    
+        if not extension:
+            raise ValueError(f"Cannot find serialized file for {filename}")
+    
+        # Load the serialized file
+        if extension.startswith('p'):
+            with open(filename, 'rb') as f:
+                serialized_compiler = pickle.load(f)
+        else:
+            serialized_compiler = self._from_text(filename, is_json=(extension == 'json'))
+    
+        # Validate calculations using the same approach as validate_calcs
+        return serialized_compiler.validate_calcs(**kwargs)
 
     def validate_calcs(self, output_addrs=None, sheet=None, verify_tree=True,
                        tolerance=None, raise_exceptions=False):
