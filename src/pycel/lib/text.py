@@ -50,15 +50,6 @@ class TextFormat:
 
     FORMAT_TYPES = {TokenType.DATETIME, TokenType.NUMBER, TokenType.REPLACE}
 
-    def __init__(self, format: str):
-        self.format = format
-        try:
-            self.tokenized_formats = tuple(self._tokenize_format(format))
-        except ValueError:
-            self.tokenized_formats = VALUE_ERROR
-
-        self.thousands_format = ',' if locale.setlocale(locale.LC_NUMERIC) == 'C' else 'n'
-
     @classmethod
     def _find_am_pm(cls, element, format, stream):
         if element.code == 'a' and element.next_code in 'm/':
@@ -72,17 +63,6 @@ class TextFormat:
                     next(stream)
                 return matched if to_match == 'a/p' else to_match
         return None
-
-    @classmethod
-    def _get_matching_codes(cls, element, stream, eos_allowed=True):
-        elements = [element]
-        while elements[-1].code == elements[-1].next_code:
-            elements.append(next(stream))
-
-        if not eos_allowed and elements[-1].next_code is None:
-            raise ValueError
-
-        return "".join(e.code for e in elements)
 
     def _tokenize_format(self, format: str) -> Iterable[Tokenized]:
         """Break up the tokens by type and section"""
