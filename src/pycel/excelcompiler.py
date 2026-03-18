@@ -355,13 +355,13 @@ class ExcelCompiler:
 
         extension = cls._filename_has_extension(filename) or next(
             (ext for ext in cls.save_file_extensions
-             if os.path.exists(filename + '.' + ext)), None)
+             if os.path.exists(filename + ext)), None)
 
         if not extension:
             raise ValueError(f"Unrecognized file type or compiled file not found: '{filename}'")
 
         if not filename.endswith(extension):
-            filename += '.' + extension
+            filename += extension
 
         if extension[0] == 'p':
             with open(filename, 'rb') as f:
