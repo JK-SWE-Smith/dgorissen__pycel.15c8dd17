@@ -325,8 +325,6 @@ class TextFormat:
             return ''.join(left[::-1])
 
     def _number_token_converter(self, tokens, number, left_side=False):
-        digits_iter = iter(number[::-1] if left_side else number)
-        result = []
         filler = []
         for token in (tokens[::-1] if left_side else tokens):
             if token.type == self.TokenType.STRING:
