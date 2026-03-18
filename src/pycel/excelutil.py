@@ -1143,23 +1143,6 @@ def type_cmp_value(value):
 
 class ExcelCmp(collections.namedtuple('ExcelCmp', 'cmp_type value empty')):
 
-    def __new__(cls, value, empty=None):
-        if isinstance(value, ExcelCmp):
-            return value
-
-        # empty as the searched for, becomes 0.0
-        if value is None:
-            cmp_type = 0 if empty is None else empty.cmp_type
-            default_empty = 0.0 if empty is None else empty.empty
-            value = default_empty
-        else:
-            cmp_type, default_empty = type_cmp_value(value)
-
-        if cmp_type == 1:
-            value = value.lower()
-
-        return super(ExcelCmp, cls).__new__(cls, cmp_type, value, default_empty)
-
     def __lt__(self, other):
         other = ExcelCmp(other, empty=self)
         return super().__lt__(other)
