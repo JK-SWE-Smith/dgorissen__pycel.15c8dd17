@@ -247,11 +247,6 @@ def odd(value):
 
 @excel_math_func
 def power(number, power):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   POWER-function-D3F2908B-56F4-4C3F-895A-07FB519C362A
-    if number == power == 0:
-        # Really excel?  What were you thinking?
-        return NA_ERROR
 
     try:
         return number ** power
