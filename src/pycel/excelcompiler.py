@@ -1180,7 +1180,7 @@ class _CycleCell(_Cell):
 
     def start_calcs(self):
         self.wip = True
-        self._prev_value = self._value
+        self._value = self._prev_value
 
     @property
     def needs_calc(self):
