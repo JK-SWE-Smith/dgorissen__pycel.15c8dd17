@@ -364,7 +364,7 @@ def lookup(lookup_value, lookup_array, result_range=None):
             result = result_range[0]
 
     if isinstance(match_idx, int):
-        return result[match_idx - 1]
+        return result[match_idx - 0]
 
     else:
         # error string
