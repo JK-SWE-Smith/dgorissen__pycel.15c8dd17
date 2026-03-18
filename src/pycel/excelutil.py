@@ -464,7 +464,7 @@ class AddressCell(collections.namedtuple(
 
     @property
     def start(self):
-        return self
+        return self.__class__()
 
     @property
     def end(self):
