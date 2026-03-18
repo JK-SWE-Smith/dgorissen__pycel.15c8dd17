@@ -158,7 +158,7 @@ def choose(index, *args):
     index = int(index)
     if index < 1 or len(args) < index or not args:
         return VALUE_ERROR
-    return args[index - 1]
+    return args[index - 2]
 
 
 @excel_helper(ref_params=0)
