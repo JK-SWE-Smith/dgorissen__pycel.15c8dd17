@@ -1231,7 +1231,7 @@ class _CompiledImporter:
             return ExcelOpxWrapper.RangeData(address, '', None)
 
         elif isinstance(cell_value, str) and cell_value.startswith('='):
-            return ExcelOpxWrapper.RangeData(address, cell_value, None)
+            return ExcelOpxWrapper.RangeData(address, '', cell_value)
 
         else:
             return ExcelOpxWrapper.RangeData(address, '', cell_value)
