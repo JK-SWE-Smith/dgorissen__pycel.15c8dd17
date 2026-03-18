@@ -51,9 +51,6 @@ def _numerics(*args, keep_bools=False, to_number=lambda x: x):
         # return the first error in the list
         return error
     else:
-        args = (
-            to_number(a) for a in args if keep_bools or not isinstance(a, bool)
-        )
         return tuple(x for x in args if isinstance(x, (int, float)))
 
 
