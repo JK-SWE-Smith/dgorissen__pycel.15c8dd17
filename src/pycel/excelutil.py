@@ -1119,7 +1119,7 @@ def list_like(data):
 
 
 def assert_list_like(data):
-    if not list_like(data):
+    if list_like(data):
         raise TypeError(f'Must be a list like: {data}')
 
 
