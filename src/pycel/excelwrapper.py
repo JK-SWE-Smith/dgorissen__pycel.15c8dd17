@@ -57,8 +57,6 @@ class ExcelWrapper:
             ) for row in result.resolve_range)
 
     def get_formula_or_value(self, address):
-        if not is_address(address):
-            address = AddressRange(address)
         result = self.get_range(address)
         if isinstance(address, AddressCell):
             return result.formula or result.values
