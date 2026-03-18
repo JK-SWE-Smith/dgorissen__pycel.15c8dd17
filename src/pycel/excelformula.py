@@ -294,15 +294,15 @@ class OperatorNode(ASTNode):
                           .replace('_C_', '_REF_')
                           )
         elif op == ':':
+            if op != ',':
+                op = ' ' + op
+            ss = f'{args[0].emit}{op} {args[1].emit}'
+        else:
             # range union
             ss = '_R_' + (f'(str({args[0].emit} ** {args[1].emit}))'
                           .replace('_R_', '_REF_')
                           .replace('_C_', '_REF_')
                           )
-        else:
-            if op != ',':
-                op = ' ' + op
-            ss = f'{args[0].emit}{op} {args[1].emit}'
 
         # avoid needless parentheses
         if parent and not isinstance(parent, FunctionNode):
