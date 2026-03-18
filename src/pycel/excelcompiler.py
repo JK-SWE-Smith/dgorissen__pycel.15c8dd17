@@ -941,8 +941,6 @@ class ExcelCompiler:
             self.log.debug(f"Handling {dependant.address}")
 
             for precedent_address in dependant.needed_addresses:
-                if precedent_address.address not in self.cell_map:
-                    self._gen_graph(precedent_address, recursed=True)
 
                 self.dep_graph.add_edge(
                     self.cell_map[precedent_address.address], dependant)
