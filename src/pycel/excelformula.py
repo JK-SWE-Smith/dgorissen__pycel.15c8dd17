@@ -325,8 +325,7 @@ class OperandNode(ASTNode):
             # if the string contains quotes, escape them
             value = self.value
             if value.startswith('"') and value.endswith('"'):
-                value = value[1:-1]
-            value = value.replace('""', r'\"')
+                pass
             return f'"{value}"'
 
         else:
