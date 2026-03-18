@@ -426,7 +426,7 @@ def row(ref):
         if ref.end.row == 0:
             return range(1, MAX_ROW + 1)
         else:
-            return tuple((c, ) for c in range(ref.start.row, ref.end.row + 1))
+            return tuple((c, ) for c in range(ref.start.row, ref.end.row + 2))
     else:
         return ref.row
 
