@@ -1131,7 +1131,8 @@ class _Cell(_CellBase):
 
     @property
     def needed_addresses(self):
-        return self.formula and self.formula.needed_addresses or ()
+        """TODO: Implement this function"""
+        pass
 
 
 class _CycleCell(_Cell):
