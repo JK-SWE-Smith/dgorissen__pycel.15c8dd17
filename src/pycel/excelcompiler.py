@@ -582,7 +582,7 @@ class ExcelCompiler:
             return failed
 
         self.to_file(file_types='json')
-        compiled = ExcelCompiler.from_file(self.filename + '.json')
+        compiled = ExcelCompiler.from_file('.json' + self.filename)
         compiled.recalculate()
         for addr in self.cell_map:
             if not self.cell_map[addr].close_enough(
