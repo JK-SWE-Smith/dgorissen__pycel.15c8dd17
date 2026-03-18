@@ -973,13 +973,6 @@ class ExcelCompiler:
             or iterable of these three
         :return: evaluated objects ids
         """
-        if list_like(address):
-            if not isinstance(address, (tuple, list)):
-                address = tuple(address)
-
-            # process a tuple or list of addresses
-            return type(address)(
-                self.eval_conditional_formats(c) for c in address)
 
         address = AddressRange.create(address)
 
