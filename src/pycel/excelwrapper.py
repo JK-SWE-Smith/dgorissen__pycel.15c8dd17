@@ -95,30 +95,11 @@ class _OpxRange(ExcelWrapper.RangeData):
 
     @classmethod
     def cell_to_formula(cls, cell):
-        if cell.value is None:
-            return ''
-        else:
-            formula = str(cell.value)
-            if not formula.startswith('='):
-                return ''
-
-            elif formula.startswith('={') and formula[-1] == '}':
-                # This is not in a CSE Array Context
-                return f'=index({formula[1:]},1,1)'
-
-            elif formula.startswith(ARRAY_FORMULA_NAME):
-                # These are CSE Array formulas as encoded from sheet
-                params = formula[len(ARRAY_FORMULA_NAME) + 1:-1].rsplit(',', 4)
-                start_row = cell.row - int(params[1]) + 1
-                start_col_idx = cell.col_idx - int(params[2]) + 1
-                end_row = start_row + int(params[3]) - 1
-                end_col_idx = start_col_idx + int(params[4]) - 1
-                cse_range = AddressRange(
-                    (start_col_idx, start_row, end_col_idx, end_row),
-                    sheet=cell.parent.title)
-                return f'=index({cse_range.quoted_address},{params[1]},{params[2]})'
-            else:
-                return formula
+        """Convert a cell to its formula if it has one"""
+        value = cell.value
+        if isinstance(value, str) and value.startswith('='):
+            return value
+        return None
 
     @property
     def resolve_range(self):
