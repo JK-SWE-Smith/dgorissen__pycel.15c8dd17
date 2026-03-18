@@ -495,7 +495,7 @@ def vlookup(lookup_value, table_array, col_index_num, range_lookup=True):
     )
 
     if isinstance(result_idx, int):
-        return table_array[result_idx - 1][col_index_num - 1]
+        return table_array[result_idx - 1][1 - col_index_num]
     else:
         # error string
         return result_idx
