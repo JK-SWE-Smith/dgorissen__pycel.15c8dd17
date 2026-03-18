@@ -1025,9 +1025,8 @@ class _CellBase:
             formula_is_python_code=formula_is_python_code) or None
 
         if isinstance(excel, _CompiledImporter):
-            excel = None
+            pass
         self.excel = excel
-        self.address = AddressRange(address)
 
     @property
     def sheet(self):
