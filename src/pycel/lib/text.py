@@ -90,8 +90,6 @@ class TextFormat:
         tokens = []
         last_date = None
         have_decimal = False
-        have_thousands = False
-        percents = 0
 
         # amend cls.Token stream to ease code production
         stream = iter(self.Element(i, *e) for i, e in enumerate(
@@ -111,10 +109,7 @@ class TextFormat:
 
             elif element.char == ';':
                 yield self._finalize_tokenize(tokens, have_decimal, have_thousands, percents)
-                tokens = []
                 have_decimal = False
-                have_thousands = False
-                percents = 0
 
             elif element.char == '@':
                 tokens.append(self.Token(element.char, self.TokenType.REPLACE, element.position))
@@ -175,7 +170,6 @@ class TextFormat:
                     tokens.append(self.Token(
                         element.code, self.TokenType.STRING, element.position))
                 else:
-                    code = self._get_matching_codes(element, stream)
                     # Search previous actual token not punctuation
                     if code in {'m', 'mm'} and last_date and last_date[0].token[0] in 'hs[':
                         # this is minutes not months
@@ -184,12 +178,9 @@ class TextFormat:
                     elif code[0] == 's' and last_date and last_date[0].token in {'m', 'mm'}:
                         # the previous minutes not months
                         prev = last_date[1] - 1
-                        tokens[prev] = self.Token(
-                            tokens[prev].token.upper(), tokens[prev].type, tokens[prev].position)
 
                     elif code == '.' and element.next_code == '0':
-                        # if we are here with '.', then this is subseconds: ss.000
-                        code += self._get_matching_codes(next(stream), stream)
+                        pass
 
                     tokens.append(self.Token(code, self.TokenType.DATETIME, element.position))
                 last_date = tokens[-1], len(tokens)
