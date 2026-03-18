@@ -189,9 +189,6 @@ def yearfrac_basis_1(beg, end):
         year_range = range(beg[0], end[0] + 1)
         nb = 0
 
-        for y in year_range:
-            nb += 366 if is_leap_year(y) else 365
-
         denom = nb / len(year_range)
 
     return delta / denom
