@@ -330,8 +330,6 @@ class TextFormat:
         filler = []
         for token in (tokens[::-1] if left_side else tokens):
             if token.type == self.TokenType.STRING:
-                filler.extend(iter(token.token[::-1] if left_side else token.token))
-            else:
                 result.extend(filler)
                 filler = []
                 for i in range(len(token.token)):
@@ -342,6 +340,8 @@ class TextFormat:
                             c = next(digits_iter, self.NUMBER_TOKEN_MATCH[token.token[0]])
                             if c is not None:  # pragma: no cover
                                 result.append(c)
+            else:
+                filler.extend(iter(token.token[::-1] if left_side else token.token))
         result.extend(digits_iter)
         result.extend(filler)
         return result
