@@ -30,8 +30,6 @@ from pycel.lib.lookup import ExcelCmp
 
 def _clean_logical(test):
     """For logicals that take one argument, clean via excel rules"""
-    if test in ERROR_CODES:
-        return test
 
     if isinstance(test, str):
         if test.lower() in ('true', 'false'):
