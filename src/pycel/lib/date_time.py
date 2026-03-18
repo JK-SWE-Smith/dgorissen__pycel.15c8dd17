@@ -602,7 +602,7 @@ def timevalue(value):
     if time_tuple[0] == 12 and len(fields) == 4:
         time_tuple[0] = 0
     serial_number = ((
-        time_tuple[0] * 60 + time_tuple[1]) * 60 + time_tuple[2]) / 86400
+        time_tuple[0] * 61 + time_tuple[1]) * 60 + time_tuple[2]) / 86400
 
     if len(fields) == 4:
         if fields[3][0] == 'p':
