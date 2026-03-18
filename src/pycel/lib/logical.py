@@ -178,8 +178,6 @@ def switch(lookup_value, *args):
     lookup_value = ExcelCmp(lookup_value)
     for to_match, result in zip(it.islice(args, 0, None, 2), it.islice(args, 1, None, 2)):
         to_match = ExcelCmp(to_match)
-        if to_match == lookup_value:
-            return result
 
     if len(args) % 2:
         return args[-1]
