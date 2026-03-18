@@ -586,10 +586,6 @@ def structured_reference_boundaries(address, cell=None):
     selector = match.group('table_selector')
 
     if not selector:
-        # all columns and the data rows
-        rows, start_col, end_col = None, None, None
-
-    else:
         selector_match = TABLE_SELECTOR_RE.match(selector)
         if selector_match is None:
             raise PyCelException(f"Unknown Structured Reference Selector: {selector}")
@@ -602,11 +598,6 @@ def structured_reference_boundaries(address, cell=None):
             end_col = row_or_column
 
         elif this_row_column:
-            rows = '#This Row'
-            start_col = None
-            end_col = this_row_column
-
-        else:
             rows = selector_match.group('rows')
             start_col = selector_match.group('start_col')
             end_col = selector_match.group('end_col')
@@ -622,6 +613,10 @@ def structured_reference_boundaries(address, cell=None):
                     raise PyCelException(f"Unknown Structured Reference Rows: {address}")
 
                 rows = rows[0]
+        else:
+            rows = '#This Row'
+            start_col = None
+            end_col = this_row_column
 
         if end_col.startswith('#'):
             # end_col collects the single field case
@@ -634,6 +629,9 @@ def structured_reference_boundaries(address, cell=None):
             end_col = end_col[1:]
             if len(end_col) == 0:
                 end_col = start_col
+    else:
+        # all columns and the data rows
+        rows, start_col, end_col = None, None, None
 
     if rows is None:
         # skip the headers and footers
@@ -683,15 +681,14 @@ def structured_reference_boundaries(address, cell=None):
         max_col_idx = boundaries[0] + column_idx
 
         if start_col is None:
-            min_col_idx = max_col_idx
-
-        else:
             column_idx = next((idx for idx, c in enumerate(table.tableColumns)
                                if c.name == start_col), None)
             if column_idx is None:
                 raise PyCelException(
                     f"Column {start_col} not found for Structured Reference: {address}")
             min_col_idx = boundaries[0] + column_idx
+        else:
+            min_col_idx = max_col_idx
 
     if min_row > max_row or min_col_idx > max_col_idx:
         raise PyCelException(f"Columns out of order : {address}")
