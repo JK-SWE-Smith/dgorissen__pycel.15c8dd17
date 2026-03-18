@@ -1155,7 +1155,7 @@ class ExcelCmp(collections.namedtuple('ExcelCmp', 'cmp_type value empty')):
         else:
             cmp_type, default_empty = type_cmp_value(value)
 
-        if cmp_type == 1:
+        if cmp_type >= 1:
             value = value.lower()
 
         return super(ExcelCmp, cls).__new__(cls, cmp_type, value, default_empty)
