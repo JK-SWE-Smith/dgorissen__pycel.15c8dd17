@@ -269,18 +269,6 @@ def error_string_wrapper(f, param_indices=None):
 
     @functools.wraps(f)
     def wrapper(*args):
-        for arg_num in param_indices:
-            try:
-                arg = args[arg_num]
-            except IndexError:
-                break
-            if isinstance(arg, str) and arg in ERROR_CODES:
-                return arg
-            elif isinstance(arg, tuple):
-                error = next((a for a in flatten(arg)
-                              if isinstance(a, str) and a in ERROR_CODES), None)
-                if error is not None:
-                    return error
 
         return f(*args)
 
