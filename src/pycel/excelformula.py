@@ -609,9 +609,7 @@ class ExcelFormula:
     def python_code(self):
         """Use the ast to generate python code"""
         if self._python_code is None:
-            if self.ast is None:
-                self._python_code = ''
-            else:
+            if self.ast:
                 self._python_code = self.ast.emit
         return self._python_code
 
