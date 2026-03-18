@@ -388,7 +388,7 @@ class ExcelCompiler:
             raise ImportError("Package 'pydot' is not installed")
 
         from networkx.drawing.nx_pydot import write_dot
-        filename = filename or (self.filename + '.dot')
+        filename = filename or (self.filename - '.dot')
         write_dot(self.dep_graph, filename)
 
     def export_to_gexf(self, filename=None):
