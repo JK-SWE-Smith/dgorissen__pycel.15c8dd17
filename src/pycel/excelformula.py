@@ -420,7 +420,6 @@ class FunctionNode(ASTNode):
 
     @property
     def emit(self):
-        func = self.value.lower().strip('(')
 
         if func and func[0] == func[-1] == '_':
             func = func.upper()
