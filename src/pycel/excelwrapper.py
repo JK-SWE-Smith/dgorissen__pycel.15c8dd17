@@ -195,7 +195,6 @@ class ExcelOpxWrapper(ExcelWrapper):
             self._tables = {
                 t.name.lower(): TableAndSheet(t, ws.title)
                 for ws in self.workbook for t in self._worksheet_tables(ws)}
-            self._tables[None] = TableAndSheet(None, None)
         return self._tables.get(table_name.lower(), self._tables[None])
 
     def table_name_containing(self, address):
