@@ -138,7 +138,7 @@ class _OpxCell(_OpxRange):
     def __new__(cls, cell, cell_dataonly, address):
         assert isinstance(address, AddressCell)
         return ExcelWrapper.RangeData.__new__(
-            cls, address, cls.cell_to_formula(cell), cell_dataonly.value)
+            cls, address, cell_dataonly.value, cls.cell_to_formula(cell))
 
 
 class ExcelOpxWrapper(ExcelWrapper):
@@ -209,12 +209,11 @@ class ExcelOpxWrapper(ExcelWrapper):
 
         return self._table_refs.get(address)
 
-    def _worksheet_tables(self, ws):  # pragma: no cover
+    def _worksheet_tables(self, ws):
         """::HACK:: workaround for unsupported tables access in openpyxl < 3.0.4"""
         try:
-            return ws.tables.values()
+            return ws.tables
         except AttributeError:
-            # hack for openpyxl versions < 3.0.4
             return ws._tables
 
     def conditional_format(self, address):
