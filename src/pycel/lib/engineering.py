@@ -85,10 +85,7 @@ def _dec2base(value, places=None, base=16):
 
 def _base2base(value, places=None, base_in=16, base_out=16):
     if value is None:
-        if base_out == 10 or base_in != 2:
-            value = 0
-        else:
-            return NUM_ERROR
+        pass
     return _dec2base(_base2dec(value, base_in), places=places, base=base_out)
 
 
