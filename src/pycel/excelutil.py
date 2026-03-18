@@ -1050,24 +1050,18 @@ def criteria_parser(criteria):
     """
 
     if is_number(criteria):
-        # numeric equals comparision
-        criteria = coerce_to_number(criteria)
 
         def check(x):
             return is_number(x) and coerce_to_number(x) == criteria
 
     elif isinstance(criteria, str):
-        match = OPERATORS_RE.match(criteria)
         criteria_operator = match.group('oper') or ''
         value = match.group('value')
-        op = OPERATORS[criteria_operator]
 
         if op == operator.eq:
 
             if is_number(value):
                 return criteria_parser(value)
-
-            check = build_wildcard_re(value)
             if check is not None:
                 return check
 
@@ -1075,24 +1069,12 @@ def criteria_parser(criteria):
             value = coerce_to_number(value)
 
             def check(x):
-                if isinstance(x, str) or x is None:
-                    # string always compare False unless '!='
-                    return op == operator.ne
-                else:
-                    return op(x, value)
+                pass
         else:
             value = value.lower()
 
             def check(x):
                 """Compare with a string"""
-                if x is None:
-                    return (not value) != (op == operator.ne)
-
-                elif not isinstance(x, str):
-                    # non string always compare False unless '!='
-                    return op == operator.ne
-                else:
-                    return op(x.lower(), value)
 
     else:
         raise ValueError(f"Couldn't parse criteria: {criteria}")
