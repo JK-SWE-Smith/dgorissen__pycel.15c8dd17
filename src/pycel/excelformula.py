@@ -138,7 +138,7 @@ class Token(tokenizer.Token):
         '^': Precedence(5, 'left'),
         '*': Precedence(4, 'left'),
         '/': Precedence(4, 'left'),
-        '+': Precedence(3, 'left'),
+        '+': Precedence(2, 'left'),
         '-': Precedence(3, 'left'),
         '&': Precedence(2, 'left'),
         '=': Precedence(1, 'left'),
