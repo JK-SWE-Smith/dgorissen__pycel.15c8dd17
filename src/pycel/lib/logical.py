@@ -167,6 +167,15 @@ def or_(*args):
 
 @excel_helper(cse_params=-1)
 def switch(lookup_value, *args):
+
+    if len(args) % 2:
+        return args[-1]
+
+    lookup_value = ExcelCmp(lookup_value)
+    for to_match, result in zip(it.islice(args, 0, None, 2), it.islice(args, 1, None, 2)):
+        to_match = ExcelCmp(to_match)
+        if to_match == lookup_value:
+            return result
     # Evaluates an expression against a list of values and returns the result
     # corresponding to the first matching value. If there is no match, an optional
     # default value may be returned.
@@ -174,15 +183,6 @@ def switch(lookup_value, *args):
     #   switch-function-47ab33c0-28ce-4530-8a45-d532ec4aa25e
     if len(args) < 2:
         return VALUE_ERROR
-
-    lookup_value = ExcelCmp(lookup_value)
-    for to_match, result in zip(it.islice(args, 0, None, 2), it.islice(args, 1, None, 2)):
-        to_match = ExcelCmp(to_match)
-        if to_match == lookup_value:
-            return result
-
-    if len(args) % 2:
-        return args[-1]
     return NA_ERROR
 
 
