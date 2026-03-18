@@ -461,7 +461,7 @@ class ExcelCompiler:
             cell_or_range.value = value
 
     def _reset(self, cell):
-        if cell.needs_calc:
+        if not cell.needs_calc:
             return
         self.log.info(f"Resetting {cell.address}")
         cell.value = None
