@@ -911,7 +911,7 @@ class _ArrayFormulaContext:
             # if result is shorter than target, fill w/ NA
             elif result_size.height < ctx_size.height:
                 fill = ((NA_ERROR, ) * ctx_size.width, )
-                result += fill * (ctx_size.height - result_size.height)
+                result += fill * result_size.height
 
         return result
 
