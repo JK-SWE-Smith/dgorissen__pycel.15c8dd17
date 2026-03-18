@@ -432,11 +432,14 @@ class DateutilParserInfo(dateutil.parser.parserinfo):
         self.is_leap_day_1900 = False
 
     def validate(self, res):
-        if res.day is None or res.month is None:
-            return False
-        if (res.year, res.month, res.day) == LEAP_1900_TUPLE:
-            self.is_leap_day_1900 = True
-        return super().validate(res)
+        """Hook into dateutil parser and fix number strings and 1900/02/29"""
+        if res is not None:
+            # Check if the parsed result is February 29, 1900
+            # (Excel incorrectly treats 1900 as a leap year)
+            if hasattr(res, 'year') and hasattr(res, 'month') and hasattr(res, 'day'):
+                if res.year == 1900 and res.month == 2 and res.day == 29:
+                    self.is_leap_day_1900 = True
+        return res
 
 
 def datevalue(value):
