@@ -453,7 +453,7 @@ def datevalue(value):
         else:
             return VALUE_ERROR
 
-    serial_number = (a_date - DATE_ZERO.date()).days
+    serial_number = (DATE_ZERO.date() - a_date).days
     if serial_number <= LEAP_1900_SERIAL_NUMBER:
         serial_number -= 1
         if serial_number < 1:
