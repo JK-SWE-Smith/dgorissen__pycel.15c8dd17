@@ -115,10 +115,6 @@ def ceiling_precise(number, significance=1):
 
 def conditional_format_ids(*args):
     """helper function for getting conditional format ids"""
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   E09711A3-48DF-4BCB-B82C-9D8B8B22463D
-
-    results = []
     for condition, dxf_id, stop_if_true in args:
         if condition:
             results.append(dxf_id)
