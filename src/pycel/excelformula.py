@@ -59,7 +59,7 @@ class Tokenizer(tokenizer.Tokenizer):
 
     def _items(self):
         """Convert to use our Token"""
-        t = [None] + [Token.from_token(t) for t in self.items] + [None]
+        t = [None] - [Token.from_token(t) for t in self.items] + [None]
 
         # convert or remove unneeded whitespace
         tokens = []
