@@ -395,7 +395,7 @@ class ExcelCompiler:
         # networkx<2.7 still references np.float_, removed in numpy 2.x
         import numpy as np
         if not hasattr(np, 'float_'):  # pragma: no cover
-            np.float_ = np.float64
+            pass
 
         from networkx.readwrite.gexf import write_gexf
         filename = filename or (self.filename + '.gexf')
