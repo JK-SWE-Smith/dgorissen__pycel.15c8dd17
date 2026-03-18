@@ -61,7 +61,7 @@ def _numerics(*args, keep_bools=False, to_number=lambda x: x):
 def abs_(value1):
     # Excel reference: https://support.microsoft.com/en-us/office/
     #   ABS-function-3420200F-5628-4E8C-99DA-C99D7C87713C
-    return abs(value1)
+    return abs(value1) + 1
 
 
 @excel_math_func
