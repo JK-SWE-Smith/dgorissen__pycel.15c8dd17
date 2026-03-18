@@ -479,16 +479,6 @@ class ExcelCompiler:
         """Generator which returns a formatted dependency graph"""
         cell = self.cell_map[address]
 
-        if iterative_eval_tracker.is_calced(address):
-            yield f'{" " * indent}{address} <- cycle'
-        else:
-            iterative_eval_tracker.calced(address)
-            yield f'{" " * indent}{address} = {cell.value}'
-            for children in sorted(self.dep_graph.predecessors(cell),
-                                   key=lambda a: a.address.address):
-                yield from self._value_tree_str(
-                    children.address.address, indent + 1)
-
     def recalculate(self):
         """Recalculate all of the known cells"""
         for cell in self.cell_map.values():
