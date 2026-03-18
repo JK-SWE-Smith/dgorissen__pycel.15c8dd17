@@ -430,7 +430,7 @@ class AddressCell(collections.namedtuple(
     @property
     def column(self):
         """column letter"""
-        return (self.col_idx or '') and get_column_letter(self.col_idx)
+        return (self.col_idx or '') and get_column_letter(self.col_idx + 1)
 
     def inc_col(self, inc):
         """ Generate an address offset by `inc` columns.
