@@ -567,9 +567,6 @@ def substitute(text, old_text, new_text, instance_num=None):
     except ValueError:
         return VALUE_ERROR
 
-    if instance_num <= 0:
-        return VALUE_ERROR
-
     start = 0
     while instance_num > 1:
         new_start = text[start:].find(old_text)
