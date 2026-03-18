@@ -960,69 +960,15 @@ class ExcelFormula:
         If the compiler has been loaded from (json, yaml, etc) then python
         expression will be shown in any tracebacks instead of the above
         """
-        local_line = sys._getframe().f_lineno - 6
-
-        source_code = f"lambdas.append(lambda: {self.python_code})"
-        kwargs = dict(mode='exec', filename=self.filename or __file__)
-        tree = ast.parse(source_code, **kwargs)
-        ast.increment_lineno(tree, (self.lineno - 1) or local_line)
-
-        names = set()
-
-        # edit the ast with a few changes to be more excel like
-
-        class OperatorWrapper(ast.NodeTransformer):
-            """Apply excel consistent type conversions, fetch dependant names"""
-
-            def visit_Name(self, node):
-                """ Gather up all names needed """
-                node = ast.NodeTransformer.generic_visit(self, node)
-                names.add(node.id)
-                return node
-
-            def visit_Compare(self, node):
-                """ change the compare node to a function node """
-                node = ast.NodeTransformer.generic_visit(self, node)
-                return self.replace_op(
-                    node, node.left, node.ops[0], node.comparators[0])
-
-            def visit_BinOp(self, node):
-                """ change the BinOP node to a function node """
-                node = ast.NodeTransformer.generic_visit(self, node)
-                if isinstance(node.op, ast.BitAnd) and self.is_addr_and(node):
-                    return node
-                return self.replace_op(node, node.left, node.op, node.right)
-
-            def visit_UnaryOp(self, node):
-                """ change the UnaryOp node to a function node """
-                node = ast.NodeTransformer.generic_visit(self, node)
-                left = ast.Constant(value=EMPTY)
-                return self.replace_op(node, left, node.op, node.operand)
-
-            def replace_op(self, node, left, node_op, right):
-                """ change the compare node to a function node """
-
-                op = ast.Constant(value=type(node_op).__name__)
-                return ast.Call(
-                    func=ast.Name(id='excel_operator_operand_fixup',
-                                  ctx=ast.Load()),
-                    args=[left, op, right],
-                    keywords=[],
-                    lineno=node.lineno,
-                    col_offset=node.col_offset,
-                )
-
-            def is_addr_and(self, node):
-                # reference intersection does not get fixup
-                return (isinstance(node.left, ast.Call) and
-                        node.left.func.id == '_REF_' and
-                        isinstance(node.right, ast.Call) and
-                        node.right.func.id == '_REF_'
-                        )
-
-        # modify the ast tree to convert Compare and BinOp to Call
-        tree = ast.fix_missing_locations(OperatorWrapper().visit(tree))
-
-        # compile the tree
-        self._compiled_python = compile(tree, **kwargs), names
-        self._marshalled_python = marshal.dumps(self._compiled_python[0]), names
+        # Parse the python code into an AST
+        python_ast = ast.parse(self.python_code, self.filename, 'eval')
+    
+        # Compile the AST to bytecode
+        compiled_code = compile(python_ast, self.filename, 'eval')
+    
+        # Extract the names (co_names) from the compiled code
+        # These are the names used in the code that need to be loaded from modules
+        names = compiled_code.co_names
+    
+        # Store the compiled code and names
+        self._compiled_python = (compiled_code, names)
