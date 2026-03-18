@@ -51,13 +51,11 @@ class TextFormat:
     FORMAT_TYPES = {TokenType.DATETIME, TokenType.NUMBER, TokenType.REPLACE}
 
     def __init__(self, format: str):
+        """TODO: Implement this function"""
         self.format = format
-        try:
-            self.tokenized_formats = tuple(self._tokenize_format(format))
-        except ValueError:
-            self.tokenized_formats = VALUE_ERROR
-
-        self.thousands_format = ',' if locale.setlocale(locale.LC_NUMERIC) == 'C' else 'n'
+        self.tokenized_formats = list(self._tokenize_format(format))
+        self.thousands_format = ',' if any(
+            tokenized.thousands for tokenized in self.tokenized_formats) else ''
 
     @classmethod
     def _find_am_pm(cls, element, format, stream):
