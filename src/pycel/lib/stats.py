@@ -420,10 +420,6 @@ def linest_helper(Y, X=None, const=True, stats=False):
         if X.shape[0] != len(Y):
             X = X.transpose()
 
-    for data in (X, Y):
-        if data.dtype.kind not in _NP_NUMERIC_KINDS:
-            raise ValueError
-
     if const:
         # add a constant column
         A = np.hstack((np.ones((len(Y), 1)), X))
