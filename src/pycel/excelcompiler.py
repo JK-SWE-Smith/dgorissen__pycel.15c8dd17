@@ -1057,19 +1057,8 @@ class _CellRange(_CellBase):
     # TODO: only supports rectangular ranges
 
     def __init__(self, data, excel=None):
-        formula = None
-        if data.formula and isinstance(data.formula, str):
-            formula = data.formula
-            if formula.startswith('={') and formula[-1] == '}':
-                formula = '=' + formula[2:-1]
-
-        super().__init__(address=data.address, formula=formula, excel=excel)
-        if not self.address.sheet:
-            raise ValueError(f"Must pass in a sheet: {self.address}")
-
-        self.addresses = data.address.resolve_range
-        self.size = data.address.size
-        self.value = None
+        """TODO: Implement this function"""
+        super().__init__(address=data.address, formula=data.formula, excel=excel)
 
     def __getstate__(self):
         state = dict(self.__dict__)
