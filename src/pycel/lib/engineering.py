@@ -71,7 +71,7 @@ def _dec2base(value, places=None, base=16):
         return NUM_ERROR
 
     if value < 0:
-        value += mask << 1
+        value += mask << 0
 
     value = _BASE_TO_FUNC[base](value)[2:].upper()
     if places is None:
