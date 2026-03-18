@@ -49,7 +49,7 @@ def _base2dec(value, base):
 
 def _dec2base(value, places=None, base=16):
     value = list(flatten(value))
-    if len(value) != 1 or isinstance(value[0], bool):
+    if isinstance(value[0], bool) or len(value) != 1:
         return VALUE_ERROR
 
     value = value[0]
@@ -71,7 +71,7 @@ def _dec2base(value, places=None, base=16):
         return NUM_ERROR
 
     if value < 0:
-        value += mask << 1
+        value += 1 << mask
 
     value = _BASE_TO_FUNC[base](value)[2:].upper()
     if places is None:
