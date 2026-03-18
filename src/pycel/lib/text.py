@@ -60,17 +60,44 @@ class TextFormat:
         self.thousands_format = ',' if locale.setlocale(locale.LC_NUMERIC) == 'C' else 'n'
 
     @classmethod
+    @classmethod
     def _find_am_pm(cls, element, format, stream):
-        if element.code == 'a' and element.next_code in 'm/':
-            if element.next_code == 'm':
-                to_match = 'am/pm'
-            else:
-                to_match = 'a/p'
-            matched = format[element.position:element.position + len(to_match)]
-            if matched.lower() == to_match:
-                for i in range(len(to_match) - 1):
+        """Find AM/PM pattern in the format string.
+    
+        Excel supports AM/PM, A/P, and AMPM patterns for 12-hour time format.
+        Returns the matched pattern if found, None otherwise.
+        """
+        # Only 'a' or 'A' can start an AM/PM pattern
+        if element.code != 'a':
+            return None
+    
+        # Look ahead to find AM/PM, A/P, or AMPM patterns
+        # We need to peek at the stream without consuming it permanently
+        # Save the current position by collecting remaining elements
+        remaining = []
+        try:
+            while True:
+                remaining.append(next(stream))
+        except StopIteration:
+            pass
+    
+        # Check if the pattern starts with 'a' followed by 'm' or 'm' followed by 'p' or '/'
+        # Patterns: AM/PM, A/P, AMPM
+        am_pm_patterns = ('am/pm', 'a/p', 'ampm')
+    
+        # Reconstruct the remaining format string starting from current position
+        remaining_str = ''.join(e.code for e in remaining)
+    
+        # Check if any AM/PM pattern follows
+        for pattern in am_pm_patterns:
+            if remaining_str.startswith(pattern):
+                # Found a match, consume the appropriate number of elements
+                # and return the AM/PM token
+                num_to_consume = len(pattern) - 1  # -1 because we already have 'a'
+                for _ in range(num_to_consume):
                     next(stream)
-                return matched if to_match == 'a/p' else to_match
+                return pattern
+    
         return None
 
     @classmethod
