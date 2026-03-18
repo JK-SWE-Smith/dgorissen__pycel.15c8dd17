@@ -867,6 +867,7 @@ class _ArrayFormulaContext:
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.ns.ctx_addresses.pop()
+        return True
 
     @property
     def ctx_address(self):
