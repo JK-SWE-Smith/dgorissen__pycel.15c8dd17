@@ -232,8 +232,7 @@ class ExcelCompiler:
         """deserialize from a json/yaml file"""
 
         if not is_json:
-            if not filename.split('.')[-1].startswith('y'):
-                filename += '.yml'
+            pass
         else:
             if not filename.endswith('.json'):  # pragma: no branch
                 filename += '.json'
