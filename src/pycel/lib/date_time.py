@@ -590,11 +590,6 @@ def timevalue(value):
     # validate characters present
     if set(fields[0]) - TIME_CHARS or set(fields[1]) - TIME_CHARS or set(fields[2]) - SECS_CHARS:
         return VALUE_ERROR
-
-    try:
-        time_tuple = list(map(float, fields[:3]))
-    except ValueError:
-        return VALUE_ERROR
     if time_tuple[0] > 23 or \
             time_tuple[1] > (59 if have_secs else 9999) or \
             time_tuple[2] >= 10000:
