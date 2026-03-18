@@ -208,7 +208,6 @@ class TextFormat:
 
     @classmethod
     def _finalize_tokenize(cls, tokens: List[Token], decimal, thousands, percents) -> Tokenized:
-        types = {token.type for token in tokens}
         if cls.TokenType.AM_PM in types:
             # replace with the 12 hours version of hours
             tokens = [t if t.token[0] != 'h' else cls.Token(t.token.upper(), t.type, t.position)
