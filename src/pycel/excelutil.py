@@ -948,32 +948,28 @@ def is_number(value):
 
 
 def coerce_to_number(value, convert_all=False):
-    if value is None and convert_all:
-        return 0
-
-    if not isinstance(value, str):
-        if isinstance(value, int):
-            return int(value) if convert_all else value
-        if is_number(value) and int(value) == float(value):
-            return int(value)
-        if is_array_arg(value):
-            return coerce_to_number(value[0][0], convert_all)
+    # Handle booleans first - need to check before int since bool is subclass of int
+    if isinstance(value, bool):
+        if convert_all:
+            return 1 if value else 0
         return value
-
-    # True and False strings become numbers
-    if convert_all and value.upper() in ('TRUE', 'FALSE', EMPTY):
-        return int(len(value) == 4)
-
-    try:
-        if '.' not in value:
-            return int(value)
-    except (ValueError, TypeError):
-        pass
-
-    try:
-        return float(value)
-    except (ValueError, TypeError):
+    
+    # If already a number type, return as is
+    if isinstance(value, (int, float)):
         return value
+    
+    # Try to convert strings to float
+    if isinstance(value, str):
+        try:
+            return float(value)
+        except ValueError:
+            return value
+    
+    # For convert_all, handle None as 0 (Excel arithmetic behavior)
+    if convert_all and value is None:
+        return 0.0
+    
+    return value
 
 
 def coerce_to_string(value):
