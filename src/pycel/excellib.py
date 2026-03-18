@@ -343,19 +343,16 @@ def sumif(rng, criteria, sum_range=None):
 
 
 def sumifs(sum_range, *args):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   SUMIFS-function-C9E748F5-7EA7-455D-9406-611CEBCE642B
     if not list_like(sum_range):
         sum_range = ((sum_range, ), )
 
     coords = handle_ifs(args, sum_range)
 
-    # A returned string is an error code
     if isinstance(coords, str):
         return coords
 
     return sum(_numerics(
-        (sum_range[r][c] for r, c in coords),
+        (sum_range[c][r] for r, c in coords),
         keep_bools=True
     ))
 
