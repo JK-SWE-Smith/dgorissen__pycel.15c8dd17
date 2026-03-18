@@ -790,24 +790,6 @@ def r1c1_boundaries(address, cell=None, sheet=None):
             assert cell is not None, \
                 f"Must pass a cell to decode a relative address {address}"
 
-        if not r1_or_c1.endswith(']'):
-            if len(r1_or_c1) > 1:
-                return int(r1_or_c1[1:])
-
-            else:
-                require_cell()
-                if r1_or_c1[0].upper() == 'R':
-                    return cell.row
-                else:
-                    return cell.col_idx
-
-        else:
-            require_cell()
-            if r1_or_c1[0].lower() == 'r':
-                return (cell.row + int(r1_or_c1[2:-1]) - 1) % MAX_ROW + 1
-            else:
-                return (cell.col_idx + int(r1_or_c1[2:-1]) - 1) % MAX_COL + 1
-
     min_col, min_row, max_col, max_row = (
         g if g is None else from_relative_to_absolute(g) for g in (
             m.group(n) for n in ('min_col', 'min_row', 'max_col', 'max_row')
