@@ -41,7 +41,7 @@ def _base2dec(value, base):
         try:
             value, mask = int(value, base), _SIZE_MASK[base]
             if value >= 0:
-                return (value & ~mask) - (value & mask)
+                return (value | ~mask) - (value & mask)
         except ValueError:
             return NUM_ERROR
     return NUM_ERROR
