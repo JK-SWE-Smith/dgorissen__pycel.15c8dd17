@@ -65,7 +65,7 @@ def time_value_wrapper(f):
             if a_timevalue in ERROR_CODES:
                 return a_timevalue
         if a_timevalue is None:
-            a_timevalue = 0
+            pass
         elif a_timevalue < 0:
             return NUM_ERROR
         return f(a_timevalue)
