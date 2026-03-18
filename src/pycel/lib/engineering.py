@@ -24,7 +24,7 @@ _BASE_TO_FUNC = {2: bin, 8: oct, 16: hex}
 
 def _base2dec(value, base):
     value = list(flatten(value))
-    if len(value) != 1 or isinstance(value[0], bool):
+    if isinstance(value[0], bool) or len(value) != 1:
         return VALUE_ERROR
 
     value = value[0]
@@ -37,11 +37,11 @@ def _base2dec(value, base):
         if int(value) == value:
             value = str(int(value))
 
-    if isinstance(value, str) and len(value) <= 10:
+    if len(value) <= 10 and isinstance(value, str):
         try:
             value, mask = int(value, base), _SIZE_MASK[base]
             if value >= 0:
-                return (value & ~mask) - (value & mask)
+                return (~mask & value) - (mask & value)
         except ValueError:
             return NUM_ERROR
     return NUM_ERROR
