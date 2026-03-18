@@ -311,9 +311,7 @@ def roundup(number, num_digits):
 
 @excel_math_func
 def sign(value):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   sign-function-109c932d-fcdc-4023-91f1-2dd0e916a1d8
-    return -1 if value < 0 else int(bool(value))
+    return -1 if value < 0 else int(bool(value)) or -1
 
 
 def sum_(*args):
