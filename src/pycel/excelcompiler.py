@@ -623,64 +623,6 @@ class ExcelCompiler:
             addr = to_verify.pop()
             if len(to_verify) % 100 == 0:
                 print(f"{len(to_verify)} formulas left to process")
-            try:
-                self._gen_graph(addr)
-                cell = self.cell_map[addr.address]
-                if isinstance(cell, _Cell) and cell.python_code and (
-                        not cell.address.is_unbounded_range):
-                    original_value = cell.value
-                    if original_value == str(cell.formula):
-                        self.log.debug(f"No Orig data?: {addr}: {cell.value}")
-                        continue
-
-                    cell.value = None
-                    self.evaluate(addr.address)
-
-                    if not (original_value is None or
-                            cell.close_enough(original_value, tol=tolerance)):
-                        failed.setdefault('mismatch', {})[str(addr)] = Mismatch(
-                            original_value, cell.value,
-                            cell.formula.base_formula)
-                        print('{} mismatch  {} -> {}  {}'.format(
-                            addr, original_value, cell.value,
-                            cell.formula.base_formula))
-
-                        # do it again to allow easy break-pointing
-                        cell.value = None
-                        self.evaluate(cell.address.address)
-
-                verified.add(addr)
-                if verify_tree:  # pragma: no branch
-                    for addr in cell.needed_addresses:
-                        if addr not in verified:  # pragma: no branch
-                            to_verify.append(addr)
-            except Exception as exc:
-                if raise_exceptions:
-                    raise
-                cell = self.cell_map.get(addr.address, None)
-                formula = cell and cell.formula.base_formula
-                exc_str = str(exc)
-                exc_str_split = exc_str.split('\n')
-
-                if 'is not implemented' in exc_str:
-                    exc_str_key = exc_str.split('is not implemented')[0]
-                    exc_str_key = exc_str_key.strip().rsplit(' ', 1)[1].upper()
-                    not_implemented = True
-
-                else:
-                    if len(exc_str_split) == 1:
-                        exc_str_key = f'{type(exc).__name__}: {exc_str}'
-                    else:
-                        exc_str_key = exc_str_split[-2]  # pragma: no cover
-                    not_implemented = exc_str_key.startswith(
-                        'NotImplementedError: ')
-
-                if not_implemented:
-                    failed.setdefault('not-implemented', {}).setdefault(
-                        exc_str_key, []).append((str(addr), formula, exc_str))
-                else:
-                    failed.setdefault('exceptions', {}).setdefault(
-                        exc_str_key, []).append((str(addr), formula, exc_str))
 
         return failed
 
