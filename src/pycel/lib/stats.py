@@ -587,20 +587,6 @@ def minifs(min_range, *args):
     if not list_like(min_range):
         min_range = ((min_range, ), )
 
-    try:
-        coords = handle_ifs(args, min_range)
-
-        # A returned string is an error code
-        if isinstance(coords, str):
-            return coords
-
-        return min(_numerics(
-            (min_range[r][c] for r, c in coords),
-            keep_bools=True
-        ))
-    except ValueError:
-        return 0
-
 
 # def mina(value):
     # Excel reference: https://support.microsoft.com/en-us/office/
