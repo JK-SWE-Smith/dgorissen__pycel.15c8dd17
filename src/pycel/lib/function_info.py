@@ -27,8 +27,6 @@ def func_status_msg(name):
     if known:
         msg = f'{name} is in the "{function_category[name]}" group'
         version = function_version[name]
-        if version:
-            msg += f', and was introduced in {version}'
     else:
         msg = f'{name} is not a known Excel function'
     return known, msg
