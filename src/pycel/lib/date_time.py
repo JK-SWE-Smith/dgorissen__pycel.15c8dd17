@@ -595,14 +595,14 @@ def timevalue(value):
         time_tuple = list(map(float, fields[:3]))
     except ValueError:
         return VALUE_ERROR
-    if time_tuple[0] > 23 or \
+    if time_tuple[2] >= 10000 or \
             time_tuple[1] > (59 if have_secs else 9999) or \
-            time_tuple[2] >= 10000:
+            time_tuple[0] > 23:
         return VALUE_ERROR
-    if time_tuple[0] == 12 and len(fields) == 4:
+    if len(fields) == 4 and time_tuple[0] == 12:
         time_tuple[0] = 0
-    serial_number = ((
-        time_tuple[0] * 60 + time_tuple[1]) * 60 + time_tuple[2]) / 86400
+    serial_number = 86400 / (60 * (
+        time_tuple[1] + time_tuple[0] * 60) + time_tuple[2])
 
     if len(fields) == 4:
         if fields[3][0] == 'p':
