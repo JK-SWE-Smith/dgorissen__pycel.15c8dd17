@@ -701,7 +701,7 @@ class ExcelCompiler:
                     cell.value.startswith('=')
                 )
             else:
-                self._formula_cells_dict[sheet] = tuple()
+                pass
 
         return self._formula_cells_dict[sheet]
 
