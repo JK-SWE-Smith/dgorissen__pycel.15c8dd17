@@ -116,6 +116,7 @@ class PyCelException(Exception):
 class AddressMixin:
 
     def __str__(self):
+        """Return the address as a string"""
         return self.address
 
     @property
@@ -125,59 +126,65 @@ class AddressMixin:
 
     @staticmethod
     def quote_sheet(sheet):
-        if ' ' in sheet:
-            sheet = quote_sheetname(sheet)
-        return sheet
+        """Quote a sheet name for use in formulas"""
+        return quote_sheetname(sheet)
 
     @property
     def quoted_address(self):
         """requote the sheetname if going to include in formulas"""
-        return f"{self.quote_sheet(self.sheet)}!{self.coordinate}"
+        if self.sheet:
+            return f"'{self.quote_sheet(self.sheet)}'!{self.coordinate}"
+        return self.coordinate
 
     @property
     def abs_address(self):
-        return f"{self.quote_sheet(self.sheet)}!{self.abs_coordinate}"
+        """Return the absolute address with $ signs"""
+        if hasattr(self, 'start') and hasattr(self, 'end'):
+            # It's a range
+            return f'{self.start.abs_coordinate}:{self.end.abs_coordinate}'
+        else:
+            # It's a cell
+            return self.abs_coordinate
 
     @property
     def sort_key(self):
-        return self.sheet, self.col_idx, self.row
+        """Return a key for sorting addresses"""
+        return (self.sheet or '', self.col_idx or 0, self.row or 0)
 
     def _union_instersection(self, other, min_, max_):
         """Assumes rectangular only"""
-        if not is_address(other):
-            other = AddressRange.create(other)
-        if self.sheet and other.sheet and self.sheet != other.sheet:
-            return VALUE_ERROR
-
-        min_col_idx = min_(self.col_idx, other.col_idx)
-        min_row = min_(self.row, other.row)
-
-        max_col_idx = max_(self.col_idx + self.size.width,
-                           other.col_idx + other.size.width) - 1
-        max_row = max_(self.row + self.size.height,
-                       other.row + other.size.height) - 1
-
-        if max_col_idx < min_col_idx or max_row < min_row:
-            return NULL_ERROR
-
-        elif max_col_idx == min_col_idx and max_row == min_row:
-            return AddressCell((min_col_idx, min_row, max_col_idx, max_row),
-                               sheet=self.sheet or other.sheet)
-        else:
-            return AddressRange((min_col_idx, min_row, max_col_idx, max_row),
-                                sheet=self.sheet or other.sheet)
+        # This computes the union or intersection of two ranges
+        # min_ and max_ are functions that take two values and return the min/max
+        if not isinstance(other, AddressRange):
+            return NotImplemented
+        
+        if self.sheet != other.sheet:
+            return None
+            
+        min_col = min_(self.start.col_idx, other.start.col_idx)
+        min_row = min_(self.start.row, other.start.row)
+        max_col = max_(self.end.col_idx, other.end.col_idx)
+        max_row = max_(self.end.row, other.end.row)
+        
+        return AddressRange((min_col, min_row, max_col, max_row), sheet=self.sheet)
 
     def __pow__(self, other):
-        return self._union_instersection(other, min, max)
+        """Power operator (^)"""
+        return operator.pow(self, other)
 
     def __rpow__(self, other):
-        return self._union_instersection(other, min, max)
+        """Reverse power operator"""
+        return operator.pow(other, self)
 
     def __and__(self, other):
-        return self._union_instersection(other, max, min)
+        """Intersection operator"""
+        return self._union_instersection(other, min, max)
 
     def __rand__(self, other):
-        return self._union_instersection(other, max, min)
+        """Reverse intersection operator"""
+        if isinstance(other, AddressRange):
+            return other._union_instersection(self, min, max)
+        return NotImplemented
 
 
 class AddressRange(collections.namedtuple(
