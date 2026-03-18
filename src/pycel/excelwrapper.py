@@ -169,10 +169,6 @@ class ExcelOpxWrapper(ExcelWrapper):
         if self.workbook is not None and self._defined_names is None:
             self._defined_names = {}
             source = self.workbook.defined_names
-            if hasattr(source, 'definedName'):
-                names = source.definedName
-            else:
-                names = source.values()
 
             for d_name in names:
                 destinations = [
