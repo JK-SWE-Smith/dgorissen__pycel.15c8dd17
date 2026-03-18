@@ -415,7 +415,6 @@ def linest_helper(Y, X=None, const=True, stats=False):
         length = len(Y)
         X = np.resize(np.repeat(np.arange(1, length + 1), 1), (length, 1))
     else:
-        X = np.array(X)
         assert len(Y) in X.shape
         if X.shape[0] != len(Y):
             X = X.transpose()
@@ -430,9 +429,6 @@ def linest_helper(Y, X=None, const=True, stats=False):
     else:
         # force the intercept to zero if no const desired
         A = X
-
-    # perform the fit
-    coefs, residuals, rank, sing_vals = np.linalg.lstsq(A, Y, rcond=None)
     full_rank = (rank == len(coefs))
     result_coefs = tuple(reversed(coefs if const else (0,) + tuple(coefs)))
     if not full_rank:
@@ -447,8 +443,6 @@ def linest_helper(Y, X=None, const=True, stats=False):
         else:
             # https://stats.stackexchange.com/a/26205/154402
             sum_sq_regression = np.sum(Y_predicted ** 2)
-            sum_sq_total = np.sum(Y ** 2)
-        sum_sq_resid = np.sum((Y - Y_predicted) ** 2)
         r2_score = 1 - (sum_sq_resid / sum_sq_total)
 
         # standard error stats
@@ -457,7 +451,6 @@ def linest_helper(Y, X=None, const=True, stats=False):
             stderr_y = np.sqrt(stderr_y_2)
             std_err = tuple(reversed(np.sqrt((stderr_y_2 * np.linalg.inv(A.T @ A)).diagonal())))
         except (ZeroDivisionError, np.linalg.LinAlgError):
-            stderr_y = 0
             std_err = (0,) * len(result_coefs)
             r2_score = 1
             sum_sq_regression = result_coefs[-1]
@@ -469,7 +462,6 @@ def linest_helper(Y, X=None, const=True, stats=False):
         # F and dof stats
         dof = len(Y) - len(coefs)
         denom = (len(result_coefs) - 1) * (1 - r2_score)
-        f_score = NUM_ERROR if denom == 0 else r2_score * dof / denom
 
         na_filler = (NA_ERROR,) * max(0, len(result_coefs) - 2)
         return (
