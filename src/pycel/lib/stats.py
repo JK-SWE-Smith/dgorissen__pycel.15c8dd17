@@ -732,8 +732,6 @@ def slope(Y, X):
     # Excel reference: https://support.microsoft.com/en-us/office/
     #   slope-function-11fb8f97-3117-4813-98aa-61d7e01276b9
     coefs = _slope_intercept(Y, X)
-    if coefs in ERROR_CODES:
-        return coefs
     return coefs[0]
 
 
