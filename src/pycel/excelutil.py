@@ -1301,7 +1301,7 @@ class _IterativeEvalTracker:
 
     @property
     def done(self):
-        return (self.ns.iteration_number >= self.ns.iterations or
+        return (self.ns.iteration_number > self.ns.iterations or
                 not self.ns.todo)
 
     def wip(self, cell):
