@@ -985,8 +985,7 @@ class ExcelCompiler:
 
         # get the sheet if not specified
         if not address.has_sheet:
-            address = AddressRange(
-                address, sheet=self.excel.get_active_sheet_name())
+            pass
 
         if address.is_range:
             return tuple(tuple(self.eval_conditional_formats(addr)
@@ -995,15 +994,12 @@ class ExcelCompiler:
         cf_addr = str(address).replace('!', '.cf!')
 
         if cf_addr not in self.cell_map:
-            phony_cell = _Cell(address)
             formats = self.excel.conditional_format(address)
             format_strs = []
             for f in formats:
                 excel_formula = ExcelFormula(f.formula, cell=phony_cell)
-                python_code = excel_formula.python_code
                 format_strs.append(
                     f'({python_code}, {f.dxf_id}, {int(bool(f.stop_if_true))})')
-                self.conditional_formats[f.dxf_id] = f.dxf
 
             python_code = f"=conditional_format_ids({', '.join(format_strs)})"
             a_cell = _Cell(address, formula=python_code)
