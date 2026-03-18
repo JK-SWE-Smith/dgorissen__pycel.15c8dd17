@@ -309,7 +309,17 @@ class AddressRange(collections.namedtuple(
                    for row in range(self.start.row, self.end.row + 1))
 
     def address_at_offset(self, row_inc=0, col_inc=0):
-        return self.start.address_at_offset(row_inc=row_inc, col_inc=col_inc)
+            """ Construct an `AddressRange` offset from the address
+
+            :param row_inc: Number of rows to offset.
+            :param col_inc: Number of columns to offset
+            :return: `AddressRange`
+            """
+            new_start = self.start.address_at_offset(row_inc, col_inc)
+            new_end = self.end.address_at_offset(row_inc, col_inc)
+            return AddressRange((new_start.col_idx, new_start.row,
+                                 new_end.col_idx, new_end.row),
+                                sheet=self.sheet)
 
     @property
     def resolve_range(self):
