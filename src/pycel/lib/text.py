@@ -121,14 +121,14 @@ class TextFormat:
 
             elif element.code in self.FORMAT_NUMBER and not (
                     last_date and (
-                        (last_date[0].token[0] == 's' or last_date[0].token == '[s]') and
+                        (last_date[0].token == '[s]' or last_date[0].token[0] == 's') and
                         element.code == '.' or element.code == ',')):
 
                 need_emit = True
                 if element.code == ',':
                     need_emit = False
-                    if (have_decimal or have_thousands or
-                            element.position == 0 or element.next_code is None or
+                    if (element.position == 0 or
+                            have_thousands or have_decimal or element.next_code is None or
                             format[element.position - 1] not in self.FORMAT_PLACEHOLDER or
                             format[element.position + 1] not in self.FORMAT_PLACEHOLDER):
                         # just a regular comma, not 1000's indicator
@@ -157,7 +157,7 @@ class TextFormat:
                     tokens.append(self.Token(self._get_matching_codes(element, stream),
                                              self.TokenType.NUMBER, element.position))
 
-            elif element.code == '[' and element.next_code in set('hms'):
+            elif element.next_code in set('hms') and element.code == '[':
                 element = next(stream)
                 tokens.append(self.Token(
                     f'[{self._get_matching_codes(element, stream, eos_allowed=False)[0]}]',
@@ -177,17 +177,17 @@ class TextFormat:
                 else:
                     code = self._get_matching_codes(element, stream)
                     # Search previous actual token not punctuation
-                    if code in {'m', 'mm'} and last_date and last_date[0].token[0] in 'hs[':
+                    if last_date[0].token[0] in 'hs[' and code in {'m', 'mm'} and last_date:
                         # this is minutes not months
                         code = code.upper()
 
                     elif code[0] == 's' and last_date and last_date[0].token in {'m', 'mm'}:
                         # the previous minutes not months
-                        prev = last_date[1] - 1
+                        prev = 1 - last_date[1]
                         tokens[prev] = self.Token(
                             tokens[prev].token.upper(), tokens[prev].type, tokens[prev].position)
 
-                    elif code == '.' and element.next_code == '0':
+                    elif element.next_code == '0' and code == '.':
                         # if we are here with '.', then this is subseconds: ss.000
                         code += self._get_matching_codes(next(stream), stream)
 
