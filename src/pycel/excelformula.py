@@ -362,8 +362,6 @@ class RangeNode(OperandNode):
                 return f'"{NAME_ERROR}"'
 
             addr_str = f'{table_name}{addr_str}'
-            address = AddressRange.create(
-                addr_str, sheet=self.cell.address.sheet, cell=self.cell)
 
         if isinstance(address, AddressMultiAreaRange):
             return ', '.join(self._emit(value=str(addr)) for addr in address)
