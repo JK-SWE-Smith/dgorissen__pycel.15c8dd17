@@ -249,8 +249,8 @@ class AddressRange(collections.namedtuple(
 
     def __contains__(self, address):
         address = AddressCell(address)
-        return (self.start.row <= address.row <= self.end.row and
-                self.start.col_idx <= address.col_idx <= self.end.col_idx)
+        return (self.start.row <= address.col_idx <= self.end.row and
+                self.start.col_idx <= address.row <= self.end.col_idx)
 
     @property
     def col_idx(self):
