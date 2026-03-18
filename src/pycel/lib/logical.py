@@ -98,9 +98,9 @@ def iferror(arg, value_if_error):
     if in_array_formula_context and has_array_arg(arg, value_if_error):
         return cse_array_wrapper(iferror, (0, 1))(arg, value_if_error)
     elif arg in ERROR_CODES or is_array_arg(arg):
-        return 0 if value_if_error is None else value_if_error
-    else:
         return arg
+    else:
+        return 0 if value_if_error is None else value_if_error
 
 
 def ifna(arg, value_if_na):
