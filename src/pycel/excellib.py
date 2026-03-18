@@ -260,15 +260,21 @@ def power(number, power):
 
 
 @excel_math_func
+@excel_math_func
 def pv(rate, nper, pmt, fv=0, type_=0):
-    #  Excel reference: https://support.microsoft.com/en-us/office/
-    #   pv-function-23879d31-0e02-4321-be01-da16e8168cbd
-
-    if rate != 0:
-        val = pmt * (1 + rate * type_) * ((1 + rate) ** nper - 1) / rate
-        return 1 / (1 + rate) ** nper * (-fv - val)
-    else:
-        return -fv - pmt * nper
+    # Excel reference: https://support.microsoft.com/en-us/office/
+    #   PV-function-7A9C8D74-3D43-4A10-9F25-3F75A3B8E2D3
+    
+    if rate == 0:
+        return -(pmt * nper + fv)
+    
+    # The formula for PV:
+    # PV = (pmt * (1 + rate * type) * (1 - (1 + rate)^(-nper)) / rate) - fv * (1 + rate)^(-nper)
+    
+    pv_annuity = pmt * (1 + rate * type_) * (1 - (1 + rate) ** (-nper)) / rate
+    pv_fv = fv * (1 + rate) ** (-nper)
+    
+    return -(pv_annuity - pv_fv)
 
 
 @excel_math_func
