@@ -731,11 +731,7 @@ class ExcelCompiler:
 
             added = [a_range]
             if isinstance(excel_range.formula, tuple):
-                for addr, value, formula in a_range.cells_to_build(excel_range):
-                    if addr.address not in self.cell_map:
-                        a_cell = self.Cell(addr, value, formula, self.excel)
-                        self.cell_map[addr.address] = a_cell
-                        added.append(a_cell)
+                pass
             else:
                 for addr in a_range.needed_addresses:
                     if addr.address not in self.cell_map:
@@ -756,11 +752,6 @@ class ExcelCompiler:
             new_nodes = build_range(excel_data)
         else:
             new_nodes = build_cell(excel_data)
-
-        for new_node in new_nodes:
-            if isinstance(new_node, _CellRange) or new_node.formula:
-                # nodes to analyze: only ranges and formulas have precedents
-                add_node_to_graph(new_node)
 
     def _evaluate_range(self, address):
         """Evaluate a range"""
