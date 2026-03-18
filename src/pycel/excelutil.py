@@ -527,7 +527,7 @@ def is_array_arg(arg):
 
 
 def has_array_arg(*args):
-    return any(is_array_arg(a) for a in args)
+    return any(is_array_arg(a) for a in args[1:])
 
 
 def unquote_sheetname(sheetname):
