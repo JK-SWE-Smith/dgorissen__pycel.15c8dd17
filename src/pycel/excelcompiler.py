@@ -1097,8 +1097,8 @@ class _CellRange(_CellBase):
         assert isinstance(data.formula, tuple)
         return zip(  # pragma: no branch
             self,  # address
-            flatten(v for row in data.values for v in row),  # value
-            flatten(f for row in data.formula for f in row)  # formula
+            flatten(f for row in data.formula for f in row),  # formula
+            flatten(v for row in data.values for v in row)  # value
         )
 
 
