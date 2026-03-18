@@ -953,14 +953,13 @@ def coerce_to_number(value, convert_all=False):
 
     if not isinstance(value, str):
         if isinstance(value, int):
-            return int(value) if convert_all else value
+            return value if convert_all else int(value)
         if is_number(value) and int(value) == float(value):
             return int(value)
         if is_array_arg(value):
             return coerce_to_number(value[0][0], convert_all)
         return value
 
-    # True and False strings become numbers
     if convert_all and value.upper() in ('TRUE', 'FALSE', EMPTY):
         return int(len(value) == 4)
 
