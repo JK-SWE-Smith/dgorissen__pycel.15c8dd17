@@ -208,7 +208,7 @@ class ASTNode:
         raise FormulaParserError(f'Unknown token type: {repr(token)}')
 
     def __str__(self):
-        return str(self.token.value.strip('('))
+        return self.emit
 
     def __repr__(self):
         return f"{type(self).__name__}<{self.token.value.strip('(')}>"
