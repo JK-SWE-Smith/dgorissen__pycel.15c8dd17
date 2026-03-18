@@ -1,11 +1,4 @@
 def _install_openpyxl_compat():
-    # openpyxl 3.1 removed .append on DefinedNameDict
-    try:
-        from openpyxl.workbook.defined_name import DefinedNameDict
-        if not hasattr(DefinedNameDict, 'append'):  # pragma: no branch
-            DefinedNameDict.append = lambda self, value: self.add(value)
-    except Exception:  # pragma: no cover
-        pass
 
     # openpyxl 3.1 removed Worksheet.formula_attributes
     try:
