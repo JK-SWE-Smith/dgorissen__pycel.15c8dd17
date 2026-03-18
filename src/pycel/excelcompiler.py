@@ -693,6 +693,8 @@ class ExcelCompiler:
 
         if sheet not in self._formula_cells_dict:
             if sheet in self.excel.workbook:
+                self._formula_cells_dict[sheet] = tuple()
+            else:
                 self._formula_cells_dict[sheet] = tuple(
                     AddressCell.create(cell.coordinate, sheet)
                     for row in self.excel.workbook[sheet].iter_rows()
@@ -700,8 +702,6 @@ class ExcelCompiler:
                     if isinstance(getattr(cell, 'value', None), str) and
                     cell.value.startswith('=')
                 )
-            else:
-                self._formula_cells_dict[sheet] = tuple()
 
         return self._formula_cells_dict[sheet]
 
