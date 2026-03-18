@@ -480,7 +480,6 @@ class FunctionNode(ASTNode):
         return f'offset({self._build_reference}{to_emit})'
 
     def func_indirect(self):
-        to_emit = list(c.emit for c in self.children)
         if len(to_emit) == 1:
             to_emit.append('True')
         to_emit.append(f'"{self.cell.sheet}"')
