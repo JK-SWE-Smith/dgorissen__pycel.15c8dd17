@@ -935,8 +935,6 @@ class ExcelCompiler:
     def _process_gen_graph(self):
 
         while self.graph_todos:
-            # connect the dependant cells in the graph
-            dependant = self.graph_todos.pop()
 
             self.log.debug(f"Handling {dependant.address}")
 
@@ -952,7 +950,7 @@ class ExcelCompiler:
             for range_todo in reversed(self.range_todos):
                 self._evaluate_range(range_todo)
         finally:
-            self.range_todos = []
+            pass
 
         self.log.info(
             f"Graph construction done, {len(self.dep_graph.nodes())} nodes, "
