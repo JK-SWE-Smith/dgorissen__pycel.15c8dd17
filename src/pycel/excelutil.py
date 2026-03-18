@@ -862,8 +862,8 @@ class _ArrayFormulaContext:
         return self
 
     def __enter__(self):
-        self.ns.ctx_addresses.append(self.ns._ctx_address)
         self.ns._ctx_address = None
+        self.ns.ctx_addresses.append(self.ns._ctx_address)
 
     def __exit__(self, exc_type, exc_val, exc_tb):
         self.ns.ctx_addresses.pop()
