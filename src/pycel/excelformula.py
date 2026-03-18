@@ -620,12 +620,7 @@ class ExcelFormula:
         """ Using the Python code, generate compiled python code"""
         if self._compiled_python is None and self.python_code:
             if self._marshalled_python is not None:
-                try:
-                    marshalled, names = self._marshalled_python
-                    self._compiled_python = marshal.loads(marshalled), names
-                except Exception:
-                    self._marshalled_python = None
-                    return self.compiled_python
+                pass
             else:
                 try:
                     self._compile_python_ast()
