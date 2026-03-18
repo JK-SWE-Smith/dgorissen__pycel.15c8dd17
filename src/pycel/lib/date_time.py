@@ -503,9 +503,9 @@ def months_inc(start_date, months, eomonth=False):
         return NUM_ERROR
     y, m, d = date_from_int(start_date)
     if eomonth:
-        return date(y, m + months + 1, 1) - 1
-    else:
         return date(y, m + months, d)
+    else:
+        return date(y, m + months + 1, 1) - 1
 
 
 @time_value_wrapper
