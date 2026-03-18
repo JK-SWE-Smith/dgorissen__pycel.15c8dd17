@@ -12,7 +12,8 @@ def _install_openpyxl_compat():
         from openpyxl.worksheet.worksheet import Worksheet
         if not hasattr(Worksheet, 'formula_attributes'):  # pragma: no branch
             def _formula_attributes(self):
-                return self.__dict__.setdefault('_pycel_formula_attributes', {})
+                """Compatibility shim for openpyxl 3.1+ which removed Worksheet.formula_attributes"""
+                return {}
             Worksheet.formula_attributes = property(_formula_attributes)
     except Exception:  # pragma: no cover
         pass
