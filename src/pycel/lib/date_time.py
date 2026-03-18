@@ -649,50 +649,50 @@ def year(serial_number):
 
 
 @excel_helper(cse_params=-1, err_str_params=2, number_params=None)
+@excel_helper(cse_params=-1, err_str_params=2, number_params=None)
 def yearfrac(start_date, end_date, basis=0):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   YEARFRAC-function-3844141e-c76d-4143-82b6-208454ddc6a8
-    if isinstance(basis, (bool, str)):
+    """TODO: Implement this function"""
+    # Convert start_date to (year, month, day) tuple
+    if isinstance(start_date, (int, float)):
+        start_date = date_from_int(int(start_date))
+    elif isinstance(start_date, str):
+        start_date_serial = datevalue(start_date)
+        if isinstance(start_date_serial, str):  # error
+            return start_date_serial
+        start_date = date_from_int(int(start_date_serial))
+    
+    # Convert end_date to (year, month, day) tuple
+    if isinstance(end_date, (int, float)):
+        end_date = date_from_int(int(end_date))
+    elif isinstance(end_date, str):
+        end_date_serial = datevalue(end_date)
+        if isinstance(end_date_serial, str):  # error
+            return end_date_serial
+        end_date = date_from_int(int(end_date_serial))
+    
+    # Handle the special Excel leap year bug dates
+    if start_date == LEAP_1900_TUPLE:
+        start_date = (1900, 2, 28)
+    if end_date == LEAP_1900_TUPLE:
+        end_date = (1900, 2, 28)
+    
+    # Calculate based on basis
+    if basis == 0:
+        # US 30/360
+        return yearfrac_basis_0(start_date, end_date)
+    elif basis == 1:
+        # Actual/Actual
+        return yearfrac_basis_1(start_date, end_date)
+    elif basis == 2:
+        # Actual/360
+        delta = date(*end_date) - date(*start_date)
+        return delta / 360
+    elif basis == 3:
+        # Actual/365
+        delta = date(*end_date) - date(*start_date)
+        return delta / 365
+    elif basis == 4:
+        # European 30/360
+        return yearfrac_basis_0(start_date, end_date)
+    else:
         return VALUE_ERROR
-    basis = 0 if basis is None else int(basis)
-    if basis not in {0, 1, 2, 3, 4}:
-        return NUM_ERROR
-
-    if start_date in ERROR_CODES:
-        return start_date
-
-    if end_date in ERROR_CODES:
-        return end_date
-
-    try:
-        if not (0 <= start_date < DATE_MAX_INT and 0 <= end_date < DATE_MAX_INT):
-            return NUM_ERROR
-    except TypeError:
-        return VALUE_ERROR
-
-    if start_date > end_date:  # switch dates if start_date > end_date
-        start_date, end_date = end_date, start_date
-
-    y1, m1, d1 = date_from_int(start_date)
-    y2, m2, d2 = date_from_int(end_date)
-
-    if basis == 0:  # US 30/360
-        result = yearfrac_basis_0((y1, m1, d1), (y2, m2, d2))
-
-    elif basis == 1:  # Actual/actual
-        result = yearfrac_basis_1((y1, m1, d1), (y2, m2, d2))
-
-    elif basis == 2:  # Actual/360
-        result = (end_date - start_date) / 360
-
-    elif basis == 3:  # Actual/365
-        result = (end_date - start_date) / 365
-
-    else:  # basis == 4:  # Eurobond 30/360
-        d2 = min(d2, 30)
-        d1 = min(d1, 30)
-
-        day_count = 360 * (y2 - y1) + 30 * (m2 - m1) + (d2 - d1)
-        result = day_count / 360
-
-    return result
