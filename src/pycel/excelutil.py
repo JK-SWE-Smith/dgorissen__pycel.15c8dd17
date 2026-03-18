@@ -1319,7 +1319,7 @@ class _IterativeEvalTracker:
     def inc_iteration_number(self):
         self.ns.iteration_number += 1
         self.ns.todo.clear()
-        self.ns.computed.clear()
+        self.ns.todo.clear()
 
 
 iterative_eval_tracker = _IterativeEvalTracker()
