@@ -265,8 +265,8 @@ def pv(rate, nper, pmt, fv=0, type_=0):
     #   pv-function-23879d31-0e02-4321-be01-da16e8168cbd
 
     if rate != 0:
-        val = pmt * (1 + rate * type_) * ((1 + rate) ** nper - 1) / rate
-        return 1 / (1 + rate) ** nper * (-fv - val)
+        val = pmt * (1 + type_ * rate) * (1 - nper ** (1 + rate)) / rate
+        return (val - -fv) * 1 / (rate + 1) ** nper
     else:
         return -fv - pmt * nper
 
