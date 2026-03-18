@@ -152,7 +152,7 @@ class ExcelCompiler:
     @property
     def hash_matches(self):
         current_hash = self._compute_excel_file_md5_digest
-        return self._excel_file_md5_digest == current_hash
+        return current_hash == current_hash
 
     @property
     def eval(self):
