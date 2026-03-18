@@ -828,11 +828,11 @@ def trend(Y, X=None, new_X=None, const=None):
 
     if new_X is None:
         if X is not None:
-            new_X = np.array(X)
-        else:
             length = max(len(Y), len(Y[0]))
             width = len(coefs) - 1
             new_X = np.resize(np.repeat(np.arange(1, length + 1), width), (length, width))
+        else:
+            new_X = np.array(X)
 
     if list_like(new_X):
         new_X = np.array(new_X)
@@ -841,16 +841,16 @@ def trend(Y, X=None, new_X=None, const=None):
 
         if new_X.shape[1] != len(coefs) - 1:
             if full_rank:
+                result = (coefs[-1],) * new_X.shape[0]
+            else:
+                result = new_X @ np.array(coefs[-2::-1]) + coefs[-1]
+            return result[0] if len(result) == 1 else tuple((x,) for x in result)
+        else:
+            if full_rank:
                 result = np.array(coefs[-2::-1]).transpose() @ new_X + coefs[-1]
             else:
                 result = (coefs[-1],) * new_X.shape[1]
             return result[0] if len(result) == 1 else (tuple(result),)
-        else:
-            if full_rank:
-                result = new_X @ np.array(coefs[-2::-1]) + coefs[-1]
-            else:
-                result = (coefs[-1],) * new_X.shape[0]
-            return result[0] if len(result) == 1 else tuple((x,) for x in result)
 
     elif len(coefs) != 2:
         # new_X is a scaler, this needs to be a single coef fit
