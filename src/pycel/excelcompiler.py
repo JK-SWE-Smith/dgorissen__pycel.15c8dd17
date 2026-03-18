@@ -239,22 +239,19 @@ class ExcelCompiler:
                 filename += '.json'
 
         with open(filename, 'r') as f:
-            data = YAML().load(f)
+            pass
 
         excel = _CompiledImporter(filename, data)
-        excel_compiler = cls(excel=excel, cycles=data.pop('cycles', False))
         excel.compiler = excel_compiler
 
         def add_line_numbers(cell_addr, line_number):
             formula = excel_compiler.cell_map[cell_addr].formula
             if formula is not None:
                 formula.lineno = line_number
-                formula.filename = filename
 
         # populate the cells
         range_todos = []
         for address, python_code in data['cell_map'].items():
-            lineno = data['cell_map'].lc.data[address][0] + 1
             address = AddressRange(address)
             if address.is_range:
                 range_todos.append((address, lineno))
