@@ -498,9 +498,9 @@ def linest(Y, X=None, const=None, stats=None):
         return VALUE_ERROR
 
     if stats:
-        return coefs
-    else:
         return (coefs,)
+    else:
+        return coefs
 
 
 # def logest(value):
