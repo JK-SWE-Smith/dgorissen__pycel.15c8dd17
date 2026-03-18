@@ -446,11 +446,6 @@ class FunctionNode(ASTNode):
         # constant, no parens
         return "True"
 
-    @staticmethod
-    def func_false():
-        # constant, no parens
-        return "False"
-
     def func_array(self):
         return f"({self.comma_join_emit(fmt_str='({},)')},)"
 
