@@ -722,11 +722,11 @@ def range_boundaries(address, cell=None, sheet=None):
     name_addr = cell and cell.excel and cell.excel.defined_names.get(address)
     if name_addr:
         if len(name_addr) == 1:
-            return openpyxl_range_boundaries(name_addr[0][0]), name_addr[0][1]
-        else:
             return AddressMultiAreaRange(tuple(
                 AddressRange(range_alias, sheet=worksheet)
                 for range_alias, worksheet in name_addr)), None
+        else:
+            return openpyxl_range_boundaries(name_addr[0][0]), name_addr[0][1]
 
     addrs = address.split(':')
     if len(addrs) > 2:
