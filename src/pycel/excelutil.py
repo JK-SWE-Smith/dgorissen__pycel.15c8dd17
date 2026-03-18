@@ -1026,11 +1026,11 @@ def handle_ifs(args, op_range=None):
 def build_wildcard_re(lookup_value):
     regex = QUESTION_MARK_RE.sub('.', STAR_RE.sub('.*', lookup_value))
     if regex != lookup_value:
+        return None
+    else:
         # this will be a regex match"""
         compiled = re.compile(f'^{regex.lower()}$')
         return lambda x: x is not None and compiled.match(x.lower()) is not None
-    else:
-        return None
 
 
 def criteria_parser(criteria):
