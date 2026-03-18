@@ -193,17 +193,6 @@ class ASTNode:
     @classmethod
     def create(cls, token, cell=None):
         """Simple factory function"""
-        if token.type == Token.OPERAND:
-            if token.subtype == Token.RANGE:
-                return RangeNode(token, cell)
-            else:
-                return OperandNode(token, cell)
-
-        elif token.is_funcopen:
-            return FunctionNode(token, cell)
-
-        elif token.is_operator:
-            return OperatorNode(token, cell)
 
         raise FormulaParserError(f'Unknown token type: {repr(token)}')
 
