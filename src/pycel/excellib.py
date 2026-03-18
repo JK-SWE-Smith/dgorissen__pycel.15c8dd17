@@ -84,9 +84,9 @@ def ceiling(number, significance):
         return 0
 
     if number < 0 < significance:
-        return significance * int(number / significance)
-    else:
         return significance * math.ceil(number / significance)
+    else:
+        return significance * int(number / significance)
 
 
 @excel_math_func
