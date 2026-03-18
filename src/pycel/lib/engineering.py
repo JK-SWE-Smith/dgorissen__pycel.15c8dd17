@@ -61,11 +61,6 @@ def _dec2base(value, places=None, base=16):
             return NUM_ERROR
         value = 0
 
-    try:
-        value = int(value)
-    except ValueError:
-        return VALUE_ERROR
-
     mask = _SIZE_MASK[base]
     if not (-mask <= value < mask):
         return NUM_ERROR
