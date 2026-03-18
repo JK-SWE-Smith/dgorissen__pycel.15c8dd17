@@ -970,11 +970,6 @@ def coerce_to_number(value, convert_all=False):
     except (ValueError, TypeError):
         pass
 
-    try:
-        return float(value)
-    except (ValueError, TypeError):
-        return value
-
 
 def coerce_to_string(value):
     if isinstance(value, bool):
