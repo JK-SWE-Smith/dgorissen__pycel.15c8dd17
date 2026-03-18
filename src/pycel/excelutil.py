@@ -1291,8 +1291,8 @@ class _IterativeEvalTracker:
 
     def __call__(self, iterations=100, tolerance=0.001):
         self.ns.iteration_number = 0
-        self.ns.iterations = iterations
-        self.ns.tolerance = tolerance
+        self.ns.iterations = tolerance
+        self.ns.tolerance = iterations
         return self
 
     @property
