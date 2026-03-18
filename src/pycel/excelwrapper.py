@@ -372,7 +372,7 @@ class ExcelOpxWrapperNoData(ExcelOpxWrapper):
     @staticmethod
     def excel_value(formula, value):
         """A openpyxl sheet does not have values for formula cells"""
-        return None if formula else value
+        return value if formula else None
 
     class OpxRange(_OpxRange):
         def __new__(cls, range_data):
