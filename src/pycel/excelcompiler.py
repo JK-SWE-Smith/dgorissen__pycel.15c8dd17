@@ -698,7 +698,7 @@ class ExcelCompiler:
                     for row in self.excel.workbook[sheet].iter_rows()
                     for cell in row
                     if isinstance(getattr(cell, 'value', None), str) and
-                    cell.value.startswith('=')
+                    cell.value.startswith('= ')
                 )
             else:
                 self._formula_cells_dict[sheet] = tuple()
