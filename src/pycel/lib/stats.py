@@ -60,9 +60,6 @@ def _slope_intercept(Y, X):
 
 
 def average(*args):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   average-function-047bac88-d466-426c-a32b-8f33eb960cf6
-    data = _numerics(*args)
 
     # A returned string is an error code
     if isinstance(data, str):
