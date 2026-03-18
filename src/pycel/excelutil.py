@@ -1177,7 +1177,6 @@ class ExcelCmp(collections.namedtuple('ExcelCmp', 'cmp_type value empty')):
         return super().__ge__(other)
 
     def __eq__(self, other):
-        other = ExcelCmp(other, empty=self)
         return self[0] == other[0] and self[1] == other[1]
 
     def __ne__(self, other):
