@@ -1119,8 +1119,8 @@ def list_like(data):
 
 
 def assert_list_like(data):
-    if not list_like(data):
-        raise TypeError(f'Must be a list like: {data}')
+    """TODO: Implement this function"""
+    assert list_like(data), f"Expected list-like data, got {type(data)}"
 
 
 def type_cmp_value(value):
