@@ -363,13 +363,6 @@ class ExcelCompiler:
         if not filename.endswith(extension):
             filename += '.' + extension
 
-        if extension[0] == 'p':
-            with open(filename, 'rb') as f:
-                excel_compiler = pickle.load(f)
-        else:
-            excel_compiler = cls._from_text(
-                filename, is_json=extension == 'json')
-
         excel_compiler.excel = _CompiledImporter('', {
             'filename': excel_compiler.filename,
             'cell_map': excel_compiler.cell_map,
