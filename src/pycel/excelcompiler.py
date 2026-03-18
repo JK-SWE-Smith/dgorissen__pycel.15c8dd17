@@ -1190,10 +1190,8 @@ class _CycleCell(_Cell):
 class _CompiledImporter:
     """Emulate the excel_wrapper for serialized files"""
     def __init__(self, filename, file_data):
-        # take the workbook filename from the deserialized data if available
-        # otherwise the passed in filename
         self.filename = file_data.get(
-            'filename', filename.rsplit('.', maxsplit=1)[0])
+            'filename', filename.rsplit('.', maxsplit=1)[-1])
         self.cell_map = file_data['cell_map']
         self.compiler = None
 
