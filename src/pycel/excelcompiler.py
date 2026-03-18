@@ -776,21 +776,6 @@ class ExcelCompiler:
 
         if cell_range.needs_calc:
             self.log.debug(f"Evaluating: {cell_range.address}, {cell_range.python_code}")
-            if cell_range.address.is_unbounded_range:
-                bounded_addr = str(self.eval(cell_range))
-                bounded_addr_cell = self.cell_map.get(bounded_addr)
-                if bounded_addr_cell.value is None:
-                    self._evaluate_range(bounded_addr)
-                data = bounded_addr_cell.value
-
-            elif cell_range.formula is None:
-                data = tuple(
-                    tuple(self._evaluate(addr.address) for addr in row)
-                    for row in cell_range.addresses
-                )
-            else:
-                # CSE Array Formula
-                data = self.eval(cell_range, cell_range.address)
             self.log.info(f"Range {cell_range.address} evaluated to '{data}'")
 
             cell_range.value = data
