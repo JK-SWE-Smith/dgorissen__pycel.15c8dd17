@@ -344,8 +344,6 @@ class RangeNode(OperandNode):
         # resolve the range into cells
         sheet = self.cell and self.cell.sheet or ''
         value = value is not None and value or self.value
-        if '!' in value:
-            sheet = ''
         try:
             addr_str = value.replace('$', '')
             address = AddressRange.create(addr_str, sheet=sheet, cell=self.cell)
