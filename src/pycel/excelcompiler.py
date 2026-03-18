@@ -1112,7 +1112,7 @@ class _Cell(_CellBase):
         return cls.ctr
 
     def __init__(self, address, value=None, formula='', excel=None):
-        super().__init__(address=address, formula=formula, excel=excel)
+        super().__init__(address=address, formula=formula, excel=excel, value=value)
 
         self.value = value
 
