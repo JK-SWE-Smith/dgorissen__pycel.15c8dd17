@@ -175,19 +175,52 @@ def cse_array_wrapper(f, param_indices=None):
 
     @functools.wraps(f)
     def wrapper(*args, **kwargs):
-        looper = (i for i in param_indices if i < len(args))
-        cse_arg_nums = {arg_num for arg_num in looper if is_array_arg(args[arg_num])}
-
-        if cse_arg_nums:
-            a_cse_arg = next(iter(cse_arg_nums))
-            num_rows = len(args[a_cse_arg])
-            num_cols = len(args[a_cse_arg][0])
-
-            return tuple(tuple(
-                f(*pick_args(args, cse_arg_nums, row, col), **kwargs)
-                for col in range(num_cols)) for row in range(num_rows))
-
-        return f(*args, **kwargs)
+        # Check if any of the CSE params is an array
+        cse_args = [args[i] for i in param_indices if i < len(args)]
+    
+        # If no arrays, just call the function normally
+        if not any(is_array_arg(arg) for arg in cse_args):
+            return f(*args)
+    
+        # Determine array dimensions
+        rows = 0
+        cols = 0
+        for arg in cse_args:
+            if is_array_arg(arg) and arg:
+                if isinstance(arg[0], (list, tuple)):
+                    rows = max(rows, len(arg))
+                    cols = max(cols, len(arg[0]))
+                else:
+                    rows = max(rows, 1)
+                    cols = max(cols, len(arg))
+    
+        if rows == 0:
+            return f(*args)
+    
+        # Build result by calling function for each cell
+        result = []
+        for row in range(rows):
+            row_result = []
+            for col in range(cols):
+                # Extract arguments for this cell position
+                cell_args = []
+                for i, arg in enumerate(args):
+                    if i in param_indices:
+                        if is_array_arg(arg) and arg:
+                            if isinstance(arg[0], (list, tuple)):
+                                # 2D array
+                                cell_args.append(arg[row][col])
+                            else:
+                                # 1D array
+                                cell_args.append(arg[col])
+                        else:
+                            cell_args.append(arg)
+                    else:
+                        cell_args.append(arg)
+                row_result.append(f(*cell_args))
+            result.append(row_result)
+    
+        return result
 
     return wrapper
 
@@ -328,8 +361,6 @@ def built_in_wrapper(f, wrapper_marker, name_space):
 
 
 def load_functions(names, name_space, modules):
-    # load desired functions into namespace from modules
-    not_found = set()
     for name in names:
         if name not in name_space:
             funcs = ((getattr(module, name, None), module)
@@ -345,6 +376,8 @@ def load_functions(names, name_space, modules):
                 else:
                     f, meta = apply_meta(f, name_space=name_space)
                 name_space[name] = f
+    # load desired functions into namespace from modules
+    not_found = set()
 
     return not_found
 
