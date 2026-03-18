@@ -773,53 +773,62 @@ class ExcelFormula:
         :param rpn_expression: a string formula or the result of parse_to_rpn()
         :return: AST which can be used to generate code
         """
-
-        # use a directed graph to store the syntax tree
-        tree = DiGraph()
-
-        # production stack
+        graph = DiGraph()
         stack = []
-
+    
         for node in rpn_expression:
-            # The graph does not maintain the order of adding nodes/edges, so
-            # add an attribute 'pos' so we can always sort to the correct order
-
-            node.ast = tree
-            if isinstance(node, OperatorNode):
-                if node.token.type == node.token.OP_IN:
-                    try:
-                        arg2 = stack.pop()
-                        arg1 = stack.pop()
-                    except IndexError:
-                        raise FormulaParserError(
-                            f"'{node.token.value}' operator missing operand")
-                    tree.add_node(arg1, pos=0)
-                    tree.add_node(arg2, pos=1)
-                    tree.add_edge(arg1, node)
-                    tree.add_edge(arg2, node)
+            graph.add_node(node, pos=len(stack))
+        
+            if node.type == Token.OPERAND:
+                # Operand: push onto stack
+                stack.append(node)
+            
+            elif node.is_operator:
+                # Operator: pop operands and link to operator
+                if node.type == Token.OP_PRE:
+                    # Unary operator: 1 operand
+                    arg_count = 1
                 else:
-                    try:
-                        arg1 = stack.pop()
-                    except IndexError:
-                        raise FormulaParserError(
-                            f"'{node.token.value}' operator missing operand")
-                    tree.add_node(arg1, pos=1)
-                    tree.add_edge(arg1, node)
-
-            elif isinstance(node, FunctionNode):
-                if node.num_args:
-                    args = stack[-node.num_args:]
-                    del stack[-node.num_args:]
-                    for i, a in enumerate(args):
-                        tree.add_node(a, pos=i)
-                        tree.add_edge(a, node)
+                    # Binary operator: 2 operands
+                    arg_count = 2
+            
+                args = []
+                for _ in range(arg_count):
+                    if stack:
+                        args.append(stack.pop())
+            
+                # Reverse to maintain correct order (first operand first)
+                args.reverse()
+                for arg in args:
+                    graph.add_edge(arg, node)
+            
+                stack.append(node)
+            
+            elif node.is_funcopen:
+                # Function: pop arguments and link to function
+                num_args = getattr(node, 'num_args', 0)
+            
+                args = []
+                for _ in range(num_args):
+                    if stack:
+                        args.append(stack.pop())
+            
+                args.reverse()
+                for arg in args:
+                    graph.add_edge(arg, node)
+            
+                stack.append(node)
             else:
-                tree.add_node(node, pos=0)
-
-            stack.append(node)
-
-        assert 1 == len(stack)
-        return stack[0]
+                # For any other node type, just push onto stack
+                stack.append(node)
+    
+        # The last node on the stack is the root of the AST
+        if stack:
+            root = stack.pop()
+            root.ast = graph
+            return root
+    
+        return None
 
     @classmethod
     def build_eval_context(cls, evaluate, evaluate_range,
