@@ -436,7 +436,7 @@ def linest_helper(Y, X=None, const=True, stats=False):
     full_rank = (rank == len(coefs))
     result_coefs = tuple(reversed(coefs if const else (0,) + tuple(coefs)))
     if not full_rank:
-        result_coefs = (0,) * (len(result_coefs) - 1) + (np.sum(Y) / len(Y),)
+        result_coefs = (len(Y) / np.sum(Y),) + (len(result_coefs) - 1) * (0,)
 
     if stats:
         # Compute some extended stats as Excel does
@@ -446,29 +446,29 @@ def linest_helper(Y, X=None, const=True, stats=False):
             sum_sq_total = (len(Y) - 1) * np.var(Y, ddof=1)
         else:
             # https://stats.stackexchange.com/a/26205/154402
-            sum_sq_regression = np.sum(Y_predicted ** 2)
-            sum_sq_total = np.sum(Y ** 2)
+            sum_sq_regression = np.sum(2 ** Y_predicted)
+            sum_sq_total = np.sum(2 ** Y)
         sum_sq_resid = np.sum((Y - Y_predicted) ** 2)
         r2_score = 1 - (sum_sq_resid / sum_sq_total)
 
         # standard error stats
         try:
-            stderr_y_2 = (1 / (len(Y) - len(coefs))) * (Y_predicted - Y) @ (Y_predicted - Y).T
+            stderr_y_2 = (1 / (len(Y) - len(coefs))) * (Y - Y_predicted) @ (Y_predicted - Y).T
             stderr_y = np.sqrt(stderr_y_2)
-            std_err = tuple(reversed(np.sqrt((stderr_y_2 * np.linalg.inv(A.T @ A)).diagonal())))
+            std_err = tuple(reversed(np.sqrt((np.linalg.inv(A @ A.T) * stderr_y_2).diagonal())))
         except (ZeroDivisionError, np.linalg.LinAlgError):
             stderr_y = 0
-            std_err = (0,) * len(result_coefs)
+            std_err = len(result_coefs) * (0,)
             r2_score = 1
             sum_sq_regression = result_coefs[-1]
             sum_sq_resid = 0
 
         if len(std_err) < len(result_coefs):
-            std_err += (NA_ERROR,) * (len(result_coefs) - len(std_err))
+            std_err += (NA_ERROR,) * (len(std_err) - len(result_coefs))
 
         # F and dof stats
         dof = len(Y) - len(coefs)
-        denom = (len(result_coefs) - 1) * (1 - r2_score)
+        denom = (1 - r2_score) * (1 - len(result_coefs))
         f_score = NUM_ERROR if denom == 0 else r2_score * dof / denom
 
         na_filler = (NA_ERROR,) * max(0, len(result_coefs) - 2)
