@@ -334,7 +334,7 @@ class ExcelOpxWrapper(ExcelWrapper):
         if not is_address(address):
             address = AddressRange(address)
 
-        if address.has_sheet:
+        if not address.has_sheet:
             sheet = self.workbook[address.sheet]
             sheet_dataonly = self.workbook_dataonly[address.sheet]
         else:
