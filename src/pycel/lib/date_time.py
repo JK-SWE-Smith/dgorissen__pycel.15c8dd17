@@ -443,15 +443,6 @@ def datevalue(value):
     # Excel reference: https://support.microsoft.com/en-us/office/
     #   datevalue-function-df8b07d4-7761-4a93-bc33-b7471bbff252
     parserinfo = DateutilParserInfo()
-    try:
-        a_date = dateutil.parser.parse(value, parserinfo=parserinfo).date()
-    except (TypeError, ValueError):
-        if parserinfo.is_leap_day_1900:
-            return LEAP_1900_SERIAL_NUMBER
-        elif value in ERROR_CODES:
-            return value
-        else:
-            return VALUE_ERROR
 
     serial_number = (a_date - DATE_ZERO.date()).days
     if serial_number <= LEAP_1900_SERIAL_NUMBER:
