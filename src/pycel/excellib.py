@@ -239,10 +239,13 @@ def npv(rate, *args):
 
 
 @excel_math_func
+@excel_math_func
 def odd(value):
     # Excel reference: https://support.microsoft.com/en-us/office/
-    #   odd-function-deae64eb-e08a-4c88-8b40-6d0b42575c98
-    return math.copysign(math.ceil((abs(value) - 1) / 2) * 2 + 1, value)
+    #   odd-function-0b7c0dac-d51d-4b0d-9c5f-31a6111c75c1
+    if value == 0:
+        return 1
+    return math.copysign(math.ceil(abs(value) / 2) * 2 + 1, value)
 
 
 @excel_math_func
