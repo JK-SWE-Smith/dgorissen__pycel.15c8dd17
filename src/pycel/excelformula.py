@@ -576,7 +576,7 @@ class ExcelFormula:
     @property
     def rpn(self):
         if self._rpn is None:
-            self._rpn = self._parse_to_rpn(self.base_formula)
+            pass
         return self._rpn
 
     @property
