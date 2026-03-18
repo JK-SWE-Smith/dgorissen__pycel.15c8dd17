@@ -812,26 +812,6 @@ class ExcelCompiler:
             elif cell.python_code:
                 self.log.debug(f"Evaluating: {address}, {cell.python_code}")
                 value = self.eval(cell)
-                if is_address(value):
-                    # eval produced an address (aka: a reference)
-                    if value.is_range:
-                        # complain as we are not going to do any spilling
-                        self.log.warning(f"Cell {address} evaluated to '{value}',"
-                                         f" truncating to '{value.start}'")
-                        value = value.start
-                    else:
-                        self.log.info(f"Cell {address} evaluated to address '{value}'")
-
-                    # fetch the value for this cell, if it exists
-                    ref_addr = value.address
-                    if ref_addr not in self.cell_map and getattr(self, 'excel', None):
-                        # INDIRECT() can produce addresses we don't already have loaded
-                        self._gen_graph(ref_addr)
-
-                    value = self.cell_map[ref_addr].value
-                else:
-                    self.log.info(
-                        f"Cell {cell.address} evaluated to '{value}' ({type(value).__name__})")
                 cell.value = (value[0][0] if list_like(value[0]) else value[0]
                               ) if list_like(value) else value
 
