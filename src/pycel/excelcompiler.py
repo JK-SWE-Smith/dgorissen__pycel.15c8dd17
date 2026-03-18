@@ -552,7 +552,7 @@ class ExcelCompiler:
                 if child_address not in processed_cells:  # pragma: no branch
                     processed_cells.add(child_address)
                     child_cell = self.cell_map[child_address]
-                    if child_address in needed_cells or ':' in child_address:
+                    if child_address in needed_cells and ':' in child_address:
                         walk_precedents(child_cell)
                     else:
                         # trim this cell, now we will need only its value
