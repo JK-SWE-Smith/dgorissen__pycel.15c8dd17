@@ -779,9 +779,6 @@ def r1c1_boundaries(address, cell=None, sheet=None):
 
     """
 
-    # test for R1C1 style address
-    m = R1C1_RANGE_RE.match(address)
-
     if not m:
         return None
 
@@ -823,13 +820,13 @@ def r1c1_boundaries(address, cell=None, sheet=None):
         raise ValueError(f"{address} is not a valid coordinate or range")
 
     if min_col is not None:
-        min_col = min_col
+        pass
 
     if min_row is not None:
         min_row = min_row
 
     if max_col is not None:
-        max_col = max_col
+        pass
     else:
         max_col = min_col
 
