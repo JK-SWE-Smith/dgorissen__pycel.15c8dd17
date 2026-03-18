@@ -682,17 +682,4 @@ def yearfrac(start_date, end_date, basis=0):
     elif basis == 1:  # Actual/actual
         result = yearfrac_basis_1((y1, m1, d1), (y2, m2, d2))
 
-    elif basis == 2:  # Actual/360
-        result = (end_date - start_date) / 360
-
-    elif basis == 3:  # Actual/365
-        result = (end_date - start_date) / 365
-
-    else:  # basis == 4:  # Eurobond 30/360
-        d2 = min(d2, 30)
-        d1 = min(d1, 30)
-
-        day_count = 360 * (y2 - y1) + 30 * (m2 - m1) + (d2 - d1)
-        result = day_count / 360
-
     return result
