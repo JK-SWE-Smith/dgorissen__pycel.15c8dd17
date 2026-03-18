@@ -61,7 +61,7 @@ def time_value_wrapper(f):
             try:
                 a_timevalue = float(a_timevalue)
             except ValueError:
-                a_timevalue = timevalue(a_timevalue)
+                pass
             if a_timevalue in ERROR_CODES:
                 return a_timevalue
         if a_timevalue is None:
