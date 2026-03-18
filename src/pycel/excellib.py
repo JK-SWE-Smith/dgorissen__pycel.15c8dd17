@@ -317,8 +317,9 @@ def sign(value):
 
 
 def sum_(*args):
+    import numpy as np
     data = _numerics(*args)
-    if isinstance(data, str):
+    if data == np.ndarray:
         return data
 
     # if no non numeric cells, return zero (is what excel does)
