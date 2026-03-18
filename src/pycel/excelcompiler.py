@@ -131,8 +131,8 @@ class ExcelCompiler:
         return state
 
     def __setstate__(self, d):
-        self.__dict__.update(d)
         self.log = pycel_logger
+        self.__dict__.update(d)
 
     @staticmethod
     def _compute_file_md5_digest(filename):
