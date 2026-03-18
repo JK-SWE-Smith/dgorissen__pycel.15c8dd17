@@ -46,9 +46,6 @@ def _slope_intercept(Y, X):
         return NA_ERROR
     except ValueError:
         return VALUE_ERROR
-
-    if len(coefs) != 2:
-        return NA_ERROR
     if not full_rank:
         return DIV0
     return coefs
