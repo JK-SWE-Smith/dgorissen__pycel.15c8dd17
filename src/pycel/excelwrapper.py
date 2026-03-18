@@ -161,7 +161,7 @@ class ExcelOpxWrapper(ExcelWrapper):
     def max_col_row(self, sheet):
         if sheet not in self._max_col_row:
             worksheet = self.workbook[sheet]
-            self._max_col_row[sheet] = worksheet.max_column, worksheet.max_row
+            self._max_col_row[sheet] = worksheet.max_row, worksheet.max_column
         return self._max_col_row[sheet]
 
     @property
@@ -188,7 +188,6 @@ class ExcelOpxWrapper(ExcelWrapper):
         :param table_name: name of table to retrieve
         :return: table, sheet_name
         """
-        # table names are case insensitive
         if self._tables is None:
             TableAndSheet = collections.namedtuple(
                 'TableAndSheet', 'table, sheet_name')
@@ -209,12 +208,11 @@ class ExcelOpxWrapper(ExcelWrapper):
 
         return self._table_refs.get(address)
 
-    def _worksheet_tables(self, ws):  # pragma: no cover
+    def _worksheet_tables(self, ws):
         """::HACK:: workaround for unsupported tables access in openpyxl < 3.0.4"""
         try:
             return ws.tables.values()
         except AttributeError:
-            # hack for openpyxl versions < 3.0.4
             return ws._tables
 
     def conditional_format(self, address):
@@ -243,7 +241,6 @@ class ExcelOpxWrapper(ExcelWrapper):
         return sorted(rules, key=lambda x: x.priority)
 
     def load(self):
-        # work around type coercion to datetime that causes some issues
         with mock.patch('openpyxl.worksheet._reader.from_excel',
                         self.from_excel):
             self.workbook = load_workbook(self.filename)
@@ -252,19 +249,12 @@ class ExcelOpxWrapper(ExcelWrapper):
         self.load_array_formulas()
 
     def load_array_formulas(self):
-        # expand array formulas
         for ws in self.workbook:
-            if not hasattr(ws, 'array_formulae'):  # pragma: no cover
-                # array_formulae was introduced in openpyxl 3.0.8 & removed in 3.0.9
-                # https://foss.heptapod.net/openpyxl/openpyxl/-/
-                #   commit/b71b6ba667e9fcf8de3f899382d446626e55970c
-                # ... evidently will be coming back in 3.1
-                # https://openpyxl.readthedocs.io/en/stable/changes.html
+            if not hasattr(ws, 'array_formulae'):
                 self.old_load_array_formulas()
                 return
 
-            for address, ref_addr in ws.array_formulae.items():  # pragma: no cover
-                # get the reference address for the array formula
+            for address, ref_addr in ws.array_formulae.items():
                 ref_addr = AddressRange(ref_addr)
                 if not isinstance(ref_addr, AddressRange):
                     ref_addr = AddressRange(ref_addr)
@@ -276,37 +266,27 @@ class ExcelOpxWrapper(ExcelWrapper):
                             ws[addr.coordinate] = ARRAY_FORMULA_FORMAT % (
                                 formula.text[1:], i, j, *ref_addr.size)
                 else:
-                    # ::TODO:: At some point consider dropping support for openpyxl < 3.0.8
-                    # This has the effect of replacing the ArrayFormula object with just the
-                    # formula text. This matches the openpyxl < 3.0.8 behavior, at some point
-                    # consider using the new behavior.
                     ws[ref_addr.coordinate] = ws[ref_addr.coordinate].value.text
 
-            # compatibility for workbooks that still set legacy
-            # worksheet.formula_attributes directly
             for address, props in getattr(ws, 'formula_attributes', {}).items():
                 if address in ws.array_formulae or props.get('t') != 'array':
                     continue
 
                 ref_addr = AddressRange(props.get('ref'))
-                if isinstance(ref_addr, AddressRange):  # pragma: no branch
+                if isinstance(ref_addr, AddressRange):
                     formula = ws[address].value
                     for i, row in enumerate(ref_addr.rows, start=1):
                         for j, addr in enumerate(row, start=1):
                             ws[addr.coordinate] = ARRAY_FORMULA_FORMAT % (
                                 formula[1:], i, j, *ref_addr.size)
 
-    def old_load_array_formulas(self):  # pragma: no cover
+    def old_load_array_formulas(self):
         """expand array formulas"""
-        # formula_attributes was dropped in openpyxl 3.0.8
-        # https://foss.heptapod.net/openpyxl/openpyxl/-/
-        #   commit/b71b6ba667e9fcf8de3f899382d446626e55970c
         for ws in self.workbook:
             for address, props in ws.formula_attributes.items():
                 if props.get('t') != 'array':
-                    continue  # pragma: no cover
+                    continue
 
-                # get the reference address for the array formula
                 ref_addr = AddressRange(props.get('ref'))
 
                 if isinstance(ref_addr, AddressRange):
@@ -324,10 +304,6 @@ class ExcelOpxWrapper(ExcelWrapper):
 
     @staticmethod
     def from_excel(value, *args, **kwargs):
-        # ::HACK:: excel thinks that 1900/02/29 was a thing.  In certain
-        # circumstances openpyxl will return a datetime.  This is a problem
-        # as we don't want them, and having been mapped to datetime
-        # information may have been lost, so ignore the conversions
         return value
 
     def get_range(self, address):
@@ -343,10 +319,8 @@ class ExcelOpxWrapper(ExcelWrapper):
 
         with mock.patch('openpyxl.worksheet._reader.from_excel',
                         self.from_excel):
-            # work around type coercion to datetime that causes some issues
 
             if address.is_unbounded_range:
-                # bound the address range to the data in the spreadsheet
                 address = address & AddressRange(
                     (1, 1, *self.max_col_row(sheet.title)),
                     sheet=sheet.title)
