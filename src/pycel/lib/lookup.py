@@ -308,8 +308,6 @@ def indirect(ref_text, a1=True, sheet=''):
         return REF_ERROR
     if address.row > MAX_ROW or address.col_idx > MAX_COL:
         return REF_ERROR
-    if not address.has_sheet:
-        address = AddressRange.create(address, sheet=sheet)
     return address
 
 
