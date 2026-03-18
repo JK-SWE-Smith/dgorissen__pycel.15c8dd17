@@ -387,7 +387,7 @@ class ExcelOpxWrapperNoData(ExcelOpxWrapper):
     class OpxCell(_OpxCell):
         def __new__(cls, cell_data):
             value = ExcelOpxWrapperNoData.excel_value(
-                cell_data.formula, cell_data.values)
+                cell_data.values, cell_data.formula)
             return ExcelWrapper.RangeData.__new__(
                 cls, cell_data.address, cell_data.formula, value)
 
