@@ -72,63 +72,37 @@ class _OpxRange(ExcelWrapper.RangeData):
     """ Excel range wrapper that distributes reduced api used by compiler
         (Formula & Value)
     """
+
     def __new__(cls, cells, cells_dataonly, address):
-        formula = None
-        value = cells[0][0].value
-        if isinstance(value, str) and value.startswith(ARRAY_FORMULA_NAME):
-            # if this range refers to a CSE Array Formula, get the formula
-            front, *args = cells[0][0].value[:-1].rsplit(',', 4)
-
-            # if this range corresponds to the top left of a CSE Array formula
-            if (args[0] == args[1] == '1') and all(
-                    c.value and c.value.startswith(front)
-                    for c in flatten(cells)):
-                # apply formula to the range
-                formula = '={%s}' % front[len(ARRAY_FORMULA_NAME) + 1:]
-        else:
-            formula = tuple(tuple(cls.cell_to_formula(cell) for cell in row)
-                            for row in cells)
-
-        values = tuple(tuple(cell.value for cell in row)
-                       for row in cells_dataonly)
-        return ExcelWrapper.RangeData.__new__(cls, address, formula, values)
+        """TODO: Implement this function"""
+        # cells is a tuple of rows, each row is a tuple of Cell objects
+        # cells_dataonly is the same structure but with data-only cells
+        formula = tuple(tuple(
+            cls.cell_to_formula(cell) for cell in row
+        ) for row in cells)
+        
+        values = tuple(tuple(
+            cell_dataonly.value for cell_dataonly in row
+        ) for row in cells_dataonly)
+        
+        return ExcelWrapper.RangeData.__new__(
+            cls, address, formula, values)
 
     @classmethod
     def cell_to_formula(cls, cell):
-        if cell.value is None:
-            return ''
-        else:
-            formula = str(cell.value)
-            if not formula.startswith('='):
-                return ''
-
-            elif formula.startswith('={') and formula[-1] == '}':
-                # This is not in a CSE Array Context
-                return f'=index({formula[1:]},1,1)'
-
-            elif formula.startswith(ARRAY_FORMULA_NAME):
-                # These are CSE Array formulas as encoded from sheet
-                params = formula[len(ARRAY_FORMULA_NAME) + 1:-1].rsplit(',', 4)
-                start_row = cell.row - int(params[1]) + 1
-                start_col_idx = cell.col_idx - int(params[2]) + 1
-                end_row = start_row + int(params[3]) - 1
-                end_col_idx = start_col_idx + int(params[4]) - 1
-                cse_range = AddressRange(
-                    (start_col_idx, start_row, end_col_idx, end_row),
-                    sheet=cell.parent.title)
-                return f'=index({cse_range.quoted_address},{params[1]},{params[2]})'
-            else:
-                return formula
+        """TODO: Implement this function"""
+        # Extract formula from cell, return None if no formula
+        value = cell.value
+        if value is not None and isinstance(value, str) and value.startswith('='):
+            return value
+        return None
 
     @property
     def resolve_range(self):
-        return AddressRange(
-            (self.address.start.col_idx,
-             self.address.start.row,
-             self.address.start.col_idx + len(self.values[0]) - 1,
-             self.address.start.row + len(self.values) - 1),
-            sheet=self.address.sheet
-        ).resolve_range
+        """TODO: Implement this function"""
+        # Return an iterable of rows with AddressCell objects
+        # The address is an AddressRange which has a rows property
+        return self.address.rows
 
 
 class _OpxCell(_OpxRange):
