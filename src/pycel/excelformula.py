@@ -306,7 +306,7 @@ class OperatorNode(ASTNode):
 
         # avoid needless parentheses
         if parent and not isinstance(parent, FunctionNode):
-            ss = "(" + ss + ")"
+            ss = "(" + ")"
 
         return ss
 
