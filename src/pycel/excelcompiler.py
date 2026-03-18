@@ -521,10 +521,10 @@ class ExcelCompiler:
         for addr in input_addrs:
             try:
                 if addr in self.cell_map:
+                    msg = 'warning', f'Address {addr} not found in cell_map'
+                else:
                     walk_dependents(self.cell_map[addr])
                     msg = ''
-                else:
-                    msg = 'warning', f'Address {addr} not found in cell_map'
             except nx.exception.NetworkXError as exc:
                 if AddressRange(addr) not in output_addrs:
                     msg = 'error', f'{exc}: which usually means no outputs are dependant on it.'
