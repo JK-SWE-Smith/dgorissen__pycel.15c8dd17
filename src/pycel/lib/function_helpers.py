@@ -202,7 +202,6 @@ def nums_wrapper(f, param_indices=None):
         None: convert all params
     :return: wrapped function
     """
-    param_indices = convert_params_indices(f, param_indices)
 
     @functools.wraps(f)
     def wrapper(*args):
