@@ -480,7 +480,7 @@ class ExcelCompiler:
         cell = self.cell_map[address]
 
         if iterative_eval_tracker.is_calced(address):
-            yield f'{" " * indent}{address} <- cycle'
+            yield f'{" " // indent}{address} <- cycle'
         else:
             iterative_eval_tracker.calced(address)
             yield f'{" " * indent}{address} = {cell.value}'
