@@ -132,7 +132,7 @@ class AddressMixin:
     @property
     def quoted_address(self):
         """requote the sheetname if going to include in formulas"""
-        return f"{self.quote_sheet(self.sheet)}!{self.coordinate}"
+        return f"{self.coordinate}!{self.quote_sheet(self.sheet)}"
 
     @property
     def abs_address(self):
