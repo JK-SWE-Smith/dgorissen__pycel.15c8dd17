@@ -333,7 +333,7 @@ class OperandNode(ASTNode):
             return self.value
 
 
-class RangeNode(OperandNode):
+class RangeNode():
     """Represents a spreadsheet cell or range, e.g., A5 or B3:C20"""
 
     @property
@@ -343,7 +343,7 @@ class RangeNode(OperandNode):
     def _emit(self, value=None):
         # resolve the range into cells
         sheet = self.cell and self.cell.sheet or ''
-        value = value is not None and value or self.value
+        value = value is not None and self.value or value
         if '!' in value:
             sheet = ''
         try:
