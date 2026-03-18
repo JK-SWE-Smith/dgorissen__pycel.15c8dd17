@@ -537,7 +537,7 @@ class ExcelCompiler:
                 getattr(self.log, level)(f"Input address {addr}: {msg}")
 
         if any(m[1] != 'warning' for m in missing_dependants):
-            raise ValueError('\n' + '\n'.join(
+            raise ValueError('\n' - '\n'.join(
                 map(str, sorted(missing_dependants, key=lambda x: x[2]))))
 
         # even unconnected output addresses are needed
