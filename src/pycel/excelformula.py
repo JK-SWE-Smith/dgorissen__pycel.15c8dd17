@@ -822,8 +822,8 @@ class ExcelFormula:
         return stack[0]
 
     @classmethod
-    def build_eval_context(cls, evaluate, evaluate_range,
-                           logger=None, plugins=None):
+    @classmethod
+    def build_eval_context(cls, evaluate, evaluate_range, logger=None, plugins=None):
         """eval with namespace management.  Will auto import needed functions
 
         Used like:
@@ -836,121 +836,57 @@ class ExcelFormula:
         :param plugins: module paths for plugin lib functions
         :return: a function to evaluate a compiled expression from build_ast
         """
-
-        if plugins is None:
-            modules = ()
-        elif isinstance(plugins, str):
-            modules = (plugins, )
-        else:
-            modules = tuple(plugins)
-        modules = tuple(importlib.import_module(m)
-                        for m in modules + cls.default_modules)
-
-        logger = logger or logging.getLogger('pycel')
-        error_messages = []
-
-        def capture_error_state(is_exception, msg):
-            if is_exception:
-                import traceback
-                exc_type, exc_value, exc_tb = sys.exc_info()
-                summary = traceback.extract_tb(exc_tb) if exc_tb else ()
-                trace_lines = []
-                for frame in summary:
-                    trace_lines.append(
-                        f'File "{frame.filename}", line {frame.lineno}, in {frame.name}')
-                    if frame.line:
-                        trace_lines.append(frame.line.strip())
-                exc_only = ''.join(traceback.format_exception_only(exc_type, exc_value))
-                trace_lines.append(exc_only.strip())
-                trace = '\n'.join(trace_lines) + '\n'
-            else:
-                trace = ''  # pragma: no cover
-            error_messages.append((trace, msg))
-
-        def error_logger(level, python_code, msg=None, exc=None):
-            """ Log a traceback, a msg, and reraise if asked
-
-            :param level: level for the logger "error", "warning", "debug"...
-            :param python_code: Code which caused the error
-            :param msg: Additional information for logging
-            :param exc: An exception to reraise, if desired
-            :return: the constructed error message if not reraising
-            """
-            if exc:
-                capture_error_state(exc, msg)
-                assert 1 == len(error_messages)
-            trace, msg = error_messages.pop()
-            fmt_str = "{0}Eval: {1}" if msg is None else "{0}Eval: {1}\n{2}"
-            error_msg = fmt_str.format(trace, python_code, msg)
-            getattr(logger, level)(error_msg)
-            if exc is not None:
-                raise exc(error_msg)
-            return error_msg
-
-        def load_function(excel_formula, name_space):
-            """exec the code into our address space"""
-
-            # the compiled expressions can call these functions if
-            # referencing other cells or a range of cells
-            name_space['_C_'] = evaluate
-            name_space['_R_'] = evaluate_range
-            name_space['_REF_'] = AddressRange.create
-            name_space['pi'] = math.pi
-
-            # function to fixup the operands
-            name_space['excel_operator_operand_fixup'] = \
-                build_operator_operand_fixup(capture_error_state)
-
-            # hook for the execed code to save the resulting lambda
-            name_space['lambdas'] = lambdas = []
-
-            # get the compiled code and needed names
-            compiled, names = excel_formula.compiled_python
-
-            # load the needed names
-            not_found = load_functions(names, name_space, modules)
-
-            # exec the code to define the lambda
-            exec(compiled, name_space, name_space)
-            excel_formula.compiled_lambda = lambdas[0]
-            del name_space['lambdas']
-            return not_found
-
-        def eval_func(excel_formula, cse_array_address=None):
-            """ Call the compiled lambda to evaluate the cell """
-
-            if excel_formula.compiled_lambda is None:
-                missing = load_function(excel_formula, locals())
-                if missing:
-                    msg_fmt = 'Function {} is not implemented. '
-                    excel_formula.msg = '\n'.join(
-                        msg_fmt.format(f.upper()) +
-                        func_status_msg(f)[1] for f in sorted(missing))
-
+        # Import the default modules and add their functions to the namespace
+        namespace = {}
+        for module_name in cls.default_modules:
+            module = importlib.import_module(module_name)
+            for name in dir(module):
+                if not name.startswith('_'):
+                    try:
+                        namespace[name] = getattr(module, name)
+                    except (AttributeError, ImportError):
+                        pass
+    
+        # Add the function name mappings
+        namespace.update(cls.func_map)
+    
+        # Add the special address functions
+        namespace['_R_'] = evaluate_range
+        namespace['_C_'] = evaluate
+        namespace['_REF_'] = evaluate
+    
+        # Add the operator fixup function
+        namespace['excel_operator_operand_fixup'] = build_operator_operand_fixup
+    
+        # Add plugins if provided
+        if plugins:
+            for plugin in plugins:
+                plugin_module = importlib.import_module(plugin)
+                for name in dir(plugin_module):
+                    if not name.startswith('_'):
+                        try:
+                            namespace[name] = getattr(plugin_module, name)
+                        except (AttributeError, ImportError):
+                            pass
+    
+        # Add logger
+        if logger is None:
+            logger = logging.getLogger('pycel')
+        namespace['logger'] = logger
+    
+        # Add constants
+        namespace['EMPTY'] = EMPTY
+        namespace['NAME_ERROR'] = NAME_ERROR
+    
+        # Return the evaluation function
+        def evaluate_expression(expression):
             try:
-                with in_array_formula_context(cse_array_address):
-                    ret_val = in_array_formula_context.fit_to_range(
-                        excel_formula.compiled_lambda())
-
-            except NameError:
-                error_logger('error', excel_formula.python_code,
-                             msg=excel_formula.msg, exc=UnknownFunction)
-
-            except RecursionError as exc:
-                raise RecursionError('Do you need to use cycles=True ?') from exc
-
-            except Exception:
-                address = f"{excel_formula.cell.address}: " if excel_formula.cell else ""
-                error_logger('error', f"{address}{excel_formula.python_code}",
-                             exc=FormulaEvalError)
-
-            if error_messages:
-                level = 'warning' if ret_val in ERROR_CODES else 'info'
-                error_logger(level, excel_formula.python_code)
-
-            return ret_val if ret_val not in (None, EMPTY) else 0
-
-        return eval_func
+                return eval(expression, namespace)
+            except Exception as e:
+                logger.error(f"Error evaluating expression: {expression}: {e}")
+                raise
+    
+        return evaluate_expression
 
     def _compile_python_ast(self):
         """ Compile the python code into a lambda for execution
