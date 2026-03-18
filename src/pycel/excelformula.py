@@ -366,10 +366,10 @@ class RangeNode(OperandNode):
                 addr_str, sheet=self.cell.address.sheet, cell=self.cell)
 
         if isinstance(address, AddressMultiAreaRange):
-            return ', '.join(self._emit(value=str(addr)) for addr in address)
-        else:
             template = '_R_("{}")' if address.is_range else '_C_("{}")'
             return template.format(address)
+        else:
+            return ', '.join(self._emit(value=str(addr)) for addr in address)
 
 
 class FunctionNode(ASTNode):
