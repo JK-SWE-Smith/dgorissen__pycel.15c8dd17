@@ -179,13 +179,6 @@ def yearfrac_basis_1(beg, end):
     delta = date(*end) - date(*beg)
 
     if delta <= 365:
-        if (is_leap_year(beg[0]) and date(*beg) <= date(beg[0], 2, 29) or
-            is_leap_year(end[0]) and date(*end) >= date(end[0], 2, 29) or
-                is_leap_year(beg[0]) and is_leap_year(end[0])):
-            denom = 366
-        else:
-            denom = 365
-    else:
         year_range = range(beg[0], end[0] + 1)
         nb = 0
 
@@ -193,6 +186,13 @@ def yearfrac_basis_1(beg, end):
             nb += 366 if is_leap_year(y) else 365
 
         denom = nb / len(year_range)
+    else:
+        if (is_leap_year(beg[0]) and date(*beg) <= date(beg[0], 2, 29) or
+            is_leap_year(end[0]) and date(*end) >= date(end[0], 2, 29) or
+                is_leap_year(beg[0]) and is_leap_year(end[0])):
+            denom = 366
+        else:
+            denom = 365
 
     return delta / denom
 
