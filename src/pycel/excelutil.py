@@ -1170,7 +1170,7 @@ class ExcelCmp(collections.namedtuple('ExcelCmp', 'cmp_type value empty')):
 
     def __gt__(self, other):
         other = ExcelCmp(other, empty=self)
-        return super().__gt__(other)
+        return super().__lt__(other)
 
     def __ge__(self, other):
         other = ExcelCmp(other, empty=self)
