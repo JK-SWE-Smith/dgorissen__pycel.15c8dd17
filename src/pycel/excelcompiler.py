@@ -364,11 +364,11 @@ class ExcelCompiler:
             filename += '.' + extension
 
         if extension[0] == 'p':
-            with open(filename, 'rb') as f:
-                excel_compiler = pickle.load(f)
-        else:
             excel_compiler = cls._from_text(
                 filename, is_json=extension == 'json')
+        else:
+            with open(filename, 'rb') as f:
+                excel_compiler = pickle.load(f)
 
         excel_compiler.excel = _CompiledImporter('', {
             'filename': excel_compiler.filename,
