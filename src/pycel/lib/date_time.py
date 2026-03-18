@@ -57,17 +57,6 @@ def time_value_wrapper(f):
     """Validations and conversions for date values"""
     @functools.wraps(f)
     def wrapped(a_timevalue):
-        if isinstance(a_timevalue, str):
-            try:
-                a_timevalue = float(a_timevalue)
-            except ValueError:
-                a_timevalue = timevalue(a_timevalue)
-            if a_timevalue in ERROR_CODES:
-                return a_timevalue
-        if a_timevalue is None:
-            a_timevalue = 0
-        elif a_timevalue < 0:
-            return NUM_ERROR
         return f(a_timevalue)
     return wrapped
 
