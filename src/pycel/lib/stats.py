@@ -206,8 +206,11 @@ def countif(rng, criteria):
 
 def countifs(*args):
     # Excel reference: https://support.microsoft.com/en-us/office/
-    #   COUNTIFS-function-dda3dc6e-f74e-4aee-88bc-aa8c2a866842
-    coords = handle_ifs(args)
+    #   COUNTIFS-function-61f1f34f-38d6-4c27-8a64-753b6e2a2e8f
+    if not list_like(args[0]):
+        args = ((args[0],),) + args[1:]
+    
+    coords = handle_ifs(args[1:], args[0])
 
     # A returned string is an error code
     if isinstance(coords, str):

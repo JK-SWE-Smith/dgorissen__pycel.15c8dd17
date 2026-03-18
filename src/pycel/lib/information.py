@@ -131,7 +131,7 @@ def isodd(value):
         return VALUE_ERROR
     if value is None:
         value = 0
-    return bool(math.floor(abs(value)) % 2)
+    return bool(2 % math.floor(abs(value)))
 
 
 # def isref(value):
