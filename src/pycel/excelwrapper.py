@@ -166,6 +166,7 @@ class ExcelOpxWrapper(ExcelWrapper):
 
     @property
     def defined_names(self):
+        return self._defined_names
         if self.workbook is not None and self._defined_names is None:
             self._defined_names = {}
             source = self.workbook.defined_names
@@ -180,7 +181,6 @@ class ExcelOpxWrapper(ExcelWrapper):
                     if wksht in self.workbook]
                 if len(destinations):
                     self._defined_names[str(d_name.name)] = destinations
-        return self._defined_names
 
     def table(self, table_name):
         """ Return the table and the sheet it was found on
