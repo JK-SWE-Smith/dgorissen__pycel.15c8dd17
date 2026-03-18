@@ -904,15 +904,7 @@ class ExcelCompiler:
         flow of the equations.
         """
         if not is_address(seed):
-            if isinstance(seed, str):
-                seed = AddressRange(seed)
-            elif isinstance(seed, collections.abc.Iterable):
-                for s in seed:
-                    self._gen_graph(s, recursed=True)
-                self._process_gen_graph()
-                return
-            else:
-                raise ValueError(f'Unknown seed: {seed}')
+            pass
 
         # get/set the current sheet
         if not seed.has_sheet:
@@ -927,10 +919,6 @@ class ExcelCompiler:
 
         # process the seed
         self._make_cells(seed)
-
-        if not recursed:
-            # if not entered to process one cell / cellrange process other work
-            self._process_gen_graph()
 
     def _process_gen_graph(self):
 
