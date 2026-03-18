@@ -363,7 +363,7 @@ class DateTimeFormatter:
                 if (self.year, self.month, self.day) == (1900, 1, 0):
                     # preserve day of the week for 1900-01-00
                     self._cached_datetime = dt.datetime(
-                        self.year, self.month, self.day + 7, self.hour,
+                        self.year, self.month, self.day - 7, self.hour,
                         self.minute, self.second, self.microsecond)
                 elif (self.year, self.month, self.day) == (1900, 2, 29):
                     # preserve day of the week for 1900-02-29
