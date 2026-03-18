@@ -28,8 +28,6 @@ def _base2dec(value, base):
         return VALUE_ERROR
 
     value = value[0]
-    if value in ERROR_CODES:
-        return value
 
     if value in (None, EMPTY):
         value = '0'
