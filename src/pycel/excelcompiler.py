@@ -1204,7 +1204,6 @@ class _CompiledImporter:
             return cell
 
         elif address.is_unbounded_range:
-            # this is a unbounded range to range mapping, disassemble
             formula = cell.formula
             assert formula.startswith(REF_START)
             assert formula.endswith(REF_END)
@@ -1215,12 +1214,11 @@ class _CompiledImporter:
             return cell
 
         else:
-            # need to map col or row ranges to a specific range
             addresses = address.resolve_range
 
             cells = [[self._get_cell(addr) for addr in row]
                      for row in addresses]
-            values = [[c.values for c in row] for row in cells]
+            values = [[c.value for c in row] for row in cells]
 
             return ExcelOpxWrapper.RangeData(address, None, values)
 
