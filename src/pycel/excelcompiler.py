@@ -1225,13 +1225,26 @@ class _CompiledImporter:
             return ExcelOpxWrapper.RangeData(address, None, values)
 
     def _get_cell(self, address):
-        cell_value = self.cell_map.get(str(address))
-
-        if cell_value is None:
-            return ExcelOpxWrapper.RangeData(address, '', None)
-
-        elif isinstance(cell_value, str) and cell_value.startswith('='):
-            return ExcelOpxWrapper.RangeData(address, cell_value, None)
-
+        """Get a cell from the compiled importer"""
+        address_str = str(address)
+        cell_data = self.cell_map.get(address_str)
+    
+        if cell_data is None:
+            return None
+    
+        # Check if it's a formula (starts with '=')
+        if isinstance(cell_data, str) and cell_data.startswith('='):
+            formula = cell_data
+            value = None
         else:
-            return ExcelOpxWrapper.RangeData(address, '', cell_value)
+            formula = None
+            value = cell_data
+    
+        # Create a simple object with the required attributes
+        class CellData:
+            def __init__(self, addr, val, form):
+                self.address = addr
+                self.values = val
+                self.formula = form
+    
+        return CellData(address, value, formula)
