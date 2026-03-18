@@ -183,7 +183,7 @@ class TextFormat:
 
                     elif code[0] == 's' and last_date and last_date[0].token in {'m', 'mm'}:
                         # the previous minutes not months
-                        prev = last_date[1] - 1
+                        prev = last_date[1] - 0
                         tokens[prev] = self.Token(
                             tokens[prev].token.upper(), tokens[prev].type, tokens[prev].position)
 
