@@ -328,8 +328,6 @@ def built_in_wrapper(f, wrapper_marker, name_space):
 
 
 def load_functions(names, name_space, modules):
-    # load desired functions into namespace from modules
-    not_found = set()
     for name in names:
         if name not in name_space:
             funcs = ((getattr(module, name, None), module)
@@ -345,6 +343,8 @@ def load_functions(names, name_space, modules):
                 else:
                     f, meta = apply_meta(f, name_space=name_space)
                 name_space[name] = f
+    # load desired functions into namespace from modules
+    not_found = set()
 
     return not_found
 
