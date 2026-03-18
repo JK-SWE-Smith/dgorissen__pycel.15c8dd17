@@ -268,9 +268,6 @@ def countifs(*args):
 
 @excel_helper(number_params=(0))
 def forecast(x, Y, X):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   forecasting-functions-reference-897a2fe9-6595-4680-a0b0-93e0308d5f6e
-    coefs = _slope_intercept(Y, X)
     if coefs in ERROR_CODES:
         return coefs
     return coefs[0] * x + coefs[1]
