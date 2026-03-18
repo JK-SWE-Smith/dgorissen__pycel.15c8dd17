@@ -169,25 +169,40 @@ def cse_array_wrapper(f, param_indices=None):
     """
     param_indices = convert_params_indices(f, param_indices)
 
-    def pick_args(args, cse_arg_nums, row, col):
-        return (arg[row][col] if i in cse_arg_nums else arg
-                for i, arg in enumerate(args))
-
     @functools.wraps(f)
-    def wrapper(*args, **kwargs):
-        looper = (i for i in param_indices if i < len(args))
-        cse_arg_nums = {arg_num for arg_num in looper if is_array_arg(args[arg_num])}
+    def wrapper(*args):
+        # Check if any of the specified params are arrays
+        array_args = [i in param_indices and is_array_arg(a) for i, a in enumerate(args)]
 
-        if cse_arg_nums:
-            a_cse_arg = next(iter(cse_arg_nums))
-            num_rows = len(args[a_cse_arg])
-            num_cols = len(args[a_cse_arg][0])
+        if not any(array_args):
+            # No arrays, just call normally
+            return f(*args)
 
-            return tuple(tuple(
-                f(*pick_args(args, cse_arg_nums, row, col), **kwargs)
-                for col in range(num_cols)) for row in range(num_rows))
+        # Find the extent of the array(s)
+        extent = 0
+        for i, is_array in enumerate(array_args):
+            if is_array:
+                arg = args[i]
+                arg_len = len(arg) if isinstance(arg, (list, tuple)) else 1
+                extent = max(extent, arg_len)
 
-        return f(*args, **kwargs)
+        # Call the function for each element and collect results
+        results = []
+        for index in range(extent):
+            new_args = []
+            for i, arg in enumerate(args):
+                if i in param_indices and is_array_arg(arg):
+                    # Extract the element at this index
+                    if isinstance(arg, (list, tuple)) and index < len(arg):
+                        new_args.append(arg[index])
+                    else:
+                        new_args.append(arg)
+                else:
+                    new_args.append(arg)
+            result = f(*tuple(new_args))
+            results.append(result)
+
+        return tuple(results)
 
     return wrapper
 
