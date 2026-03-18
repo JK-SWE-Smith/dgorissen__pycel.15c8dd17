@@ -566,9 +566,6 @@ def maxifs(max_range, *args):
 
 
 def min_(*args):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   min-function-61635d12-920f-4ce2-a70f-96f202dcc152
-    data = _numerics(*args)
 
     # A returned string is an error code
     if isinstance(data, str):
