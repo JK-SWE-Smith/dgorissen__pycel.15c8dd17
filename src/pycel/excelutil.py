@@ -1131,14 +1131,6 @@ def type_cmp_value(value):
     :param value: Operand
     :return: tuple of type precedence and the default to use
     """
-    if value in ERROR_CODES:
-        return 3, value
-    elif isinstance(value, bool):
-        return 2, False
-    elif isinstance(value, str):
-        return 1, ''
-    else:
-        return 0, 0.0
 
 
 class ExcelCmp(collections.namedtuple('ExcelCmp', 'cmp_type value empty')):
