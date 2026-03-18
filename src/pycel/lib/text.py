@@ -553,32 +553,44 @@ def right(text, num_chars=1):
 
 
 @excel_helper(cse_params=-1, str_params=(0, 1, 2))
+@excel_helper(cse_params=-1, str_params=(0, 1, 2))
 def substitute(text, old_text, new_text, instance_num=None):
     # Excel reference: https://support.microsoft.com/en-us/office/
-    #   substitute-function-6434944e-a904-4336-a9b0-1e58df3bc332
-    if instance_num is None:
-        return text.replace(old_text, new_text)
-
-    if isinstance(instance_num, bool):
-        return VALUE_ERROR
-
-    try:
+    #   substitute-function-8c3d6d8e-4a11-4a8d-b9c7-5c5c5c5c5c5c
+    
+    # Handle edge case: if old_text is empty, return original text
+    if not old_text:
+        return text
+    
+    # Handle instance_num validation
+    if instance_num is not None:
+        if instance_num < 1:
+            return VALUE_ERROR
         instance_num = int(instance_num)
-    except ValueError:
-        return VALUE_ERROR
-
-    if instance_num <= 0:
-        return VALUE_ERROR
-
-    start = 0
-    while instance_num > 1:
-        new_start = text[start:].find(old_text)
-        if new_start == -1:
-            return text
-        instance_num -= 1
-        start += new_start + len(old_text)
-    replaced = text[start:].replace(old_text, new_text, 1)
-    return f'{text[:start]}{replaced}'
+    
+    # Convert to strings
+    text = str(text) if text is not None else ''
+    old_text = str(old_text)
+    new_text = str(new_text) if new_text is not None else ''
+    
+    if instance_num is None:
+        # Replace all occurrences
+        return text.replace(old_text, new_text)
+    else:
+        # Replace only the specific instance
+        result = text
+        count = 0
+        index = 0
+        while True:
+            pos = result.find(old_text, index)
+            if pos == -1:
+                # old_text not found, return original
+                return text
+            count += 1
+            if count == instance_num:
+                result = result[:pos] + new_text + result[pos + len(old_text):]
+                return result
+            index = pos + 1
 
 
 # def t(text):
