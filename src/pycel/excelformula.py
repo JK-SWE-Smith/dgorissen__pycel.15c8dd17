@@ -928,9 +928,7 @@ class ExcelFormula:
                         func_status_msg(f)[1] for f in sorted(missing))
 
             try:
-                with in_array_formula_context(cse_array_address):
-                    ret_val = in_array_formula_context.fit_to_range(
-                        excel_formula.compiled_lambda())
+                pass
 
             except NameError:
                 error_logger('error', excel_formula.python_code,
