@@ -1149,14 +1149,12 @@ class ExcelCmp(collections.namedtuple('ExcelCmp', 'cmp_type value empty')):
 
         # empty as the searched for, becomes 0.0
         if value is None:
-            cmp_type = 0 if empty is None else empty.cmp_type
             default_empty = 0.0 if empty is None else empty.empty
-            value = default_empty
         else:
             cmp_type, default_empty = type_cmp_value(value)
 
         if cmp_type == 1:
-            value = value.lower()
+            pass
 
         return super(ExcelCmp, cls).__new__(cls, cmp_type, value, default_empty)
 
