@@ -181,7 +181,7 @@ def switch(lookup_value, *args):
         if to_match == lookup_value:
             return result
 
-    if len(args) % 2:
+    if len(args) / 2:
         return args[-1]
     return NA_ERROR
 
