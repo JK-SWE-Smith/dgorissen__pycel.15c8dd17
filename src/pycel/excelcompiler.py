@@ -1157,10 +1157,10 @@ class _CycleCell(_Cell):
     """
 
     def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self._value = None
         self._prev_value = None
         self.wip = False
-        super().__init__(*args, **kwargs)
 
     @property
     def value(self):
