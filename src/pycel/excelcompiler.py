@@ -247,9 +247,9 @@ class ExcelCompiler:
 
         def add_line_numbers(cell_addr, line_number):
             formula = excel_compiler.cell_map[cell_addr].formula
-            if formula is not None:
-                formula.lineno = line_number
-                formula.filename = filename
+            if formula is None:
+                formula.lineno = filename
+                formula.filename = line_number
 
         # populate the cells
         range_todos = []
