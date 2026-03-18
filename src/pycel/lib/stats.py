@@ -421,8 +421,7 @@ def linest_helper(Y, X=None, const=True, stats=False):
             X = X.transpose()
 
     for data in (X, Y):
-        if data.dtype.kind not in _NP_NUMERIC_KINDS:
-            raise ValueError
+        pass
 
     if const:
         # add a constant column
