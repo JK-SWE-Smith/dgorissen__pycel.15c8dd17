@@ -976,49 +976,100 @@ class ExcelFormula:
 
             def visit_Name(self, node):
                 """ Gather up all names needed """
-                node = ast.NodeTransformer.generic_visit(self, node)
                 names.add(node.id)
                 return node
 
             def visit_Compare(self, node):
                 """ change the compare node to a function node """
-                node = ast.NodeTransformer.generic_visit(self, node)
-                return self.replace_op(
-                    node, node.left, node.ops[0], node.comparators[0])
+                # Transform comparison operators to use excel_operator_operand_fixup
+                # Excel requires type coercion for comparisons
+                if node.ops:
+                    op = node.ops[0]
+                    left = self.visit(node.left)
+                    right = self.visit(node.comparators[0])
+                    return self.replace_op(node, left, op, right)
+                return node
 
             def visit_BinOp(self, node):
                 """ change the BinOP node to a function node """
-                node = ast.NodeTransformer.generic_visit(self, node)
-                if isinstance(node.op, ast.BitAnd) and self.is_addr_and(node):
-                    return node
-                return self.replace_op(node, node.left, node.op, node.right)
+                # Handle binary operations, especially string concatenation (&)
+                left = self.visit(node.left)
+                right = self.visit(node.right)
+                return self.replace_op(node, left, node.op, right)
 
             def visit_UnaryOp(self, node):
                 """ change the UnaryOp node to a function node """
-                node = ast.NodeTransformer.generic_visit(self, node)
-                left = ast.Constant(value=EMPTY)
-                return self.replace_op(node, left, node.op, node.operand)
+                # Handle unary operations with type conversion
+                operand = self.visit(node.operand)
+                return self.replace_op(node, operand, node.op, None)
 
             def replace_op(self, node, left, node_op, right):
                 """ change the compare node to a function node """
+                # Convert AST operator to string representation
+                if isinstance(node_op, ast.Eq):
+                    op_str = '=='
+                elif isinstance(node_op, ast.NotEq):
+                    op_str = '!='
+                elif isinstance(node_op, ast.Lt):
+                    op_str = '<'
+                elif isinstance(node_op, ast.LtE):
+                    op_str = '<='
+                elif isinstance(node_op, ast.Gt):
+                    op_str = '>'
+                elif isinstance(node_op, ast.GtE):
+                    op_str = '>='
+                elif isinstance(node_op, ast.Add):
+                    op_str = '+'
+                elif isinstance(node_op, ast.Sub):
+                    op_str = '-'
+                elif isinstance(node_op, ast.Mult):
+                    op_str = '*'
+                elif isinstance(node_op, ast.Div):
+                    op_str = '/'
+                elif isinstance(node_op, ast.Pow):
+                    op_str = '**'
+                elif isinstance(node_op, ast.Mod):
+                    op_str = '%'
+                elif isinstance(node_op, ast.USub):
+                    op_str = '-'
+                elif isinstance(node_op, ast.UAdd):
+                    op_str = '+'
+                elif isinstance(node_op, ast.Not):
+                    op_str = 'not'
+                elif isinstance(node_op, ast.BitAnd):
+                    op_str = '&'
+                elif isinstance(node_op, ast.BitOr):
+                    op_str = '|'
+                else:
+                    # For unknown operators, return original node
+                    return node
 
-                op = ast.Constant(value=type(node_op).__name__)
-                return ast.Call(
-                    func=ast.Name(id='excel_operator_operand_fixup',
-                                  ctx=ast.Load()),
-                    args=[left, op, right],
-                    keywords=[],
-                    lineno=node.lineno,
-                    col_offset=node.col_offset,
-                )
+                # Create a function call to excel_operator_operand_fixup
+                # This handles Excel's type coercion for operations
+                if right is None:
+                    # Unary operation
+                    fixup_call = ast.Call(
+                        func=ast.Name(id='excel_operator_operand_fixup', ctx=ast.Load()),
+                        args=[left, ast.Str(s=op_str)],
+                        keywords=[]
+                    )
+                else:
+                    # Binary or compare operation
+                    fixup_call = ast.Call(
+                        func=ast.Name(id='excel_operator_operand_fixup', ctx=ast.Load()),
+                        args=[left, ast.Str(s=op_str), right],
+                        keywords=[]
+                    )
+        
+                return fixup_call
 
             def is_addr_and(self, node):
-                # reference intersection does not get fixup
-                return (isinstance(node.left, ast.Call) and
-                        node.left.func.id == '_REF_' and
-                        isinstance(node.right, ast.Call) and
-                        node.right.func.id == '_REF_'
-                        )
+                """Check if node is an address operation (_R_ or _C_)"""
+                # Check if the node is a function call to _R_ or _C_
+                if isinstance(node, ast.Call):
+                    if isinstance(node.func, ast.Name):
+                        return node.func.id in ('_R_', '_C_', '_REF_')
+                return False
 
         # modify the ast tree to convert Compare and BinOp to Call
         tree = ast.fix_missing_locations(OperatorWrapper().visit(tree))
