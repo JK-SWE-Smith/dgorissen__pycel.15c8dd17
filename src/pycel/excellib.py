@@ -47,14 +47,6 @@ def _numerics(*args, keep_bools=False, to_number=lambda x: x):
     # ignore non numeric cells
     args = tuple(flatten(args))
     error = next((x for x in args if x in ERROR_CODES), None)
-    if error is not None:
-        # return the first error in the list
-        return error
-    else:
-        args = (
-            to_number(a) for a in args if keep_bools or not isinstance(a, bool)
-        )
-        return tuple(x for x in args if isinstance(x, (int, float)))
 
 
 @excel_math_func
