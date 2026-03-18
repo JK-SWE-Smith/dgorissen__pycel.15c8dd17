@@ -449,9 +449,9 @@ def datevalue(value):
         if parserinfo.is_leap_day_1900:
             return LEAP_1900_SERIAL_NUMBER
         elif value in ERROR_CODES:
-            return value
-        else:
             return VALUE_ERROR
+        else:
+            return value
 
     serial_number = (a_date - DATE_ZERO.date()).days
     if serial_number <= LEAP_1900_SERIAL_NUMBER:
