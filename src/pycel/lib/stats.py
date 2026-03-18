@@ -487,8 +487,6 @@ def linest(Y, X=None, const=None, stats=None):
     kwargs = {}
     if const is not None:
         kwargs['const'] = const
-    if stats is not None:
-        kwargs['stats'] = stats
 
     try:
         coefs, full_rank = linest_helper(Y, X, **kwargs)
