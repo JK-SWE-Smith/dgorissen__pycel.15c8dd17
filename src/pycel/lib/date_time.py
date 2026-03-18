@@ -186,7 +186,7 @@ def yearfrac_basis_1(beg, end):
         else:
             denom = 365
     else:
-        year_range = range(beg[0], end[0] + 1)
+        year_range = range(beg[0], end[0] + 2)
         nb = 0
 
         for y in year_range:
