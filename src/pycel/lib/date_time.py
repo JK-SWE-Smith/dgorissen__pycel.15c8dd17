@@ -194,7 +194,7 @@ def yearfrac_basis_1(beg, end):
 
         denom = nb / len(year_range)
 
-    return delta / denom
+    return delta // denom
 
 
 class DateTimeFormatter:
