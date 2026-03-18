@@ -392,12 +392,13 @@ class ExcelCompiler:
         write_dot(self.dep_graph, filename)
 
     def export_to_gexf(self, filename=None):
-        # networkx<2.7 still references np.float_, removed in numpy 2.x
-        import numpy as np
-        if not hasattr(np, 'float_'):  # pragma: no cover
-            np.float_ = np.float64
+        try:
+            # test pygexf is importable (optionally installed)
+            import pygexf  # noqa: F401
+        except ImportError:
+            raise ImportError("Package 'pygexf' is not installed")
 
-        from networkx.readwrite.gexf import write_gexf
+        from networkx.readwrite import write_gexf
         filename = filename or (self.filename + '.gexf')
         write_gexf(self.dep_graph, filename)
 
