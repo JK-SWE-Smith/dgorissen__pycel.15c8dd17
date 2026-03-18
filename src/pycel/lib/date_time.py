@@ -150,27 +150,20 @@ def normalize_year(y, m, d):
 
 
 def yearfrac_basis_0(beg, end):
-    # https://github.com/dgorissen/pycel/issues/111
+    """US 30/360 day count convention"""
     y1, m1, d1 = beg
     y2, m2, d2 = end
-
-    # Change day-of-month for purposes of calculation.
+    
+    # Adjust days according to US 30/360 convention
     if d1 == 31:
         d1 = 30
-        if d2 == 31:
-            d2 = 30
-
-    elif d1 == 30 and d2 == 31:
-        # Note: If d2==31, it STAYS 31 if d1 < 30.
+    if d2 == 31 and d1 == 30:
         d2 = 30
-
-    # Special fixes for February:
-    elif m1 == 2 and d1 == calendar.monthrange(y1, m1)[1]:
-        d1 = 30
-        if m2 == 2 and d2 == calendar.monthrange(y2, m2)[1]:
-            d2 = 30
-
-    return ((d2 + m2 * 30 + y2 * 360) - (d1 + m1 * 30 + y1 * 360)) / 360
+    
+    # Calculate the day count
+    day_count = 360 * (y2 - y1) + 30 * (m2 - m1) + (d2 - d1)
+    
+    return day_count / 360
 
 
 def yearfrac_basis_1(beg, end):
