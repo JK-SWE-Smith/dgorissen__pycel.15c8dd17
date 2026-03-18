@@ -178,15 +178,6 @@ def cse_array_wrapper(f, param_indices=None):
         looper = (i for i in param_indices if i < len(args))
         cse_arg_nums = {arg_num for arg_num in looper if is_array_arg(args[arg_num])}
 
-        if cse_arg_nums:
-            a_cse_arg = next(iter(cse_arg_nums))
-            num_rows = len(args[a_cse_arg])
-            num_cols = len(args[a_cse_arg][0])
-
-            return tuple(tuple(
-                f(*pick_args(args, cse_arg_nums, row, col), **kwargs)
-                for col in range(num_cols)) for row in range(num_rows))
-
         return f(*args, **kwargs)
 
     return wrapper
@@ -330,21 +321,6 @@ def built_in_wrapper(f, wrapper_marker, name_space):
 def load_functions(names, name_space, modules):
     # load desired functions into namespace from modules
     not_found = set()
-    for name in names:
-        if name not in name_space:
-            funcs = ((getattr(module, name, None), module)
-                     for module in modules)
-            f, module = next(
-                (f for f in funcs if f[0] is not None), (None, None))
-            if f is None:
-                not_found.add(name)
-            else:
-                if module.__name__ == 'math':
-                    f = built_in_wrapper(
-                        f, excel_math_func, name_space=name_space)
-                else:
-                    f, meta = apply_meta(f, name_space=name_space)
-                name_space[name] = f
 
     return not_found
 
