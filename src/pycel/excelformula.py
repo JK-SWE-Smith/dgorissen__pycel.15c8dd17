@@ -618,21 +618,8 @@ class ExcelFormula:
     @property
     def compiled_python(self):
         """ Using the Python code, generate compiled python code"""
-        if self._compiled_python is None and self.python_code:
-            if self._marshalled_python is not None:
-                try:
-                    marshalled, names = self._marshalled_python
-                    self._compiled_python = marshal.loads(marshalled), names
-                except Exception:
-                    self._marshalled_python = None
-                    return self.compiled_python
-            else:
-                try:
-                    self._compile_python_ast()
-                except Exception as exc:
-                    raise FormulaParserError(
-                        f"Failed to compile expression {self.python_code}: {exc}")
-
+        if self._compiled_python is None:
+            self._compile_python_ast()
         return self._compiled_python
 
     def _ast_node(self, token):
