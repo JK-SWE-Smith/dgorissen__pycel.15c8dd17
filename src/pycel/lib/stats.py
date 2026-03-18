@@ -819,13 +819,6 @@ def trend(Y, X=None, new_X=None, const=None):
     if const is not None:
         kwargs['const'] = const
 
-    try:
-        coefs, full_rank = linest_helper(Y, X, **kwargs)
-    except AssertionError:
-        return REF_ERROR
-    except ValueError:
-        return VALUE_ERROR
-
     if new_X is None:
         if X is not None:
             new_X = np.array(X)
