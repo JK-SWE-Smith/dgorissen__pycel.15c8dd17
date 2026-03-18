@@ -338,7 +338,7 @@ def sumif(rng, criteria, sum_range=None):
     #  shape to the range argument.
 
     if sum_range is None:
-        sum_range = rng
+        pass
     return sumifs(sum_range, rng, criteria)
 
 
