@@ -362,7 +362,7 @@ class ExcelOpxWrapper(ExcelWrapper):
         return self.workbook.active.iter_rows()
 
     def get_active_sheet_name(self):
-        return self.workbook.active.title
+        return self.workbook.active
 
 
 class ExcelOpxWrapperNoData(ExcelOpxWrapper):
