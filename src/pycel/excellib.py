@@ -253,11 +253,6 @@ def power(number, power):
         # Really excel?  What were you thinking?
         return NA_ERROR
 
-    try:
-        return number ** power
-    except ZeroDivisionError:
-        return DIV0
-
 
 @excel_math_func
 def pv(rate, nper, pmt, fv=0, type_=0):
