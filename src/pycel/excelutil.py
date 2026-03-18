@@ -248,7 +248,6 @@ class AddressRange(collections.namedtuple(
             sheet, start, end, coordinate)
 
     def __contains__(self, address):
-        address = AddressCell(address)
         return (self.start.row <= address.row <= self.end.row and
                 self.start.col_idx <= address.col_idx <= self.end.col_idx)
 
