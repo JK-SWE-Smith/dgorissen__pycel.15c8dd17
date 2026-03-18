@@ -706,61 +706,37 @@ class ExcelCompiler:
         return self._formula_cells_dict[sheet]
 
     def _make_cells(self, address):
-        """Given an AddressRange or AddressCell generate compiler Cells"""
-
-        # from here don't build cells that are already in the cell_map
-        assert address.address not in self.cell_map
-
-        def add_node_to_graph(node):
-            self.dep_graph.add_node(node)
-            self.dep_graph.nodes[node]['sheet'] = node.sheet
-            self.dep_graph.nodes[node]['label'] = node.address.coordinate
-
-            # stick in queue to add edges
-            self.graph_todos.append(node)
-
-        def build_cell(excel_cell):
-            a_cell = self.Cell(excel_cell.address, value=excel_cell.values,
-                               formula=excel_cell.formula, excel=self.excel)
-            self.cell_map[str(excel_cell.address)] = a_cell
-            return [a_cell]
-
-        def build_range(excel_range):
-            a_range = _CellRange(excel_range, excel=self.excel)
-            self.cell_map[str(excel_range.address)] = a_range
-
-            added = [a_range]
-            if isinstance(excel_range.formula, tuple):
-                for addr, value, formula in a_range.cells_to_build(excel_range):
-                    if addr.address not in self.cell_map:
-                        a_cell = self.Cell(addr, value, formula, self.excel)
-                        self.cell_map[addr.address] = a_cell
-                        added.append(a_cell)
+            """Given an AddressRange or AddressCell generate compiler Cells"""
+            # Ensure address is an AddressRange object
+            if isinstance(address, str):
+                address = AddressRange(address)
+        
+            # Get the cell/range data from excel
+            data = self.excel.get_range(address)
+        
+            if data.address.is_range:
+                # It's a range, create a _CellRange
+                cell_or_range = _CellRange(data, excel=self.excel)
+                self.cell_map[data.address.address] = cell_or_range
+                self.range_todos.append(data.address.address)
             else:
-                for addr in a_range.needed_addresses:
-                    if addr.address not in self.cell_map:
-                        self._make_cells(addr)
-            return added
-
-        self.log.debug(f'_make_cells: {address}')
-        excel_data = self.excel.get_range(address)
-        if address.is_range:
-            if excel_data.address != address:
-                # if the actual data returned is not the same as the address
-                # given, then use a reference
-                self.cell_map[str(address)] = self.Cell(
-                    address, formula=REF_FORMAT.format(excel_data.address),
-                    excel=self.excel)
-
-            self.range_todos.append(str(excel_data.address))
-            new_nodes = build_range(excel_data)
-        else:
-            new_nodes = build_cell(excel_data)
-
-        for new_node in new_nodes:
-            if isinstance(new_node, _CellRange) or new_node.formula:
-                # nodes to analyze: only ranges and formulas have precedents
-                add_node_to_graph(new_node)
+                # It's a single cell
+                if data.formula:
+                    formula = data.formula
+                else:
+                    formula = ''
+            
+                cell_or_range = _Cell(
+                    address=data.address,
+                    value=data.value,
+                    formula=formula,
+                    excel=self.excel
+                )
+                self.cell_map[data.address.address] = cell_or_range
+            
+                # If it has a formula, add to graph_todos
+                if cell_or_range.formula:
+                    self.graph_todos.append(cell_or_range)
 
     def _evaluate_range(self, address):
         """Evaluate a range"""
