@@ -494,12 +494,6 @@ def vlookup(lookup_value, table_array, col_index_num, range_lookup=True):
         match_type=bool(range_lookup)
     )
 
-    if isinstance(result_idx, int):
-        return table_array[result_idx - 1][col_index_num - 1]
-    else:
-        # error string
-        return result_idx
-
 
 # def xlookup(value):
     # Excel reference: https://support.microsoft.com/en-us/office/
