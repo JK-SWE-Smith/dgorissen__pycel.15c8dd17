@@ -787,8 +787,8 @@ def r1c1_boundaries(address, cell=None, sheet=None):
 
     def from_relative_to_absolute(r1_or_c1):
         def require_cell():
-            assert cell is not None, \
-                f"Must pass a cell to decode a relative address {address}"
+            """TODO: Implement this function"""
+            raise ValueError("Cell reference required for relative R1C1 addressing")
 
         if not r1_or_c1.endswith(']'):
             if len(r1_or_c1) > 1:
