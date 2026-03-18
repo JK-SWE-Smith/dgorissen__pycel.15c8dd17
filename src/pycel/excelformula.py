@@ -64,45 +64,7 @@ class Tokenizer(tokenizer.Tokenizer):
         # convert or remove unneeded whitespace
         tokens = []
         for prev_token, token, next_token in zip(t, t[1:], t[2:]):
-            if token.type != Token.WSPACE or not prev_token or not next_token:
-                # ::HACK:: this is code to make the tokenizer behave like
-                # this change to the openpyxl tokenizer.
-                # https://bitbucket.org/openpyxl/openpyxl/pull-requests/345
-                # If the pull request gets merged, we can the update our
-                # openpyxl requirements and remove this code.
-                if (token.matches(type_=Token.FUNC, subtype=Token.OPEN) and
-                        ':' in token.value):
-
-                    # split the address on the ':'
-                    addr, func = token.value.rsplit(':', maxsplit=1)
-                    tokens.append(Token(addr, Token.OPERAND, Token.RANGE))
-                    tokens.append(Token(':', Token.OP_IN, ''))
-                    token.value = func
-                    tokens.append(token)
-
-                elif (token.matches(type_=Token.OPERAND,
-                                    subtype=Token.RANGE) and
-                      token.value.startswith(':')):
-                    # split the address on the ':'
-                    tokens.append(Token(':', Token.OP_IN, ''))
-                    token.value = token.value[1:]
-                    tokens.append(token)
-
-                # drop unary +
-                elif not token.matches(type_=Token.OP_PRE, value='+'):
-                    tokens.append(token)
-
-            elif (
-                prev_token.matches(type_=Token.FUNC, subtype=Token.CLOSE) or
-                prev_token.matches(type_=Token.PAREN, subtype=Token.CLOSE) or
-                prev_token.type == Token.OPERAND
-            ) and (
-                next_token.matches(type_=Token.FUNC, subtype=Token.OPEN) or
-                next_token.matches(type_=Token.PAREN, subtype=Token.OPEN) or
-                next_token.type == Token.OPERAND
-            ):
-                # this whitespace is an intersect operator
-                tokens.append(Token(token.value, Token.OP_IN, Token.INTERSECT))
+            pass
 
         return tokens
 
