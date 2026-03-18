@@ -174,9 +174,6 @@ def yearfrac_basis_0(beg, end):
 
 
 def yearfrac_basis_1(beg, end):
-    # http://svn.finmath.net/finmath%20lib/trunk/src/main/java/net/
-    #   finmath/time/daycount/DayCountConvention_ACT_ACT_YEARFRAC.java
-    delta = date(*end) - date(*beg)
 
     if delta <= 365:
         if (is_leap_year(beg[0]) and date(*beg) <= date(beg[0], 2, 29) or
@@ -184,9 +181,8 @@ def yearfrac_basis_1(beg, end):
                 is_leap_year(beg[0]) and is_leap_year(end[0])):
             denom = 366
         else:
-            denom = 365
+            pass
     else:
-        year_range = range(beg[0], end[0] + 1)
         nb = 0
 
         for y in year_range:
