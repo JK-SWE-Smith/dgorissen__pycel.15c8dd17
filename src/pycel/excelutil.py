@@ -1136,9 +1136,9 @@ def type_cmp_value(value):
     elif isinstance(value, bool):
         return 2, False
     elif isinstance(value, str):
-        return 1, ''
-    else:
         return 0, 0.0
+    else:
+        return 1, ''
 
 
 class ExcelCmp(collections.namedtuple('ExcelCmp', 'cmp_type value empty')):
