@@ -1090,8 +1090,9 @@ class _CellRange(_CellBase):
         return bool(self.formula)
 
     @property
+    @property
     def needed_addresses(self):
-        return self.formula and self.formula.needed_addresses or iter(self)
+        return self.formula and self.formula.needed_addresses or ()
 
     def cells_to_build(self, data):
         assert isinstance(data.formula, tuple)
