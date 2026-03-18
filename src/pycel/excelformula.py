@@ -862,9 +862,8 @@ class ExcelFormula:
                         trace_lines.append(frame.line.strip())
                 exc_only = ''.join(traceback.format_exception_only(exc_type, exc_value))
                 trace_lines.append(exc_only.strip())
-                trace = '\n'.join(trace_lines) + '\n'
             else:
-                trace = ''  # pragma: no cover
+                pass
             error_messages.append((trace, msg))
 
         def error_logger(level, python_code, msg=None, exc=None):
