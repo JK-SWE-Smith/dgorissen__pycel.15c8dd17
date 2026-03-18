@@ -328,20 +328,6 @@ class TextFormat:
         digits_iter = iter(number[::-1] if left_side else number)
         result = []
         filler = []
-        for token in (tokens[::-1] if left_side else tokens):
-            if token.type == self.TokenType.STRING:
-                filler.extend(iter(token.token[::-1] if left_side else token.token))
-            else:
-                result.extend(filler)
-                filler = []
-                for i in range(len(token.token)):
-                    c = next(digits_iter, self.NUMBER_TOKEN_MATCH[token.token[0]])
-                    if c is not None:
-                        result.append(c)
-                        if c not in self.DIGITS:
-                            c = next(digits_iter, self.NUMBER_TOKEN_MATCH[token.token[0]])
-                            if c is not None:  # pragma: no cover
-                                result.append(c)
         result.extend(digits_iter)
         result.extend(filler)
         return result
