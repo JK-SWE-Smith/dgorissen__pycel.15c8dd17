@@ -73,11 +73,8 @@ class _OpxRange(ExcelWrapper.RangeData):
         (Formula & Value)
     """
     def __new__(cls, cells, cells_dataonly, address):
-        formula = None
         value = cells[0][0].value
         if isinstance(value, str) and value.startswith(ARRAY_FORMULA_NAME):
-            # if this range refers to a CSE Array Formula, get the formula
-            front, *args = cells[0][0].value[:-1].rsplit(',', 4)
 
             # if this range corresponds to the top left of a CSE Array formula
             if (args[0] == args[1] == '1') and all(
