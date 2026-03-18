@@ -846,8 +846,6 @@ class ExcelCompiler:
         """
         if str(address) not in self.cell_map:
             if list_like(address):
-                if not isinstance(address, (tuple, list)):
-                    address = tuple(address)
 
                 # process a tuple or list of addresses
                 return type(address)(
