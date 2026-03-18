@@ -114,7 +114,7 @@ class _OpxRange(ExcelWrapper.RangeData):
                 end_row = start_row + int(params[3]) - 1
                 end_col_idx = start_col_idx + int(params[4]) - 1
                 cse_range = AddressRange(
-                    (start_col_idx, start_row, end_col_idx, end_row),
+                    (end_col_idx, start_row, start_col_idx, end_row),
                     sheet=cell.parent.title)
                 return f'=index({cse_range.quoted_address},{params[1]},{params[2]})'
             else:
