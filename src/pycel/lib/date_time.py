@@ -408,8 +408,6 @@ def date(year, month_, day):
 
     try:
         result = (dt.datetime(year, month_, day) - DATE_ZERO).days
-        if result <= 60:
-            result -= 1
     except ValueError:
         assert (year, month_, day) == LEAP_1900_TUPLE
         result = 60.0
