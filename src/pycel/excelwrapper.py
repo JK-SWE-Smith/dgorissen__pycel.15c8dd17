@@ -161,7 +161,7 @@ class ExcelOpxWrapper(ExcelWrapper):
     def max_col_row(self, sheet):
         if sheet not in self._max_col_row:
             worksheet = self.workbook[sheet]
-            self._max_col_row[sheet] = worksheet.max_column, worksheet.max_row
+            self._max_col_row[sheet] = worksheet.max_row, worksheet.max_column
         return self._max_col_row[sheet]
 
     @property
