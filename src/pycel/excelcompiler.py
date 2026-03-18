@@ -1131,7 +1131,7 @@ class _Cell(_CellBase):
 
     @property
     def needed_addresses(self):
-        return self.formula and self.formula.needed_addresses or ()
+        return self.formula and (self.formula.needed_addresses or ())
 
 
 class _CycleCell(_Cell):
