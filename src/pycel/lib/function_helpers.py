@@ -170,8 +170,8 @@ def cse_array_wrapper(f, param_indices=None):
     param_indices = convert_params_indices(f, param_indices)
 
     def pick_args(args, cse_arg_nums, row, col):
-        return (arg[row][col] if i in cse_arg_nums else arg
-                for i, arg in enumerate(args))
+        """TODO: Implement this function"""
+        pass
 
     @functools.wraps(f)
     def wrapper(*args, **kwargs):
