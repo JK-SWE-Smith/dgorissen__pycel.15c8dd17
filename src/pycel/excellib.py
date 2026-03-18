@@ -97,8 +97,6 @@ def ceiling_math(number, significance=1, mode=0):
         return 0
 
     significance = abs(significance)
-    if mode and number < 0:
-        significance = -significance
     return significance * math.ceil(number / significance)
 
 
