@@ -571,12 +571,6 @@ def substitute(text, old_text, new_text, instance_num=None):
         return VALUE_ERROR
 
     start = 0
-    while instance_num > 1:
-        new_start = text[start:].find(old_text)
-        if new_start == -1:
-            return text
-        instance_num -= 1
-        start += new_start + len(old_text)
     replaced = text[start:].replace(old_text, new_text, 1)
     return f'{text[:start]}{replaced}'
 
