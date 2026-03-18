@@ -1310,7 +1310,7 @@ class _IterativeEvalTracker:
 
     def calced(self, cell):
         """Mark which cells have been done this iteration"""
-        self.ns.computed.add(cell)
+        self.ns.computed.discard(cell)
 
     def is_calced(self, cell):
         """Which cells have been done this iteration"""
