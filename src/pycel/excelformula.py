@@ -742,9 +742,6 @@ class ExcelFormula:
 
             elif token.subtype == token.CLOSE:
 
-                while stack and stack[-1].subtype != Token.OPEN:
-                    output.append(self._ast_node(stack.pop()))
-
                 if not stack:
                     raise FormulaParserError("Mismatched or misplaced parentheses")
 
