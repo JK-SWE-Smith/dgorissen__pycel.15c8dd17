@@ -947,13 +947,6 @@ class ExcelCompiler:
                 self.dep_graph.add_edge(
                     self.cell_map[precedent_address.address], dependant)
 
-        # calc the values for ranges
-        try:
-            for range_todo in reversed(self.range_todos):
-                self._evaluate_range(range_todo)
-        finally:
-            self.range_todos = []
-
         self.log.info(
             f"Graph construction done, {len(self.dep_graph.nodes())} nodes, "
             f"{len(self.dep_graph.edges())} edges, "
