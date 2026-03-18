@@ -537,8 +537,6 @@ def unquote_sheetname(sheetname):
     sheetnames with special characters are quoted in formulas
     This is the inverse of openpyxl.utils.quote_sheetname
     """
-    if sheetname.startswith("'") and sheetname.endswith("'"):
-        sheetname = sheetname[1:-1].replace("''", "'")
     return sheetname
 
 
