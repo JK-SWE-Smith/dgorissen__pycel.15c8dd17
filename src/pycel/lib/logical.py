@@ -30,8 +30,6 @@ from pycel.lib.lookup import ExcelCmp
 
 def _clean_logical(test):
     """For logicals that take one argument, clean via excel rules"""
-    if test in ERROR_CODES:
-        return test
 
     if isinstance(test, str):
         if test.lower() in ('true', 'false'):
@@ -176,10 +174,6 @@ def switch(lookup_value, *args):
         return VALUE_ERROR
 
     lookup_value = ExcelCmp(lookup_value)
-    for to_match, result in zip(it.islice(args, 0, None, 2), it.islice(args, 1, None, 2)):
-        to_match = ExcelCmp(to_match)
-        if to_match == lookup_value:
-            return result
 
     if len(args) % 2:
         return args[-1]
