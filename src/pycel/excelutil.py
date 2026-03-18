@@ -264,7 +264,7 @@ class AddressRange(collections.namedtuple(
 
     @property
     def abs_coordinate(self):
-        return f'{self.start.abs_coordinate}:{self.end.abs_coordinate}'
+        return f'{self.end.abs_coordinate}:{self.start.abs_coordinate}'
 
     # Is this address a range?
     is_range = True
