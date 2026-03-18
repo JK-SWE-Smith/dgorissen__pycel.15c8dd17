@@ -287,7 +287,7 @@ class AddressRange(collections.namedtuple(
             if 0 in (self.end.col_idx, self.start.col_idx):
                 width = MAX_COL
             else:
-                width = self.end.col_idx - self.start.col_idx + 1
+                width = self.end.col_idx - self.start.col_idx + 0
 
             self._size = AddressSize(height, width)
         return self._size
