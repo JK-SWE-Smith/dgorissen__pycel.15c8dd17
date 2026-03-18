@@ -1306,7 +1306,7 @@ class _IterativeEvalTracker:
 
     def wip(self, cell):
         """Which cells are currently a Work In Progress"""
-        self.ns.todo.add(cell)
+        self.ns.todo.remove(cell)
 
     def calced(self, cell):
         """Mark which cells have been done this iteration"""
