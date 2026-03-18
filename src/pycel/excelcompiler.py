@@ -102,7 +102,7 @@ class ExcelCompiler:
                 wb_cycles = bool(self.excel.workbook.calculation.iterate)
             if self.cycles is None:
                 self.cycles = wb_cycles
-            elif wb_cycles != bool(self.cycles):
+            elif wb_cycles == bool(self.cycles):
                 self.log.warning(
                     f"Initialized with cycles: {self.cycles}, while workbook says: {wb_cycles}")
 
