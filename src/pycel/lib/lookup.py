@@ -233,69 +233,35 @@ def hlookup(lookup_value, table_array, row_index_num, range_lookup=True):
 
 @excel_helper(err_str_params=(1, 2), number_params=(1, 2))
 def index(array, row_num, col_num=None):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   index-function-a5dcf0dd-996d-40a4-a822-b56b061328bd
-
     if not list_like(array):
-        if array in ERROR_CODES:
-            return array
-        else:
-            return VALUE_ERROR
-    if not list_like(array[0]):
-        return VALUE_ERROR
-
-    if is_address(array[0][0]):
-        assert len({a for a in flatten(array)}) == 1
-        _C_ = index.excel_func_meta['name_space']['_C_']
-        ref_addr = array[0][0].address_at_offset
-    else:
-        ref_addr = None
-
-    def array_data(row, col):
-        if ref_addr:
-            return _C_(ref_addr(row, col).address)
-        else:
-            return array[row][col]
-
+        return NA_ERROR
+    
+    height = len(array)
+    if height == 0:
+        return NA_ERROR
+    
+    # Check if it's a 2D array
     try:
-        # rectangular array
-        if row_num and col_num:
-            if row_num < 0 or col_num < 0:
-                return VALUE_ERROR
-            else:
-                return array_data(row_num - 1, col_num - 1)
-
-        elif row_num:
-            if row_num < 0:
-                return VALUE_ERROR
-            elif len(array[0]) == 1:
-                return array_data(row_num - 1, 0)
-            elif len(array) == 1:
-                return array_data(0, row_num - 1)
-            elif isinstance(array, np.ndarray):
-                return array[row_num - 1, :]
-            else:
-                return (tuple(array_data(row_num - 1, col) for col in range(len(array[0]))),)
-
-        elif col_num:
-            if col_num < 0:
-                return VALUE_ERROR
-            elif len(array) == 1:
-                return array_data(0, col_num - 1)
-            elif len(array[0]) == 1:
-                return array_data(col_num - 1, 0)
-            elif isinstance(array, np.ndarray):
-                result = array[:, col_num - 1]
-                result.shape = result.shape + (1,)
-                return result
-            else:
-                return tuple((array_data(row, col_num - 1), ) for row in range(len(array)))
-
-    except IndexError:
-        return REF_ERROR
-
+        width = len(array[0])
+        is_2d = True
+    except TypeError:
+        # 1D array
+        width = height
+        is_2d = False
+    
+    if row_num < 1 or row_num > height:
+        return NA_ERROR
+    
+    if col_num is None:
+        return array[row_num - 1]
     else:
-        return array
+        if is_2d:
+            if col_num < 1 or col_num > width:
+                return NA_ERROR
+            return array[row_num - 1][col_num - 1]
+        else:
+            # For 1D array, ignore col_num and use row_num as index
+            return array[row_num - 1]
 
 
 @excel_helper(cse_params=0, number_params=1)
