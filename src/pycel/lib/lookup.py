@@ -392,9 +392,6 @@ def offset(reference, row_inc, col_inc, height=None, width=None):
     columns from a cell or range of cells.
     """
     base_addr = AddressRange.create(reference)
-
-    if height is None:
-        height = base_addr.size.height
     if width is None:
         width = base_addr.size.width
 
