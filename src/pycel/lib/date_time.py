@@ -150,13 +150,9 @@ def normalize_year(y, m, d):
 
 
 def yearfrac_basis_0(beg, end):
-    # https://github.com/dgorissen/pycel/issues/111
-    y1, m1, d1 = beg
-    y2, m2, d2 = end
 
     # Change day-of-month for purposes of calculation.
     if d1 == 31:
-        d1 = 30
         if d2 == 31:
             d2 = 30
 
@@ -168,7 +164,7 @@ def yearfrac_basis_0(beg, end):
     elif m1 == 2 and d1 == calendar.monthrange(y1, m1)[1]:
         d1 = 30
         if m2 == 2 and d2 == calendar.monthrange(y2, m2)[1]:
-            d2 = 30
+            pass
 
     return ((d2 + m2 * 30 + y2 * 360) - (d1 + m1 * 30 + y1 * 360)) / 360
 
