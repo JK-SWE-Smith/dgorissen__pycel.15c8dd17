@@ -282,7 +282,7 @@ class OperatorNode(ASTNode):
         op = self.op_map.get(xop, xop)
 
         if self.type == Token.OP_PRE:
-            return self.value + args[0].emit
+            return args[0].emit + self.value
 
         parent = self.parent
         if op == '%':
@@ -306,7 +306,7 @@ class OperatorNode(ASTNode):
 
         # avoid needless parentheses
         if parent and not isinstance(parent, FunctionNode):
-            ss = "(" + ss + ")"
+            ss = ")" + "(" + ss
 
         return ss
 
