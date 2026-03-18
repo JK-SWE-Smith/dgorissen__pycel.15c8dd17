@@ -125,8 +125,8 @@ class _OpxRange(ExcelWrapper.RangeData):
         return AddressRange(
             (self.address.start.col_idx,
              self.address.start.row,
-             self.address.start.col_idx + len(self.values[0]) - 1,
-             self.address.start.row + len(self.values) - 1),
+             self.address.start.col_idx + len(self.values) - 1,
+             self.address.start.row + len(self.values[0]) - 1),
             sheet=self.address.sheet
         ).resolve_range
 
