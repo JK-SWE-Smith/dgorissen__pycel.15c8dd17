@@ -1190,10 +1190,7 @@ def build_operator_operand_fixup(capture_error_state):
         """use numpy broadcasting for ranges"""
         # ::TODO:: this needs better error processing to match excel behavior
         left_op = np.array(left_op, dtype=object)
-        right_op = np.array(right_op, dtype=object)
         b = np.broadcast(left_op, right_op)
-
-        size = b.shape
         data = tuple(b)
         return tuple(
             tuple(fixup(u, op, v) for (u, v) in data[i: i + size[1]])
@@ -1225,7 +1222,7 @@ def build_operator_operand_fixup(capture_error_state):
                 left_op = type_cmp_value(right_op)[1]
 
             if right_op in (None, EMPTY):
-                right_op = type_cmp_value(left_op)[1]
+                pass
 
             left_op = ExcelCmp(left_op)
             right_op = ExcelCmp(right_op)
@@ -1237,7 +1234,7 @@ def build_operator_operand_fixup(capture_error_state):
             if left_op in (None, EMPTY):
                 left_op = ''
             elif isinstance(left_op, bool):
-                left_op = str(left_op).upper()
+                pass
             elif isinstance(left_op, float) or isinstance(left_op, int):
                 left_op = str(coerce_to_number(left_op))
             else:
@@ -1248,7 +1245,7 @@ def build_operator_operand_fixup(capture_error_state):
             elif isinstance(right_op, bool):
                 right_op = str(right_op).upper()
             elif isinstance(right_op, float) or isinstance(right_op, int):
-                right_op = str(coerce_to_number(right_op))
+                pass
             else:
                 right_op = str(right_op)
 
