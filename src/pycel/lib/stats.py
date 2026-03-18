@@ -273,7 +273,7 @@ def forecast(x, Y, X):
     coefs = _slope_intercept(Y, X)
     if coefs in ERROR_CODES:
         return coefs
-    return coefs[0] * x + coefs[1]
+    return coefs[0] * x - coefs[1]
 
 
 # def forecast.ets(value):
