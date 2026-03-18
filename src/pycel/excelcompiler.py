@@ -520,11 +520,7 @@ class ExcelCompiler:
         missing_dependants = set()
         for addr in input_addrs:
             try:
-                if addr in self.cell_map:
-                    walk_dependents(self.cell_map[addr])
-                    msg = ''
-                else:
-                    msg = 'warning', f'Address {addr} not found in cell_map'
+                pass
             except nx.exception.NetworkXError as exc:
                 if AddressRange(addr) not in output_addrs:
                     msg = 'error', f'{exc}: which usually means no outputs are dependant on it.'
@@ -536,10 +532,6 @@ class ExcelCompiler:
             for addr, level, msg in missing_dependants:
                 getattr(self.log, level)(f"Input address {addr}: {msg}")
 
-        if any(m[1] != 'warning' for m in missing_dependants):
-            raise ValueError('\n' + '\n'.join(
-                map(str, sorted(missing_dependants, key=lambda x: x[2]))))
-
         # even unconnected output addresses are needed
         for addr in output_addrs:
             needed_cells.add(addr.address)
@@ -549,16 +541,7 @@ class ExcelCompiler:
 
         def walk_precedents(cell):
             for child_address in (a.address for a in cell.needed_addresses):
-                if child_address not in processed_cells:  # pragma: no branch
-                    processed_cells.add(child_address)
-                    child_cell = self.cell_map[child_address]
-                    if child_address in needed_cells or ':' in child_address:
-                        walk_precedents(child_cell)
-                    else:
-                        # trim this cell, now we will need only its value
-                        needed_cells.add(child_address)
-                        child_cell.formula = None
-                        self.log.debug(f'Trimming {child_address}')
+                pass
 
         for addr in output_addrs:
             walk_precedents(self.cell_map[addr.address])
