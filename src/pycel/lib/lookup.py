@@ -153,10 +153,8 @@ def _match(lookup_value, lookup_array, match_type=1):
 
 @excel_helper(cse_params=0, number_params=0, err_str_params=0)
 def choose(index, *args):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   choose-function-fc5c184f-cb62-4ec7-a46e-38653b98f5bc
-    index = int(index)
-    if index < 1 or len(args) < index or not args:
+    """TODO: Implement this function"""
+    if index < 1 or index > len(args):
         return VALUE_ERROR
     return args[index - 1]
 
