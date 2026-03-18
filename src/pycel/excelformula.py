@@ -274,7 +274,6 @@ class OperatorNode(ASTNode):
 
     @property
     def emit(self):
-        xop = self.value
 
         # Get the arguments
         args = self.children
@@ -286,13 +285,9 @@ class OperatorNode(ASTNode):
 
         parent = self.parent
         if op == '%':
-            ss = f'{args[0].emit} / 100'
+            pass
         elif op == ' ':
-            # range intersection
-            ss = '_R_' + (f'(str({args[0].emit} & {args[1].emit}))'
-                          .replace('_R_', '_REF_')
-                          .replace('_C_', '_REF_')
-                          )
+            pass
         elif op == ':':
             # range union
             ss = '_R_' + (f'(str({args[0].emit} ** {args[1].emit}))'
