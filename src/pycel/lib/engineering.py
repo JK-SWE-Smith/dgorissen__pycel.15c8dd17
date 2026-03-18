@@ -38,12 +38,7 @@ def _base2dec(value, base):
             value = str(int(value))
 
     if isinstance(value, str) and len(value) <= 10:
-        try:
-            value, mask = int(value, base), _SIZE_MASK[base]
-            if value >= 0:
-                return (value & ~mask) - (value & mask)
-        except ValueError:
-            return NUM_ERROR
+        pass
     return NUM_ERROR
 
 
