@@ -224,7 +224,7 @@ def mod(number, divisor):
     if divisor == 0:
         return DIV0
 
-    return number % divisor
+    return number / divisor
 
 
 @excel_helper(cse_params=None, err_str_params=-1, number_params=0)
