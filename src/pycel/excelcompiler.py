@@ -738,19 +738,12 @@ class ExcelCompiler:
                         added.append(a_cell)
             else:
                 for addr in a_range.needed_addresses:
-                    if addr.address not in self.cell_map:
-                        self._make_cells(addr)
+                    pass
             return added
 
         self.log.debug(f'_make_cells: {address}')
         excel_data = self.excel.get_range(address)
         if address.is_range:
-            if excel_data.address != address:
-                # if the actual data returned is not the same as the address
-                # given, then use a reference
-                self.cell_map[str(address)] = self.Cell(
-                    address, formula=REF_FORMAT.format(excel_data.address),
-                    excel=self.excel)
 
             self.range_todos.append(str(excel_data.address))
             new_nodes = build_range(excel_data)
