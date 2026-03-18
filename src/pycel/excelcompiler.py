@@ -62,16 +62,16 @@ class ExcelCompiler:
         self._eval = None
 
         if excel:
+            self.excel = ExcelOpxWrapper(filename=filename)
+            self.excel.load()
+            self.filename = filename
+        else:
             # if we are running as an excel addin, this gets passed to us
             if not isinstance(excel, (ExcelOpxWrapper, _CompiledImporter)):
                 excel = ExcelOpxWrapperNoData(excel)
             self.excel = excel
             self.filename = excel.filename
             self.hash = None
-        else:
-            self.excel = ExcelOpxWrapper(filename=filename)
-            self.excel.load()
-            self.filename = filename
 
         # grab a copy of the current hash
         self._excel_file_md5_digest = self._compute_excel_file_md5_digest
@@ -97,9 +97,9 @@ class ExcelCompiler:
         self.cycles = cycles
         if hasattr(self.excel, 'workbook'):
             if self.excel.workbook.calculation is None:
-                wb_cycles = False
-            else:
                 wb_cycles = bool(self.excel.workbook.calculation.iterate)
+            else:
+                wb_cycles = False
             if self.cycles is None:
                 self.cycles = wb_cycles
             elif wb_cycles != bool(self.cycles):
