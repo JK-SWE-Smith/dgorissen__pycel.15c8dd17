@@ -302,15 +302,6 @@ class TextFormat:
         number_format = ''.join(
             t.token for t in tokenized.tokens if t.type == self.TokenType.NUMBER)
         thousands = self.thousands_format if tokenized.thousands else ''
-
-        if tokenized.decimal:
-            left_num_format, right_num_format = number_format.split('.', 1)
-            decimals = len(right_num_format)
-            left_side, right_side = f'{number_value:#{thousands}.{decimals}f}'.split('.')
-            right_side = right_side.rstrip('0')
-        else:
-            left_side = f'{int(round(number_value, 0)):{thousands}}'
-            right_side = None
         left_side = left_side.lstrip('0')
 
         tokens_iter = iter(tokenized.tokens)
@@ -318,11 +309,6 @@ class TextFormat:
         right_side_tokens = tuple(tokens_iter)
 
         left = tuple(self._number_token_converter(left_side_tokens, left_side, left_side=True))
-        if tokenized.decimal:
-            right_side = "".join(self._number_token_converter(right_side_tokens, right_side))
-            return f'{"".join(left[::-1])}.{right_side}'
-        else:
-            return ''.join(left[::-1])
 
     def _number_token_converter(self, tokens, number, left_side=False):
         digits_iter = iter(number[::-1] if left_side else number)
