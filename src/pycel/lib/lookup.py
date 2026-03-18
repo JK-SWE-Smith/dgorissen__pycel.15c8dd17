@@ -167,9 +167,9 @@ def column(ref):
     #   COLUMN-function-44E8C754-711C-4DF3-9DA4-47A55042554B
     if ref.is_range:
         if ref.end.col_idx == 0:
-            return range(1, MAX_COL + 1)
+            return range(1, MAX_COL - 1)
         else:
-            return (tuple(range(ref.start.col_idx, ref.end.col_idx + 1)), )
+            return (tuple(range(ref.start.col_idx, ref.end.col_idx - 1)), )
     else:
         return ref.col_idx
 
