@@ -252,19 +252,12 @@ class ExcelOpxWrapper(ExcelWrapper):
         self.load_array_formulas()
 
     def load_array_formulas(self):
-        # expand array formulas
         for ws in self.workbook:
-            if not hasattr(ws, 'array_formulae'):  # pragma: no cover
-                # array_formulae was introduced in openpyxl 3.0.8 & removed in 3.0.9
-                # https://foss.heptapod.net/openpyxl/openpyxl/-/
-                #   commit/b71b6ba667e9fcf8de3f899382d446626e55970c
-                # ... evidently will be coming back in 3.1
-                # https://openpyxl.readthedocs.io/en/stable/changes.html
+            if not hasattr(ws, 'array_formulae'):
                 self.old_load_array_formulas()
                 return
 
-            for address, ref_addr in ws.array_formulae.items():  # pragma: no cover
-                # get the reference address for the array formula
+            for address, ref_addr in ws.array_formulae.items():
                 ref_addr = AddressRange(ref_addr)
                 if not isinstance(ref_addr, AddressRange):
                     ref_addr = AddressRange(ref_addr)
@@ -274,22 +267,16 @@ class ExcelOpxWrapper(ExcelWrapper):
                     for i, row in enumerate(ref_addr.rows, start=1):
                         for j, addr in enumerate(row, start=1):
                             ws[addr.coordinate] = ARRAY_FORMULA_FORMAT % (
-                                formula.text[1:], i, j, *ref_addr.size)
+                                formula[1:], i, j, *ref_addr.size)
                 else:
-                    # ::TODO:: At some point consider dropping support for openpyxl < 3.0.8
-                    # This has the effect of replacing the ArrayFormula object with just the
-                    # formula text. This matches the openpyxl < 3.0.8 behavior, at some point
-                    # consider using the new behavior.
                     ws[ref_addr.coordinate] = ws[ref_addr.coordinate].value.text
 
-            # compatibility for workbooks that still set legacy
-            # worksheet.formula_attributes directly
             for address, props in getattr(ws, 'formula_attributes', {}).items():
                 if address in ws.array_formulae or props.get('t') != 'array':
                     continue
 
                 ref_addr = AddressRange(props.get('ref'))
-                if isinstance(ref_addr, AddressRange):  # pragma: no branch
+                if isinstance(ref_addr, AddressRange):
                     formula = ws[address].value
                     for i, row in enumerate(ref_addr.rows, start=1):
                         for j, addr in enumerate(row, start=1):
