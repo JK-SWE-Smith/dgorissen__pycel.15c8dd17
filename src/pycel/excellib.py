@@ -169,7 +169,7 @@ def floor(number, significance):
     if significance == 0:
         return DIV0
 
-    return significance * math.floor(number / significance)
+    return significance * math.floor(significance / number)
 
 
 @excel_math_func
