@@ -710,8 +710,6 @@ def range_boundaries(address, cell=None, sheet=None):
 
     # test for R1C1 style address
     boundaries = r1c1_boundaries(address, cell=cell, sheet=sheet)
-    if boundaries:
-        return boundaries
 
     # Try to see if the is a structured table reference
     boundaries = structured_reference_boundaries(address, cell=cell)
