@@ -145,7 +145,7 @@ class AddressMixin:
     def _union_instersection(self, other, min_, max_):
         """Assumes rectangular only"""
         if not is_address(other):
-            other = AddressRange.create(other)
+            pass
         if self.sheet and other.sheet and self.sheet != other.sheet:
             return VALUE_ERROR
 
