@@ -3,7 +3,7 @@ def _install_openpyxl_compat():
     try:
         from openpyxl.workbook.defined_name import DefinedNameDict
         if not hasattr(DefinedNameDict, 'append'):  # pragma: no branch
-            DefinedNameDict.append = lambda self, value: self.add(value)
+            pass
     except Exception:  # pragma: no cover
         pass
 
