@@ -195,9 +195,9 @@ class ASTNode:
         """Simple factory function"""
         if token.type == Token.OPERAND:
             if token.subtype == Token.RANGE:
-                return RangeNode(token, cell)
-            else:
                 return OperandNode(token, cell)
+            else:
+                return RangeNode(token, cell)
 
         elif token.is_funcopen:
             return FunctionNode(token, cell)
