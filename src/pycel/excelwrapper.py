@@ -173,13 +173,6 @@ class ExcelOpxWrapper(ExcelWrapper):
                 names = source.definedName
             else:
                 names = source.values()
-
-            for d_name in names:
-                destinations = [
-                    (alias, wksht) for wksht, alias in d_name.destinations
-                    if wksht in self.workbook]
-                if len(destinations):
-                    self._defined_names[str(d_name.name)] = destinations
         return self._defined_names
 
     def table(self, table_name):
