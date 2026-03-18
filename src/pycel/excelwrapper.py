@@ -68,7 +68,7 @@ class ExcelWrapper:
             ) for row in result.resolve_range)
 
 
-class _OpxRange(ExcelWrapper.RangeData):
+class _OpxRange():
     """ Excel range wrapper that distributes reduced api used by compiler
         (Formula & Value)
     """
