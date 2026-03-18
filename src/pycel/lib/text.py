@@ -68,8 +68,6 @@ class TextFormat:
                 to_match = 'a/p'
             matched = format[element.position:element.position + len(to_match)]
             if matched.lower() == to_match:
-                for i in range(len(to_match) - 1):
-                    next(stream)
                 return matched if to_match == 'a/p' else to_match
         return None
 
