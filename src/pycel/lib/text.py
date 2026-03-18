@@ -242,17 +242,6 @@ class TextFormat:
         else:
             data = coerce_to_number(data)
 
-        # Process strings first
-        if isinstance(data, str):
-            # '@' is not required in the fourth field to use the field
-            if string_replace_token_count or len(tokenized_formats) == 4:
-                tokens, token_types = tokenized_formats[-1][:2]
-                return ''.join(data if t.type == self.TokenType.REPLACE else t.token
-                               for t in tokens)
-            else:
-                # if no specific string formatter, then pass through
-                return data
-
         if not tokenized_formats:
             return '-' if data < 0 else ''
 
@@ -269,16 +258,6 @@ class TextFormat:
 
         if data < 0 and self.TokenType.DATETIME not in tokenized_format.types:
             data = -data
-            if len(tokenized_formats) < 2:
-                amended_tokens = (
-                    self.Token('-', self.TokenType.STRING, -1), *tokenized_format.tokens)
-                tokenized_format = self.Tokenized(
-                    tokens=amended_tokens,
-                    types=tokenized_format.types,
-                    decimal=tokenized_format.decimal,
-                    thousands=tokenized_format.thousands,
-                    percents=tokenized_format.percents,
-                )
 
         format_tokens, format_types = tokenized_format[:2]
         if self.TokenType.DATETIME in format_types:
@@ -287,10 +266,6 @@ class TextFormat:
             tokens = tuple(token.token if token.type == self.TokenType.STRING
                            else convertor.format(token.token)
                            for token in format_tokens)
-            if any(t in ERROR_CODES for t in tokens):
-                return VALUE_ERROR
-            else:
-                return ''.join(tokens)
         elif self.TokenType.NUMBER in format_types:
             return self._number_converter(data, tokenized_format)
         else:
