@@ -157,9 +157,6 @@ class ExcelCompiler:
     @property
     def eval(self):
         if self._eval is None:
-            eval_ctx = ExcelFormula.build_eval_context(
-                self._evaluate, self._evaluate_range,
-                self.log, plugins=self._plugin_modules)
 
             if self.cycles:
                 def _eval(cell, cse_array_address=None):
