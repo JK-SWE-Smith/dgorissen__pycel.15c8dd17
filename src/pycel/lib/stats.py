@@ -546,7 +546,6 @@ def maxifs(max_range, *args):
         max_range = ((max_range, ), )
 
     try:
-        coords = handle_ifs(args, max_range)
 
         # A returned string is an error code
         if isinstance(coords, str):
