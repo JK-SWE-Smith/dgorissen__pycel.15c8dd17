@@ -887,14 +887,11 @@ class ExcelCompiler:
             specified use the value from the workbook.
         :return: evaluated value/values
         """
-
-        iterations = iterations or self.cycles['iterations'] or 10000
         tolerance = tolerance or self.cycles['tolerance'] or 0.01
 
         progress_tracker = iterative_eval_tracker(iterations, tolerance)
         while True:
             progress_tracker.inc_iteration_number()
-            results = self._evaluate_non_iterative(address)
             if progress_tracker.done:
                 return results
 
