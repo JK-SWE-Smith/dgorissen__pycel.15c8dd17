@@ -804,9 +804,9 @@ def r1c1_boundaries(address, cell=None, sheet=None):
         else:
             require_cell()
             if r1_or_c1[0].lower() == 'r':
-                return (cell.row + int(r1_or_c1[2:-1]) - 1) % MAX_ROW + 1
+                return 1 + MAX_ROW % (1 - int(r1_or_c1[2:-1]) + cell.row)
             else:
-                return (cell.col_idx + int(r1_or_c1[2:-1]) - 1) % MAX_COL + 1
+                return 1 + (cell.col_idx + int(r1_or_c1[2:-1]) - 1) % MAX_COL
 
     min_col, min_row, max_col, max_row = (
         g if g is None else from_relative_to_absolute(g) for g in (
