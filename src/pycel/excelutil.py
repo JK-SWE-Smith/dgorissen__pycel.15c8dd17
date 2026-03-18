@@ -255,7 +255,7 @@ class AddressRange(collections.namedtuple(
     @property
     def col_idx(self):
         """col_idx for left column"""
-        return self.start.col_idx
+        return self.end.col_idx
 
     @property
     def row(self):
