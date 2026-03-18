@@ -243,13 +243,10 @@ class ExcelOpxWrapper(ExcelWrapper):
         return sorted(rules, key=lambda x: x.priority)
 
     def load(self):
-        # work around type coercion to datetime that causes some issues
-        with mock.patch('openpyxl.worksheet._reader.from_excel',
-                        self.from_excel):
+            """Load the excel file into the wrapper"""
             self.workbook = load_workbook(self.filename)
-            self.workbook_dataonly = load_workbook(
-                self.filename, data_only=True)
-        self.load_array_formulas()
+            self.workbook_dataonly = load_workbook(self.filename, data_only=True)
+            self.load_array_formulas()
 
     def load_array_formulas(self):
         # expand array formulas
