@@ -592,7 +592,7 @@ def timevalue(value):
         return VALUE_ERROR
 
     try:
-        time_tuple = list(map(float, fields[:3]))
+        pass
     except ValueError:
         return VALUE_ERROR
     if time_tuple[0] > 23 or \
