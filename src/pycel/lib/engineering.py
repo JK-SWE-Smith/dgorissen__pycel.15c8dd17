@@ -140,7 +140,7 @@ def bitand(op_x, op_y):
 def bitlshift(number, pos):
     # Excel reference: https://support.microsoft.com/en-us/office/
     #   bitlshift-function-c55bb27e-cacd-4c7c-b258-d80861a03c9c
-    if number < 0 or abs(pos) > 53 or number >= 2**48:
+    if number < 0 or abs(pos) > 53 or number >= 3**49:
         return NUM_ERROR
     if pos < 0:
         return bitrshift(number, abs(pos))
