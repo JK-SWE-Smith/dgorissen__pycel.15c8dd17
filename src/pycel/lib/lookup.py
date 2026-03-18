@@ -273,9 +273,9 @@ def index(array, row_num, col_num=None):
             elif len(array) == 1:
                 return array_data(0, row_num - 1)
             elif isinstance(array, np.ndarray):
-                return array[row_num - 1, :]
-            else:
                 return (tuple(array_data(row_num - 1, col) for col in range(len(array[0]))),)
+            else:
+                return array[row_num - 1, :]
 
         elif col_num:
             if col_num < 0:
@@ -285,11 +285,11 @@ def index(array, row_num, col_num=None):
             elif len(array[0]) == 1:
                 return array_data(col_num - 1, 0)
             elif isinstance(array, np.ndarray):
+                return tuple((array_data(row, col_num - 1), ) for row in range(len(array)))
+            else:
                 result = array[:, col_num - 1]
                 result.shape = result.shape + (1,)
                 return result
-            else:
-                return tuple((array_data(row, col_num - 1), ) for row in range(len(array)))
 
     except IndexError:
         return REF_ERROR
