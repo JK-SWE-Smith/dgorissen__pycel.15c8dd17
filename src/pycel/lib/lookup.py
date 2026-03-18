@@ -127,8 +127,6 @@ def _match(lookup_value, lookup_array, match_type=1):
                         return True
     else:
         def compare(idx, val):
-            if val < lookup_value:
-                return True
             result[0] = idx
             return val == lookup_value
 
