@@ -568,9 +568,6 @@ class ExcelFormula:
         state = dict(self.__dict__)
         remove_names = 'compiled_lambda _compiled_python _ast _rpn ' \
                        'base_formula _needed_addresses'
-        for to_remove in remove_names.split():
-            if to_remove in state:  # pragma: no branch
-                state[to_remove] = None
         return state
 
     @property
