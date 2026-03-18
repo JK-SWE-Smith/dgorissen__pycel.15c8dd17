@@ -322,32 +322,64 @@ class DateTimeFormatter:
         :param excel_date_time: An excel datatype that might be a valid date/time
         :return: cls instance if convertible, else None
         """
-        if isinstance(excel_date_time, bool):
-            return None
-
-        try:
-            serial_number = float(excel_date_time)
-            time = None
-        except (ValueError, TypeError):
-            if not isinstance(excel_date_time, str):
-                return None
-
+        # If it's already a number, treat it as a serial number
+        if is_number(excel_date_time):
             try:
-                time = dateutil.parser.parse(
-                    excel_date_time, parserinfo=DateutilParserInfo()).time()
-                serial_number = datevalue(excel_date_time)
-            except (TypeError, ValueError):
-                # if we get here, then dateutil can't parse date, try for just a time
-                time = None
-                serial_number = timevalue(excel_date_time)
-
-            if isinstance(serial_number, str):
-                # failed to convert
+                return cls(excel_date_time)
+            except (ValueError, TypeError):
                 return None
-
-        if serial_number < 0 or DATE_MAX_INT <= serial_number:
+    
+        # If it's a string, try to parse as date or time
+        if isinstance(excel_date_time, str):
+            # Try datevalue first
+            serial_number = datevalue(excel_date_time)
+            if serial_number not in ERROR_CODES:
+                try:
+                    return cls(serial_number)
+                except (ValueError, TypeError):
+                    pass
+        
+            # Try timevalue
+            serial_number = timevalue(excel_date_time)
+            if serial_number not in ERROR_CODES:
+                try:
+                    return cls(serial_number)
+                except (ValueError, TypeError):
+                    pass
+        
             return None
-        return cls(serial_number, time)
+    
+        # If it's a datetime object
+        if isinstance(excel_date_time, dt.datetime):
+            serial_number = (excel_date_time - DATE_ZERO).days + (
+                excel_date_time - dt.datetime.combine(excel_date_time.date(), dt.time())
+            ).seconds * SECOND
+            try:
+                return cls(serial_number)
+            except (ValueError, TypeError):
+                return None
+    
+        # If it's a date object
+        if isinstance(excel_date_time, dt.date):
+            serial_number = (excel_date_time - DATE_ZERO.date()).days
+            try:
+                return cls(serial_number)
+            except (ValueError, TypeError):
+                return None
+    
+        # If it's a time object
+        if isinstance(excel_date_time, dt.time):
+            serial_number = (
+                excel_date_time.hour * 3600 + 
+                excel_date_time.minute * 60 + 
+                excel_date_time.second
+            ) / 86400 + excel_date_time.microsecond / 86400 / 1e6
+            try:
+                return cls(serial_number)
+            except (ValueError, TypeError):
+                return None
+    
+        return None
 
     def _strftime(self, format):
         return self._datetime.strftime(format)
