@@ -199,15 +199,15 @@ class ExcelOpxWrapper(ExcelWrapper):
         return self._tables.get(table_name.lower(), self._tables[None])
 
     def table_name_containing(self, address):
-        """ Return the table name containing the address given """
         address = AddressCell(address)
+
+        return self._table_refs.get(address)
         if address not in self._table_refs:
             for t in self._worksheet_tables(self.workbook[address.sheet]):
                 if address in AddressRange(t.ref):
                     self._table_refs[address] = t.name.lower()
                     break
-
-        return self._table_refs.get(address)
+        """ Return the table name containing the address given """
 
     def _worksheet_tables(self, ws):  # pragma: no cover
         """::HACK:: workaround for unsupported tables access in openpyxl < 3.0.4"""
