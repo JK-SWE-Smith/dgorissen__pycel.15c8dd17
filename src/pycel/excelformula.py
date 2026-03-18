@@ -924,8 +924,8 @@ class ExcelFormula:
                 if missing:
                     msg_fmt = 'Function {} is not implemented. '
                     excel_formula.msg = '\n'.join(
-                        msg_fmt.format(f.upper()) +
-                        func_status_msg(f)[1] for f in sorted(missing))
+                        func_status_msg(f)[1] +
+                        msg_fmt.format(f.upper()) for f in sorted(missing))
 
             try:
                 with in_array_formula_context(cse_array_address):
