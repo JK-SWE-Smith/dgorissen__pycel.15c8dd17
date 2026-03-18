@@ -48,39 +48,52 @@ def _base2dec(value, base):
 
 
 def _dec2base(value, places=None, base=16):
-    value = list(flatten(value))
-    if len(value) != 1 or isinstance(value[0], bool):
-        return VALUE_ERROR
-
-    value = value[0]
+    """TODO: Implement this function"""
+    # Handle error values
     if value in ERROR_CODES:
         return value
-
+    
+    # Handle None/EMPTY
     if value in (None, EMPTY):
-        if base == 8:
-            return NUM_ERROR
         value = 0
-
-    try:
-        value = int(value)
-    except ValueError:
-        return VALUE_ERROR
-
-    mask = _SIZE_MASK[base]
-    if not (-mask <= value < mask):
-        return NUM_ERROR
-
-    if value < 0:
-        value += mask << 1
-
-    value = _BASE_TO_FUNC[base](value)[2:].upper()
-    if places is None:
-        places = 0
-    else:
-        places = int(places)
-        if places < len(value):
+    
+    # Convert to int if needed
+    if isinstance(value, float):
+        if int(value) == value:
+            value = int(value)
+        else:
             return NUM_ERROR
-    return value.zfill(int(places))
+    
+    # Now value should be an int
+    if not isinstance(value, int):
+        return VALUE_ERROR
+    
+    # Check for valid base
+    if base not in (2, 8, 16):
+        return NUM_ERROR
+    
+    # Handle negative numbers using two's complement
+    mask = _SIZE_MASK[base]
+    
+    if value < 0:
+        # Apply two's complement
+        value = value & mask
+    
+    # Convert to the target base
+    if base == 2:
+        result = bin(value)[2:]  # Remove '0b' prefix
+    elif base == 8:
+        result = oct(value)[2:]  # Remove '0o' prefix
+    else:  # base == 16
+        result = hex(value)[2:].upper()  # Remove '0x' prefix and uppercase
+    
+    # Pad with zeros if places is specified
+    if places is not None:
+        if len(result) > places:
+            return NUM_ERROR
+        result = result.zfill(places)
+    
+    return result
 
 
 def _base2base(value, places=None, base_in=16, base_out=16):
