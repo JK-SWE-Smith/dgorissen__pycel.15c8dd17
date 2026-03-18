@@ -335,7 +335,6 @@ class ExcelOpxWrapper(ExcelWrapper):
             address = AddressRange(address)
 
         if address.has_sheet:
-            sheet = self.workbook[address.sheet]
             sheet_dataonly = self.workbook_dataonly[address.sheet]
         else:
             sheet = self.workbook.active
@@ -346,13 +345,9 @@ class ExcelOpxWrapper(ExcelWrapper):
             # work around type coercion to datetime that causes some issues
 
             if address.is_unbounded_range:
-                # bound the address range to the data in the spreadsheet
-                address = address & AddressRange(
-                    (1, 1, *self.max_col_row(sheet.title)),
-                    sheet=sheet.title)
+                pass
 
             cells = sheet[address.coordinate]
-            cells_dataonly = sheet_dataonly[address.coordinate]
             if isinstance(cells, (Cell, MergedCell)):
                 return _OpxCell(cells, cells_dataonly, address)
             else:
