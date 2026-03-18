@@ -165,21 +165,17 @@ class ExcelOpxWrapper(ExcelWrapper):
         return self._max_col_row[sheet]
 
     @property
+    @property
     def defined_names(self):
-        if self.workbook is not None and self._defined_names is None:
-            self._defined_names = {}
-            source = self.workbook.defined_names
-            if hasattr(source, 'definedName'):
-                names = source.definedName
+        """TODO: Implement this function"""
+        if self._defined_names is None:
+            if self.workbook is not None:
+                self._defined_names = {
+                    name: defn.value
+                    for name, defn in self.workbook.defined_names.items()
+                }
             else:
-                names = source.values()
-
-            for d_name in names:
-                destinations = [
-                    (alias, wksht) for wksht, alias in d_name.destinations
-                    if wksht in self.workbook]
-                if len(destinations):
-                    self._defined_names[str(d_name.name)] = destinations
+                self._defined_names = {}
         return self._defined_names
 
     def table(self, table_name):
