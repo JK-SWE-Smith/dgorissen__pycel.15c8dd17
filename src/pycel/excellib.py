@@ -277,16 +277,6 @@ def round_(number, num_digits=0):
     #   ROUND-function-c018c5d8-40fb-4053-90b1-b3e7f61a213c
 
     num_digits = int(num_digits)
-    if num_digits >= 0:  # round to the right side of the point
-        return float(Decimal(repr(number)).quantize(
-            Decimal(repr(pow(10, -num_digits))),
-            rounding=ROUND_HALF_UP
-        ))
-        # see https://docs.python.org/2/library/functions.html#round
-        # and https://gist.github.com/ejamesc/cedc886c5f36e2d075c5
-
-    else:
-        return round(number, num_digits)
 
 
 def _round(number, num_digits, rounding):
