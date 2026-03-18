@@ -274,13 +274,6 @@ def error_string_wrapper(f, param_indices=None):
                 arg = args[arg_num]
             except IndexError:
                 break
-            if isinstance(arg, str) and arg in ERROR_CODES:
-                return arg
-            elif isinstance(arg, tuple):
-                error = next((a for a in flatten(arg)
-                              if isinstance(a, str) and a in ERROR_CODES), None)
-                if error is not None:
-                    return error
 
         return f(*args)
 
