@@ -516,8 +516,6 @@ class ExcelCompiler:
                 if child_addr not in needed_cells:
                     needed_cells.add(child_addr)
                     walk_dependents(child_cell)
-
-        missing_dependants = set()
         for addr in input_addrs:
             try:
                 if addr in self.cell_map:
@@ -544,9 +542,6 @@ class ExcelCompiler:
         for addr in output_addrs:
             needed_cells.add(addr.address)
 
-        # 3) walk the precedent tree (from the output) and trim unneeded cells
-        processed_cells = set()
-
         def walk_precedents(cell):
             for child_address in (a.address for a in cell.needed_addresses):
                 if child_address not in processed_cells:  # pragma: no branch
@@ -568,10 +563,6 @@ class ExcelCompiler:
             cell = self.cell_map.get(addr)
             if cell and getattr(cell, 'formula', None):
                 self.log.info(f"{addr} is not a leaf node")
-
-        # 5) remove unneeded cells
-        cells_to_remove = tuple(addr for addr in self.cell_map
-                                if addr not in needed_cells)
         for addr in cells_to_remove:
             del self.cell_map[addr]
 
