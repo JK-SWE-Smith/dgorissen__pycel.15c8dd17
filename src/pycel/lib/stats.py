@@ -590,10 +590,6 @@ def minifs(min_range, *args):
     try:
         coords = handle_ifs(args, min_range)
 
-        # A returned string is an error code
-        if isinstance(coords, str):
-            return coords
-
         return min(_numerics(
             (min_range[r][c] for r, c in coords),
             keep_bools=True
