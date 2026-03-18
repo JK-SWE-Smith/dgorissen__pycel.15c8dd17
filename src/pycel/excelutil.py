@@ -778,66 +778,122 @@ def r1c1_boundaries(address, cell=None, sheet=None):
     R           An absolute reference to the current row as part of a range
 
     """
+    # Try to match as R1C1 range first
+    range_match = R1C1_RANGE_RE.match(address)
+    if range_match:
+        return _r1c1_range_boundaries(range_match, cell, sheet)
+    
+    # Try to match as single R1C1 coordinate
+    coord_match = R1C1_COORDINATE_RE.match(address)
+    if coord_match:
+        return _r1c1_coord_boundaries(coord_match, cell, sheet)
+    
+    return None
 
-    # test for R1C1 style address
-    m = R1C1_RANGE_RE.match(address)
 
-    if not m:
+def _r1c1_coord_boundaries(coord_match, cell, sheet):
+    """Parse a single R1C1 coordinate and return boundaries."""
+    row_str = coord_match.group('row')
+    col_str = coord_match.group('col')
+    
+    # Must have at least one of row or column
+    if not row_str and not col_str:
         return None
-
-    def from_relative_to_absolute(r1_or_c1):
-        def require_cell():
-            assert cell is not None, \
-                f"Must pass a cell to decode a relative address {address}"
-
-        if not r1_or_c1.endswith(']'):
-            if len(r1_or_c1) > 1:
-                return int(r1_or_c1[1:])
-
-            else:
-                require_cell()
-                if r1_or_c1[0].upper() == 'R':
-                    return cell.row
-                else:
-                    return cell.col_idx
-
-        else:
-            require_cell()
-            if r1_or_c1[0].lower() == 'r':
-                return (cell.row + int(r1_or_c1[2:-1]) - 1) % MAX_ROW + 1
-            else:
-                return (cell.col_idx + int(r1_or_c1[2:-1]) - 1) % MAX_COL + 1
-
-    min_col, min_row, max_col, max_row = (
-        g if g is None else from_relative_to_absolute(g) for g in (
-            m.group(n) for n in ('min_col', 'min_row', 'max_col', 'max_row')
-        )
-    )
-
-    items_present = (min_col is not None, min_row is not None,
-                     max_col is not None, max_row is not None)
-
-    is_range = ':' in address
-    if (is_range and items_present not in VALID_R1C1_RANGE_ITEM_COMBOS or
-            not is_range and sum(items_present) < 2):
-        raise ValueError(f"{address} is not a valid coordinate or range")
-
-    if min_col is not None:
-        min_col = min_col
-
-    if min_row is not None:
-        min_row = min_row
-
-    if max_col is not None:
-        max_col = max_col
+    
+    # Get the base position from the cell if provided
+    if cell is not None:
+        base_row = cell.row
+        base_col = cell.col_idx
     else:
-        max_col = min_col
+        base_row = 1
+        base_col = 1
+    
+    # Parse row
+    if row_str:
+        if row_str.startswith('R['):  # Relative
+            row_offset = int(row_str[2:-1])  # Extract number between [ and ]
+            row = base_row + row_offset
+        else:  # Absolute
+            row = int(row_str[1:])
+    else:
+        row = base_row
+    
+    # Parse column
+    if col_str:
+        if col_str.startswith('C['):  # Relative
+            col_offset = int(col_str[2:-1])  # Extract number between [ and ]
+            col = base_col + col_offset
+        else:  # Absolute
+            col = int(col_str[1:])
+    else:
+        col = base_col
+    
+    # Validate bounds
+    if row < 1 or col < 1:
+        return None
+    
+    return (col, row, col, row), sheet
 
-    if max_row is not None:
-        max_row = max_row
+
+def _r1c1_range_boundaries(range_match, cell, sheet):
+    """Parse an R1C1 range and return boundaries."""
+    min_row_str = range_match.group('min_row')
+    min_col_str = range_match.group('min_col')
+    max_row_str = range_match.group('max_row')
+    max_col_str = range_match.group('max_col')
+    
+    # Must have at least one of row or column
+    if not min_row_str and not min_col_str and not max_row_str and not max_col_str:
+        return None
+    
+    # Get the base position from the cell if provided
+    if cell is not None:
+        base_row = cell.row
+        base_col = cell.col_idx
+    else:
+        base_row = 1
+        base_col = 1
+    
+    # Parse min row
+    if min_row_str:
+        if min_row_str.startswith('R['):  # Relative
+            min_row = base_row + int(min_row_str[2:-1])
+        else:  # Absolute
+            min_row = int(min_row_str[1:])
+    else:
+        min_row = base_row
+    
+    # Parse min column
+    if min_col_str:
+        if min_col_str.startswith('C['):  # Relative
+            min_col = base_col + int(min_col_str[2:-1])
+        else:  # Absolute
+            min_col = int(min_col_str[1:])
+    else:
+        min_col = base_col
+    
+    # Parse max row (defaults to min row if not specified)
+    if max_row_str:
+        if max_row_str.startswith('R['):  # Relative
+            max_row = base_row + int(max_row_str[2:-1])
+        else:  # Absolute
+            max_row = int(max_row_str[1:])
     else:
         max_row = min_row
-
+    
+    # Parse max column (defaults to min column if not specified)
+    if max_col_str:
+        if max_col_str.startswith('C['):  # Relative
+            max_col = base_col + int(max_col_str[2:-1])
+        else:  # Absolute
+            max_col = int(max_col_str[1:])
+    else:
+        max_col = min_col
+    
+    # Validate bounds
+    if min_row < 1 or min_col < 1 or max_row < 1 or max_col < 1:
+        return None
+    
     return (min_col, min_row, max_col, max_row), sheet
 
 
