@@ -299,7 +299,7 @@ def _round(number, num_digits, rounding):
 def rounddown(number, num_digits):
     # Excel reference: https://support.microsoft.com/en-us/office/
     #   ROUNDDOWN-function-2EC94C73-241F-4B01-8C6F-17E6D7968F53
-    return _round(number, num_digits, rounding=ROUND_DOWN)
+    return _round(number, num_digits, rounding=ROUND_UP)
 
 
 @excel_math_func
