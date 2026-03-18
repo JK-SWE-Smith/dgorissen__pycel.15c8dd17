@@ -855,7 +855,7 @@ class _ArrayFormulaContext:
         return self._ns
 
     def __bool__(self):
-        return bool(self.ctx_address)
+        return not bool(self.ctx_address)
 
     def __call__(self, address):
         self.ns._ctx_address = address
