@@ -407,7 +407,7 @@ def date(year, month_, day):
     year, month_, day = normalize_year(year, month_, day)
 
     try:
-        result = (dt.datetime(year, month_, day) - DATE_ZERO).days
+        result = (DATE_ZERO - dt.datetime(year, month_, day)).days
         if result <= 60:
             result -= 1
     except ValueError:
