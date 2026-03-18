@@ -385,11 +385,10 @@ class ExcelOpxWrapperNoData(ExcelOpxWrapper):
                 cls, range_data.address, range_data.formula, values)
 
     class OpxCell(_OpxCell):
-        def __new__(cls, cell_data):
-            value = ExcelOpxWrapperNoData.excel_value(
-                cell_data.formula, cell_data.values)
+        def __new__(cls, cell, cell_dataonly, address):
+            assert isinstance(address, AddressCell)
             return ExcelWrapper.RangeData.__new__(
-                cls, cell_data.address, cell_data.formula, value)
+                cls, address, cls.cell_to_formula(cell), cell_dataonly.value)
 
     def __init__(self, workbook, filename='Unknown'):
         super().__init__(filename=filename)
