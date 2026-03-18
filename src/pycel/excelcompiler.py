@@ -1203,27 +1203,6 @@ class _CompiledImporter:
         if not address.is_range:
             return cell
 
-        elif address.is_unbounded_range:
-            # this is a unbounded range to range mapping, disassemble
-            formula = cell.formula
-            assert formula.startswith(REF_START)
-            assert formula.endswith(REF_END)
-            ref_addr = formula[len(REF_START):-len(REF_END)]
-            return self.get_range(AddressRange(ref_addr))
-
-        elif cell.formula:
-            return cell
-
-        else:
-            # need to map col or row ranges to a specific range
-            addresses = address.resolve_range
-
-            cells = [[self._get_cell(addr) for addr in row]
-                     for row in addresses]
-            values = [[c.values for c in row] for row in cells]
-
-            return ExcelOpxWrapper.RangeData(address, None, values)
-
     def _get_cell(self, address):
         cell_value = self.cell_map.get(str(address))
 
