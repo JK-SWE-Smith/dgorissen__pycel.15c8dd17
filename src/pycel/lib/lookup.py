@@ -314,6 +314,7 @@ def indirect(ref_text, a1=True, sheet=''):
 
 
 @excel_helper(cse_params=0, err_str_params=0)
+@excel_helper(cse_params=0, err_str_params=0)
 def lookup(lookup_value, lookup_array, result_range=None):
     """
     There are two ways to use LOOKUP: Vector form and Array form
@@ -331,44 +332,41 @@ def lookup(lookup_value, lookup_array, result_range=None):
     :param result_range: (optional vector form) values are returned from here
     :return: #N/A if not found else value
     """
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   lookup-function-446d94af-663b-451d-8251-369d5e3864cb
+    # Vector form: result_range is provided
+    if result_range is not None:
+        # Use result_range for results, lookup_array for matching
+        result_idx = _match(lookup_value, lookup_array, match_type=1)
+        if isinstance(result_idx, int):
+            return result_range[result_idx - 1]
+        else:
+            return result_idx
+    
+    # Array form: determine search direction based on dimensions
     if not list_like(lookup_array):
         return NA_ERROR
-
-    height = len(lookup_array)
-    width = len(lookup_array[0])
-
-    # match across the largest dimension
-    if width <= height:
-        match_idx = _match(lookup_value, tuple(i[0] for i in lookup_array))
-        result = tuple(i[-1] for i in lookup_array)
+    
+    # Get dimensions
+    num_rows = len(lookup_array)
+    num_cols = len(lookup_array[0]) if num_rows > 0 else 0
+    
+    if num_rows == 0 or num_cols == 0:
+        return NA_ERROR
+    
+    # Determine if we search vertically (more rows) or horizontally (more columns)
+    if num_rows >= num_cols:
+        # Search vertically: use first column, return from last column
+        lookup_vector = [row[0] for row in lookup_array]
+        result_vector = [row[-1] for row in lookup_array]
     else:
-        match_idx = _match(lookup_value, lookup_array[0])
-        result = lookup_array[-1]
-
-    if result_range is not None:
-        # if not a vector return NA
-        if not list_like(result_range):
-            return NA_ERROR
-        rr_height = len(result_range)
-        rr_width = len(result_range[0])
-
-        if rr_width < rr_height:
-            if rr_width != 1:
-                return NA_ERROR
-            result = tuple(i[0] for i in result_range)
-        else:
-            if rr_height != 1:
-                return NA_ERROR
-            result = result_range[0]
-
-    if isinstance(match_idx, int):
-        return result[match_idx - 1]
-
+        # Search horizontally: use first row, return from last row
+        lookup_vector = lookup_array[0]
+        result_vector = lookup_array[-1]
+    
+    result_idx = _match(lookup_value, lookup_vector, match_type=1)
+    if isinstance(result_idx, int):
+        return result_vector[result_idx - 1]
     else:
-        # error string
-        return match_idx
+        return result_idx
 
 
 @excel_helper(cse_params=0, number_params=2, err_str_params=(0, 2))
