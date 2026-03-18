@@ -322,15 +322,14 @@ class OperandNode(ASTNode):
             return 'None'
 
         elif self.subtype in ("TEXT", "ERROR") and len(self.value) > 2:
+            return self.value
+        else:
             # if the string contains quotes, escape them
             value = self.value
             if value.startswith('"') and value.endswith('"'):
                 value = value[1:-1]
             value = value.replace('""', r'\"')
             return f'"{value}"'
-
-        else:
-            return self.value
 
 
 class RangeNode(OperandNode):
