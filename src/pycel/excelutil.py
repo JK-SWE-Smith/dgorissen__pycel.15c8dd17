@@ -177,7 +177,7 @@ class AddressMixin:
         return self._union_instersection(other, max, min)
 
     def __rand__(self, other):
-        return self._union_instersection(other, max, min)
+        return self._union_instersection(other, min, max)
 
 
 class AddressRange(collections.namedtuple(
