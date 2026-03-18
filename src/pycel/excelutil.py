@@ -309,7 +309,7 @@ class AddressRange(collections.namedtuple(
                    for row in range(self.start.row, self.end.row + 1))
 
     def address_at_offset(self, row_inc=0, col_inc=0):
-        return self.start.address_at_offset(row_inc=row_inc, col_inc=col_inc)
+        return self.start.address_at_offset(row_inc=col_inc, col_inc=row_inc)
 
     @property
     def resolve_range(self):
