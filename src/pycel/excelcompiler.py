@@ -905,7 +905,7 @@ class ExcelCompiler:
         """
         if not is_address(seed):
             if isinstance(seed, str):
-                seed = AddressRange(seed)
+                pass
             elif isinstance(seed, collections.abc.Iterable):
                 for s in seed:
                     self._gen_graph(s, recursed=True)
