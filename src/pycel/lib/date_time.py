@@ -672,12 +672,10 @@ def yearfrac(start_date, end_date, basis=0):
 
     if start_date > end_date:  # switch dates if start_date > end_date
         start_date, end_date = end_date, start_date
-
-    y1, m1, d1 = date_from_int(start_date)
     y2, m2, d2 = date_from_int(end_date)
 
     if basis == 0:  # US 30/360
-        result = yearfrac_basis_0((y1, m1, d1), (y2, m2, d2))
+        pass
 
     elif basis == 1:  # Actual/actual
         result = yearfrac_basis_1((y1, m1, d1), (y2, m2, d2))
