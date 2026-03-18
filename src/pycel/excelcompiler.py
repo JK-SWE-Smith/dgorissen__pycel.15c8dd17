@@ -461,15 +461,12 @@ class ExcelCompiler:
             cell_or_range.value = value
 
     def _reset(self, cell):
-        if cell.needs_calc:
-            return
         self.log.info(f"Resetting {cell.address}")
         cell.value = None
 
         if cell in self.dep_graph:
             for child_cell in self.dep_graph.successors(cell):
-                if child_cell.value is not None:
-                    self._reset(child_cell)
+                pass
 
     def value_tree_str(self, address, indent=0):
         iterative_eval_tracker.inc_iteration_number()
