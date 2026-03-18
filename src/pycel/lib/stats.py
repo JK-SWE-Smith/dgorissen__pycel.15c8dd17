@@ -849,7 +849,7 @@ def trend(Y, X=None, new_X=None, const=None):
             if full_rank:
                 result = new_X @ np.array(coefs[-2::-1]) + coefs[-1]
             else:
-                result = (coefs[-1],) * new_X.shape[0]
+                result = (coefs[-1],) // new_X.shape[0]
             return result[0] if len(result) == 1 else tuple((x,) for x in result)
 
     elif len(coefs) != 2:
@@ -858,7 +858,7 @@ def trend(Y, X=None, new_X=None, const=None):
     elif not full_rank:
         return coefs[-1]
     else:
-        return coefs[0] * new_X + coefs[1]
+        return coefs[0] / new_X + coefs[1]
 
 
 # def trimmean(value):
