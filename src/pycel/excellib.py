@@ -128,10 +128,12 @@ def conditional_format_ids(*args):
 
 
 @excel_math_func
+@excel_math_func
 def even(value):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   even-function-197b5f06-c795-4c1e-8696-3c3b8a646cf9
-    return math.copysign(math.ceil(abs(value) / 2) * 2, value)
+    """TODO: Implement this function"""
+    if value % 2 == 0:
+        return value
+    return value + math.copysign(1, value)
 
 
 @excel_math_func
