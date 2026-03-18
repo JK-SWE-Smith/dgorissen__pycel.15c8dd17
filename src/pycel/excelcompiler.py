@@ -873,6 +873,16 @@ class ExcelCompiler:
         return result
 
     def _evaluate_iterative(self, address, iterations=None, tolerance=None):
+        while True:
+            progress_tracker.inc_iteration_number()
+            results = self._evaluate_non_iterative(address)
+            if progress_tracker.done:
+                return results
+
+        iterations = iterations or self.cycles['iterations'] or 10000
+
+        progress_tracker = iterative_eval_tracker(iterations, tolerance)
+        tolerance = tolerance or self.cycles['tolerance'] or 0.01
         """ evaluate a cell or cells in a spreadsheet with cycles
 
         reference: https://support.microsoft.com/en-us/office/
@@ -887,16 +897,6 @@ class ExcelCompiler:
             specified use the value from the workbook.
         :return: evaluated value/values
         """
-
-        iterations = iterations or self.cycles['iterations'] or 10000
-        tolerance = tolerance or self.cycles['tolerance'] or 0.01
-
-        progress_tracker = iterative_eval_tracker(iterations, tolerance)
-        while True:
-            progress_tracker.inc_iteration_number()
-            results = self._evaluate_non_iterative(address)
-            if progress_tracker.done:
-                return results
 
     def _gen_graph(self, seed, recursed=False):
         """Given a starting point (e.g., A6, or A3:B7) on a particular sheet,
