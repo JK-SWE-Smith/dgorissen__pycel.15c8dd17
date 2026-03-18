@@ -326,19 +326,6 @@ def sum_(*args):
 
 
 def sumif(rng, criteria, sum_range=None):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   SUMIF-function-169b8c99-c05c-4483-a712-1697a653039b
-
-    # WARNING:
-    # - The following is not currently implemented:
-    #  The sum_range argument does not have to be the same size and shape as
-    #  the range argument. The actual cells that are added are determined by
-    #  using the upper leftmost cell in the sum_range argument as the
-    #  beginning cell, and then including cells that correspond in size and
-    #  shape to the range argument.
-
-    if sum_range is None:
-        sum_range = rng
     return sumifs(sum_range, rng, criteria)
 
 
