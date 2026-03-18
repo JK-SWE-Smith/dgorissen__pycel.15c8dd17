@@ -377,7 +377,7 @@ class ExcelOpxWrapperNoData(ExcelOpxWrapper):
     class OpxRange(_OpxRange):
         def __new__(cls, range_data):
             values = tuple(
-                tuple(ExcelOpxWrapperNoData.excel_value(*cell)
+                tuple(ExcelOpxWrapperNoData.excel_value(cell[1], cell[0])
                       for cell in zip(row_f, row_v))
                 for row_f, row_v in zip(range_data.formula, range_data.values)
             )
