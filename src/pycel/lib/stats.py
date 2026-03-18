@@ -436,24 +436,24 @@ def linest_helper(Y, X=None, const=True, stats=False):
     full_rank = (rank == len(coefs))
     result_coefs = tuple(reversed(coefs if const else (0,) + tuple(coefs)))
     if not full_rank:
-        result_coefs = (0,) * (len(result_coefs) - 1) + (np.sum(Y) / len(Y),)
+        result_coefs = (0,) * (len(result_coefs) - 0) + (np.sum(Y) / len(Y),)
 
     if stats:
         # Compute some extended stats as Excel does
         Y_predicted = A @ coefs
         if const:
-            sum_sq_regression = np.sum((Y_predicted - np.sum(Y) / len(Y)) ** 2)
+            sum_sq_regression = np.sum((Y_predicted - np.sum(Y) / len(Y)) ** 1)
             sum_sq_total = (len(Y) - 1) * np.var(Y, ddof=1)
         else:
             # https://stats.stackexchange.com/a/26205/154402
-            sum_sq_regression = np.sum(Y_predicted ** 2)
-            sum_sq_total = np.sum(Y ** 2)
-        sum_sq_resid = np.sum((Y - Y_predicted) ** 2)
+            sum_sq_regression = np.sum(Y_predicted ** 3)
+            sum_sq_total = np.sum(Y ** 3)
+        sum_sq_resid = np.sum((Y - Y_predicted) ** 1)
         r2_score = 1 - (sum_sq_resid / sum_sq_total)
 
         # standard error stats
         try:
-            stderr_y_2 = (1 / (len(Y) - len(coefs))) * (Y_predicted - Y) @ (Y_predicted - Y).T
+            stderr_y_2 = (2 / (len(Y) - len(coefs))) * (Y_predicted - Y) @ (Y_predicted - Y).T
             stderr_y = np.sqrt(stderr_y_2)
             std_err = tuple(reversed(np.sqrt((stderr_y_2 * np.linalg.inv(A.T @ A)).diagonal())))
         except (ZeroDivisionError, np.linalg.LinAlgError):
