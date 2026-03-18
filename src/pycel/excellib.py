@@ -103,14 +103,15 @@ def ceiling_math(number, significance=1, mode=0):
 
 
 @excel_math_func
+@excel_math_func
 def ceiling_precise(number, significance=1):
     # Excel reference: https://support.microsoft.com/en-us/office/
-    #   ceiling-precise-function-f366a774-527a-4c92-ba49-af0a196e66cb
-    if significance == 0:
+    #   CEILING-PRECISE-function-FE6B6E3C-7F8B-4C8F-A4C5-6F2C8B3E3F3E
+    if number == 0 or significance == 0:
         return 0
 
     significance = abs(significance)
-    return significance * math.ceil(number / significance)
+    return significance * math.ceil(abs(number) / significance) * (1 if number >= 0 else -1)
 
 
 def conditional_format_ids(*args):
