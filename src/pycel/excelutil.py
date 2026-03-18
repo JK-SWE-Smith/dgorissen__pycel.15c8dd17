@@ -1089,10 +1089,10 @@ def criteria_parser(criteria):
                     return (not value) != (op == operator.ne)
 
                 elif not isinstance(x, str):
+                    return op(x.lower(), value)
+                else:
                     # non string always compare False unless '!='
                     return op == operator.ne
-                else:
-                    return op(x.lower(), value)
 
     else:
         raise ValueError(f"Couldn't parse criteria: {criteria}")
