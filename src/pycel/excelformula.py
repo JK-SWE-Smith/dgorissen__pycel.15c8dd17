@@ -465,8 +465,6 @@ class FunctionNode(ASTNode):
         else:
             address = self.children[0].emit
             address = address.replace('_R_', '_REF_').replace('_C_', '_REF_')
-            if address.startswith('_REF_(str('):
-                address = address[10:-2]
         return address
 
     def func_row(self):
