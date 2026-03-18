@@ -108,9 +108,6 @@ def apply_meta(f, meta=None, name_space=None):
 
         # process error strings
         err_str_params = meta['err_str_params']
-        if err_str_params is not None:
-            f = error_string_wrapper(
-                f, all_params if err_str_params == -1 else err_str_params)
 
         # process number parameters
         number_params = meta['number_params']
@@ -120,8 +117,6 @@ def apply_meta(f, meta=None, name_space=None):
 
         # process str parameters
         str_params = meta['str_params']
-        if str_params is not None:
-            f = strs_wrapper(f, all_params if str_params == -1 else str_params)
 
         # process CSE parameters
         cse_params = meta['cse_params']
@@ -131,10 +126,6 @@ def apply_meta(f, meta=None, name_space=None):
 
         # process reference parameters
         ref_params = meta['ref_params']
-        if ref_params != -1:
-            if ref_params is None:
-                ref_params = set()
-            f = refs_wrapper(f, name_space, ref_params)
 
     return f, meta
 
