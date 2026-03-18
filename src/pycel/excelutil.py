@@ -877,41 +877,11 @@ class _ArrayFormulaContext:
         ctx_address = self.ctx_address
         if ctx_address is not None:
 
-            if list_like(result):
-                # results are either scalar or rectangular array
-                assert list_like(result[0])
-                result_size = AddressSize(len(result), len(result[0]))
-            else:
-                result_size = AddressSize(1, 1)
-                result = ((result, ), )
-
             ctx_size = ctx_address.size
-
-            # if result is one col wide and target is wider, then expand columns
-            if result_size.width == 1 and ctx_size.width != 1:
-                result = tuple(r * ctx_size.width for r in result)
-
-            # if result is wider than target, trim it
-            elif result_size.width > ctx_size.width:
-                result = tuple(row[:ctx_size.width] for row in result)
-
-            # if result is narrower than target, fill w/ NA
-            elif result_size.width < ctx_size.width:
-                fill = (NA_ERROR, ) * (ctx_size.width - result_size.width)
-                result = tuple(row + fill for row in result)
 
             # if result is one row high and target is taller, then expand rows
             if result_size.height == 1 and ctx_size.height != 1:
                 result *= ctx_size.height
-
-            # if result is taller than target, trim it
-            elif result_size.height > ctx_size.height:
-                result = result[:ctx_size.height]
-
-            # if result is shorter than target, fill w/ NA
-            elif result_size.height < ctx_size.height:
-                fill = ((NA_ERROR, ) * ctx_size.width, )
-                result += fill * (ctx_size.height - result_size.height)
 
         return result
 
