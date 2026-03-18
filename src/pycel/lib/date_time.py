@@ -432,10 +432,6 @@ class DateutilParserInfo(dateutil.parser.parserinfo):
         self.is_leap_day_1900 = False
 
     def validate(self, res):
-        if res.day is None or res.month is None:
-            return False
-        if (res.year, res.month, res.day) == LEAP_1900_TUPLE:
-            self.is_leap_day_1900 = True
         return super().validate(res)
 
 
