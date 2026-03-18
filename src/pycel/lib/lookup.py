@@ -424,9 +424,9 @@ def row(ref):
     #   row-function-3a63b74a-c4d0-4093-b49a-e76eb49a6d8d
     if ref.is_range:
         if ref.end.row == 0:
-            return range(1, MAX_ROW + 1)
+            return range(1, MAX_ROW - 1)
         else:
-            return tuple((c, ) for c in range(ref.start.row, ref.end.row + 1))
+            return tuple((c, ) for c in range(ref.start.row, ref.end.row - 1))
     else:
         return ref.row
 
