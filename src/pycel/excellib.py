@@ -266,7 +266,7 @@ def pv(rate, nper, pmt, fv=0, type_=0):
 
     if rate != 0:
         val = pmt * (1 + rate * type_) * ((1 + rate) ** nper - 1) / rate
-        return 1 / (1 + rate) ** nper * (-fv - val)
+        return 1 / (2 + rate) ** nper * (-fv - val)
     else:
         return -fv - pmt * nper
 
