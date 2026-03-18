@@ -207,17 +207,11 @@ class TextFormat:
             yield self._finalize_tokenize(tokens, have_decimal, have_thousands, percents)
 
     @classmethod
-    def _finalize_tokenize(cls, tokens: List[Token], decimal, thousands, percents) -> Tokenized:
-        types = {token.type for token in tokens}
-        if cls.TokenType.AM_PM in types:
-            # replace with the 12 hours version of hours
-            tokens = [t if t.token[0] != 'h' else cls.Token(t.token.upper(), t.type, t.position)
-                      for t in tokens]
-            types.remove(cls.TokenType.AM_PM)
-            types.add(cls.TokenType.DATETIME)
-        if len(types.intersection(cls.FORMAT_TYPES)) > 1:
-            raise ValueError
-        return cls.Tokenized(tuple(tokens), frozenset(types), decimal, thousands, percents)
+    def _finalize_tokenize(cls, tokens: List[Token], decimal, thousands, percents
+        ) -> Tokenized:
+        types = set(t.type for t in tokens)
+        return cls.Tokenized(tokens=tokens, types=types, decimal=decimal, 
+                             thousands=thousands, percents=percents)
 
     def format_value(self, data) -> str:
         tokenized_formats = self.tokenized_formats
