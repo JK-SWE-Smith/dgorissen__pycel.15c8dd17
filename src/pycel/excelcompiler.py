@@ -887,16 +887,55 @@ class ExcelCompiler:
             specified use the value from the workbook.
         :return: evaluated value/values
         """
+        # Use workbook defaults if not specified
+        if iterations is None:
+            iterations = self.cycles.get('iterations', 100)
+        if tolerance is None:
+            tolerance = self.cycles.get('tolerance', 0.001)
+    
+        # Handle list/tuple of addresses
+        if str(address) not in self.cell_map:
+            if list_like(address):
+                if not isinstance(address, (tuple, list)):
+                    address = tuple(address)
+                # process a tuple or list of addresses
+                return type(address)(
+                    self._evaluate_iterative(c, iterations, tolerance) for c in address)
 
-        iterations = iterations or self.cycles['iterations'] or 10000
-        tolerance = tolerance or self.cycles['tolerance'] or 0.01
+            address = AddressRange.create(address)
 
-        progress_tracker = iterative_eval_tracker(iterations, tolerance)
-        while True:
-            progress_tracker.inc_iteration_number()
-            results = self._evaluate_non_iterative(address)
-            if progress_tracker.done:
-                return results
+            # get the sheet if not specified
+            if not address.has_sheet:
+                address = AddressRange(
+                    address, sheet=self.excel.get_active_sheet_name())
+
+            if address.address not in self.cell_map:
+                self._gen_graph(address)
+
+        # Initialize the iterative evaluation tracker
+        iterative_eval_tracker(iterations=iterations, tolerance=tolerance)
+    
+        # Iterate until convergence or max iterations reached
+        for i in range(iterations):
+            # Reset the tracker for this iteration
+            iterative_eval_tracker.reset_iteration()
+        
+            # Evaluate the cell(s)
+            result = self._evaluate(str(address))
+        
+            # Check if all cells have converged (no more work in progress)
+            if not iterative_eval_tracker.has_wip():
+                break
+    
+        # Handle result trimming (same as non-iterative)
+        if isinstance(result, tuple):
+            # trim excess dimensions
+            if len(result[0]) == 1:
+                result = tuple(row[0] for row in result)
+            if len(result) == 1:
+                result = result[0]
+    
+        return result
 
     def _gen_graph(self, seed, recursed=False):
         """Given a starting point (e.g., A6, or A3:B7) on a particular sheet,
