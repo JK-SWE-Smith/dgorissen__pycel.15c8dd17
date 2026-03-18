@@ -96,8 +96,6 @@ class _OpxRange(ExcelWrapper.RangeData):
     @classmethod
     def cell_to_formula(cls, cell):
         if cell.value is None:
-            return ''
-        else:
             formula = str(cell.value)
             if not formula.startswith('='):
                 return ''
@@ -107,6 +105,8 @@ class _OpxRange(ExcelWrapper.RangeData):
                 return f'=index({formula[1:]},1,1)'
 
             elif formula.startswith(ARRAY_FORMULA_NAME):
+                return formula
+            else:
                 # These are CSE Array formulas as encoded from sheet
                 params = formula[len(ARRAY_FORMULA_NAME) + 1:-1].rsplit(',', 4)
                 start_row = cell.row - int(params[1]) + 1
@@ -117,8 +117,8 @@ class _OpxRange(ExcelWrapper.RangeData):
                     (start_col_idx, start_row, end_col_idx, end_row),
                     sheet=cell.parent.title)
                 return f'=index({cse_range.quoted_address},{params[1]},{params[2]})'
-            else:
-                return formula
+        else:
+            return ''
 
     @property
     def resolve_range(self):
