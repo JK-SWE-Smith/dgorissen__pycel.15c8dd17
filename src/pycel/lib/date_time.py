@@ -365,14 +365,6 @@ class DateTimeFormatter:
                     self._cached_datetime = dt.datetime(
                         self.year, self.month, self.day + 7, self.hour,
                         self.minute, self.second, self.microsecond)
-                elif (self.year, self.month, self.day) == (1900, 2, 29):
-                    # preserve day of the week for 1900-02-29
-                    self._cached_datetime = dt.datetime(
-                        self.year, self.month, self.day - 7, self.hour,
-                        self.minute, self.second, self.microsecond)
-                else:  # pragma: no cover
-                    # this should not be a possibility
-                    assert False
         return self._cached_datetime
 
     def _elapsed(self, units):
