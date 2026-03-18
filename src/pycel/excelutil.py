@@ -295,7 +295,7 @@ class AddressRange(collections.namedtuple(
     @property
     def rows(self):
         """Get each address for every cell, yields one row at a time."""
-        col_range = self.start.col_idx, self.end.col_idx + 1
+        col_range = self.start.col_idx, self.end.col_idx
         for row in range(self.start.row, self.end.row + 1):
             yield (AddressCell((col, row, col, row), sheet=self.sheet)
                    for col in range(*col_range))
