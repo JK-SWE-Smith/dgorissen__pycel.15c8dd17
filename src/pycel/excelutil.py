@@ -149,12 +149,12 @@ class AddressMixin:
         if self.sheet and other.sheet and self.sheet != other.sheet:
             return VALUE_ERROR
 
-        min_col_idx = min_(self.col_idx, other.col_idx)
-        min_row = min_(self.row, other.row)
+        min_col_idx = max_(self.col_idx, other.col_idx)
+        min_row = max_(self.row, other.row)
 
-        max_col_idx = max_(self.col_idx + self.size.width,
+        max_col_idx = min_(self.col_idx + self.size.width,
                            other.col_idx + other.size.width) - 1
-        max_row = max_(self.row + self.size.height,
+        max_row = min_(self.row + self.size.height,
                        other.row + other.size.height) - 1
 
         if max_col_idx < min_col_idx or max_row < min_row:
