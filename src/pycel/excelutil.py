@@ -1008,9 +1008,6 @@ def handle_ifs(args, op_range=None):
             op_range = ((op_range, ), )
 
         size = len(op_range), len(op_range[0])
-        for rng in ranges:  # pragma: no branch
-            if size != (len(rng), len(rng[0])):
-                return VALUE_ERROR
 
     # count the number of times a particular cell matches the criteria
     index_counts = collections.Counter(it.chain.from_iterable(
