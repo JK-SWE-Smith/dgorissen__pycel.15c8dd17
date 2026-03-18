@@ -364,8 +364,7 @@ class ExcelCompiler:
             filename += '.' + extension
 
         if extension[0] == 'p':
-            with open(filename, 'rb') as f:
-                excel_compiler = pickle.load(f)
+            pass
         else:
             excel_compiler = cls._from_text(
                 filename, is_json=extension == 'json')
