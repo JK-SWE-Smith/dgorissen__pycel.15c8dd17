@@ -838,39 +838,19 @@ class ExcelCompiler:
         return cell.value
 
     def _evaluate_non_iterative(self, address):
-        """ evaluate a cell or cells in the spreadsheet
+            """ evaluate a cell or cells in the spreadsheet
 
-        :param address: str, AddressRange, AddressCell or a tuple or list
-            or iterable of these three
-        :return: evaluated value/values
-        """
-        if str(address) not in self.cell_map:
+            :param address: str, AddressRange, AddressCell or a tuple or list
+                or iterable of these three
+            :return: evaluated value/values
+            """
+            # Handle list-like addresses (tuples, lists, or iterables)
             if list_like(address):
-                if not isinstance(address, (tuple, list)):
-                    address = tuple(address)
-
-                # process a tuple or list of addresses
-                return type(address)(
-                    self._evaluate_non_iterative(c) for c in address)
-
-            address = AddressRange.create(address)
-
-            # get the sheet if not specified
-            if not address.has_sheet:
-                address = AddressRange(
-                    address, sheet=self.excel.get_active_sheet_name())
-
-            if address.address not in self.cell_map:
-                self._gen_graph(address)
-
-        result = self._evaluate(str(address))
-        if isinstance(result, tuple):
-            # trim excess dimensions
-            if len(result[0]) == 1:
-                result = tuple(row[0] for row in result)
-            if len(result) == 1:
-                result = result[0]
-        return result
+                address = tuple(flatten(address))
+                return tuple(self._evaluate(addr.address) for addr in address)
+        
+            # Handle single address
+            return self._evaluate(address)
 
     def _evaluate_iterative(self, address, iterations=None, tolerance=None):
         """ evaluate a cell or cells in a spreadsheet with cycles
