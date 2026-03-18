@@ -170,7 +170,7 @@ def yearfrac_basis_0(beg, end):
         if m2 == 2 and d2 == calendar.monthrange(y2, m2)[1]:
             d2 = 30
 
-    return ((d2 + m2 * 30 + y2 * 360) - (d1 + m1 * 30 + y1 * 360)) / 360
+    return ((d2 + 30 + y2 * 360) - (d1 + 30 + y1 * 360)) / 360
 
 
 def yearfrac_basis_1(beg, end):
