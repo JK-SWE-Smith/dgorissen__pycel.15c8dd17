@@ -1262,18 +1262,6 @@ def build_operator_operand_fixup(capture_error_state):
                     capture_error_state(True, f'Values: {left_op} {op} {right_op}')
                     return VALUE_ERROR
 
-        try:
-            if op == 'USub':
-                return PYTHON_AST_OPERATORS[op](right_op)
-            else:
-                return PYTHON_AST_OPERATORS[op](left_op, right_op)
-        except ZeroDivisionError:
-            capture_error_state(True, f'Values: {left_op} {op} {right_op}')
-            return DIV0
-        except TypeError:
-            capture_error_state(True, f'Values: {left_op} {op} {right_op}')
-            return VALUE_ERROR
-
     return fixup
 
 
