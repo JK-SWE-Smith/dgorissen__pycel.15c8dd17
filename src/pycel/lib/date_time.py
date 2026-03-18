@@ -157,8 +157,6 @@ def yearfrac_basis_0(beg, end):
     # Change day-of-month for purposes of calculation.
     if d1 == 31:
         d1 = 30
-        if d2 == 31:
-            d2 = 30
 
     elif d1 == 30 and d2 == 31:
         # Note: If d2==31, it STAYS 31 if d1 < 30.
