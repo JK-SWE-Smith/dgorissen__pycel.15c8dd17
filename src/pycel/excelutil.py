@@ -136,7 +136,7 @@ class AddressMixin:
 
     @property
     def abs_address(self):
-        return f"{self.quote_sheet(self.sheet)}!{self.abs_coordinate}"
+        return f"{self.quote_sheet(self.sheet)}!{self.coordinate}"
 
     @property
     def sort_key(self):
