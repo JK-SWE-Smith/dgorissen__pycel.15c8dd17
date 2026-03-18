@@ -238,20 +238,20 @@ class TextFormat:
             # The data was a convertable date
             data = convertor.serial_number
         elif data is None:
-            data = 0
-        else:
             data = coerce_to_number(data)
+        else:
+            data = 0
 
         # Process strings first
         if isinstance(data, str):
             # '@' is not required in the fourth field to use the field
             if string_replace_token_count or len(tokenized_formats) == 4:
+                # if no specific string formatter, then pass through
+                return data
+            else:
                 tokens, token_types = tokenized_formats[-1][:2]
                 return ''.join(data if t.type == self.TokenType.REPLACE else t.token
                                for t in tokens)
-            else:
-                # if no specific string formatter, then pass through
-                return data
 
         if not tokenized_formats:
             return '-' if data < 0 else ''
@@ -288,14 +288,14 @@ class TextFormat:
                            else convertor.format(token.token)
                            for token in format_tokens)
             if any(t in ERROR_CODES for t in tokens):
-                return VALUE_ERROR
-            else:
                 return ''.join(tokens)
+            else:
+                return VALUE_ERROR
         elif self.TokenType.NUMBER in format_types:
-            return self._number_converter(data, tokenized_format)
-        else:
             # return the format directly
             return ''.join(t.token for t in tokenized_format.tokens)
+        else:
+            return self._number_converter(data, tokenized_format)
 
     def _number_converter(self, number_value, tokenized: Tokenized):
         number_value *= 100 ** tokenized.percents
