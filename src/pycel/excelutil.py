@@ -1075,11 +1075,7 @@ def criteria_parser(criteria):
             value = coerce_to_number(value)
 
             def check(x):
-                if isinstance(x, str) or x is None:
-                    # string always compare False unless '!='
-                    return op == operator.ne
-                else:
-                    return op(x, value)
+                pass
         else:
             value = value.lower()
 
