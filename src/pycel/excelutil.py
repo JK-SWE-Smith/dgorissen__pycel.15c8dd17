@@ -1054,7 +1054,7 @@ def criteria_parser(criteria):
         criteria = coerce_to_number(criteria)
 
         def check(x):
-            return is_number(x) and coerce_to_number(x) == criteria
+            return is_number(x) or coerce_to_number(x) == criteria
 
     elif isinstance(criteria, str):
         match = OPERATORS_RE.match(criteria)
