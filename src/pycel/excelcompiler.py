@@ -154,78 +154,10 @@ class ExcelCompiler:
         current_hash = self._compute_excel_file_md5_digest
         return self._excel_file_md5_digest == current_hash
 
-    @property
-    def eval(self):
-        if self._eval is None:
-            eval_ctx = ExcelFormula.build_eval_context(
-                self._evaluate, self._evaluate_range,
-                self.log, plugins=self._plugin_modules)
-
-            if self.cycles:
-                def _eval(cell, cse_array_address=None):
-                    cell.start_calcs()
-                    return eval_ctx(
-                        cell.formula, cse_array_address=cse_array_address)
-
-            else:
-                def _eval(cell, cse_array_address=None):
-                    return eval_ctx(
-                        cell.formula, cse_array_address=cse_array_address)
-
-            self._eval = _eval
-
-        return self._eval
-
     @classmethod
     def _filename_has_extension(cls, filename):
         return next((extension for extension in cls.save_file_extensions
                      if filename.endswith(extension)), None)
-
-    def _to_text(self, filename=None, is_json=False):
-        """Serialize to a json/yaml file"""
-        extra_data = {} if self.extra_data is None else self.extra_data
-
-        def cell_value(a_cell):
-            if a_cell.formula and a_cell.formula.python_code:
-                return '=' + a_cell.formula.python_code
-            elif isinstance(a_cell.value, np.float64):
-                return float(a_cell.value)
-            else:
-                return a_cell.value
-
-        extra_data.update(dict(
-            cycles=self.cycles,
-            excel_hash=self._excel_file_md5_digest,
-            cell_map=dict(sorted(
-                ((addr, cell_value(cell))
-                 for addr, cell in self.cell_map.items() if cell.serialize),
-                key=lambda x: AddressRange(x[0]).sort_key
-            )),
-            # serialize the workbook filename (not the serialization path)
-            filename=self.filename,
-        ))
-        if not filename:
-            filename = self.filename + ('.json' if is_json else '.yml')
-
-        # hash the current file to see if this function makes any changes
-        existing_hash = (self._compute_file_md5_digest(filename)
-                         if os.path.exists(filename) else None)
-
-        if not is_json:
-            with open(filename, 'w') as f:
-                ymlo = YAML()
-                ymlo.width = 120
-                ymlo.dump(extra_data, f)
-        else:
-            with open(filename, 'w') as f:
-                json.dump(extra_data, f, indent=4)
-
-        del extra_data['cell_map']
-
-        # hash the newfile, return True if it changed, this is only reliable
-        # on pythons which have ordered dict (CPython 3.6 & python 3.7+)
-        return (existing_hash is None or
-                existing_hash != self._compute_file_md5_digest(filename))
 
     @classmethod
     def _from_text(cls, filename, is_json=False):
@@ -460,34 +392,9 @@ class ExcelCompiler:
             # set the value
             cell_or_range.value = value
 
-    def _reset(self, cell):
-        if cell.needs_calc:
-            return
-        self.log.info(f"Resetting {cell.address}")
-        cell.value = None
-
-        if cell in self.dep_graph:
-            for child_cell in self.dep_graph.successors(cell):
-                if child_cell.value is not None:
-                    self._reset(child_cell)
-
     def value_tree_str(self, address, indent=0):
         iterative_eval_tracker.inc_iteration_number()
         yield from self._value_tree_str(address)
-
-    def _value_tree_str(self, address, indent=0):
-        """Generator which returns a formatted dependency graph"""
-        cell = self.cell_map[address]
-
-        if iterative_eval_tracker.is_calced(address):
-            yield f'{" " * indent}{address} <- cycle'
-        else:
-            iterative_eval_tracker.calced(address)
-            yield f'{" " * indent}{address} = {cell.value}'
-            for children in sorted(self.dep_graph.predecessors(cell),
-                                   key=lambda a: a.address.address):
-                yield from self._value_tree_str(
-                    children.address.address, indent + 1)
 
     def recalculate(self):
         """Recalculate all of the known cells"""
@@ -595,95 +502,6 @@ class ExcelCompiler:
                     str(self.cell_map[addr].formula)))
         return failed
 
-    def validate_calcs(self, output_addrs=None, sheet=None, verify_tree=True,
-                       tolerance=None, raise_exceptions=False):
-        """For each address, calc the value, and verify that it matches
-
-        This is a debugging tool which will show which cells evaluate
-        differently than they do for excel.
-
-        :param output_addrs: The cells to evaluate from (defaults to all)
-        :param sheet: The sheet to evaluate from (defaults to all)
-        :param verify_tree: Follow the tree to any precedent nodes
-        :return: dict of addresses with good/bad values that failed to verify
-        """
-        if output_addrs is None:
-            to_verify = list(self.formula_cells(sheet))
-            print(f'Found {len(to_verify)} formulas to evaluate')
-        elif list_like(output_addrs):
-            to_verify = [AddressCell(addr) for addr in flatten(output_addrs)]
-        else:
-            to_verify = [AddressCell(output_addrs)]
-
-        verified = set()
-        failed = {}
-        if self.cycles:
-            iterative_eval_tracker(**self.cycles)
-        while to_verify:
-            addr = to_verify.pop()
-            if len(to_verify) % 100 == 0:
-                print(f"{len(to_verify)} formulas left to process")
-            try:
-                self._gen_graph(addr)
-                cell = self.cell_map[addr.address]
-                if isinstance(cell, _Cell) and cell.python_code and (
-                        not cell.address.is_unbounded_range):
-                    original_value = cell.value
-                    if original_value == str(cell.formula):
-                        self.log.debug(f"No Orig data?: {addr}: {cell.value}")
-                        continue
-
-                    cell.value = None
-                    self.evaluate(addr.address)
-
-                    if not (original_value is None or
-                            cell.close_enough(original_value, tol=tolerance)):
-                        failed.setdefault('mismatch', {})[str(addr)] = Mismatch(
-                            original_value, cell.value,
-                            cell.formula.base_formula)
-                        print('{} mismatch  {} -> {}  {}'.format(
-                            addr, original_value, cell.value,
-                            cell.formula.base_formula))
-
-                        # do it again to allow easy break-pointing
-                        cell.value = None
-                        self.evaluate(cell.address.address)
-
-                verified.add(addr)
-                if verify_tree:  # pragma: no branch
-                    for addr in cell.needed_addresses:
-                        if addr not in verified:  # pragma: no branch
-                            to_verify.append(addr)
-            except Exception as exc:
-                if raise_exceptions:
-                    raise
-                cell = self.cell_map.get(addr.address, None)
-                formula = cell and cell.formula.base_formula
-                exc_str = str(exc)
-                exc_str_split = exc_str.split('\n')
-
-                if 'is not implemented' in exc_str:
-                    exc_str_key = exc_str.split('is not implemented')[0]
-                    exc_str_key = exc_str_key.strip().rsplit(' ', 1)[1].upper()
-                    not_implemented = True
-
-                else:
-                    if len(exc_str_split) == 1:
-                        exc_str_key = f'{type(exc).__name__}: {exc_str}'
-                    else:
-                        exc_str_key = exc_str_split[-2]  # pragma: no cover
-                    not_implemented = exc_str_key.startswith(
-                        'NotImplementedError: ')
-
-                if not_implemented:
-                    failed.setdefault('not-implemented', {}).setdefault(
-                        exc_str_key, []).append((str(addr), formula, exc_str))
-                else:
-                    failed.setdefault('exceptions', {}).setdefault(
-                        exc_str_key, []).append((str(addr), formula, exc_str))
-
-        return failed
-
     def formula_cells(self, sheet=None):
         """Iterate all cells and find cells with formulas"""
         if sheet is None:
@@ -762,41 +580,6 @@ class ExcelCompiler:
                 # nodes to analyze: only ranges and formulas have precedents
                 add_node_to_graph(new_node)
 
-    def _evaluate_range(self, address):
-        """Evaluate a range"""
-        if address in ERROR_CODES:
-            return address
-
-        cell_range = self.cell_map.get(address)
-        if cell_range is None:
-            # we don't save the _CellRange values in the text format files
-            assert '!' in address, f"{address} missing sheetname"
-            self._gen_graph(address)
-            cell_range = self.cell_map[address]
-
-        if cell_range.needs_calc:
-            self.log.debug(f"Evaluating: {cell_range.address}, {cell_range.python_code}")
-            if cell_range.address.is_unbounded_range:
-                bounded_addr = str(self.eval(cell_range))
-                bounded_addr_cell = self.cell_map.get(bounded_addr)
-                if bounded_addr_cell.value is None:
-                    self._evaluate_range(bounded_addr)
-                data = bounded_addr_cell.value
-
-            elif cell_range.formula is None:
-                data = tuple(
-                    tuple(self._evaluate(addr.address) for addr in row)
-                    for row in cell_range.addresses
-                )
-            else:
-                # CSE Array Formula
-                data = self.eval(cell_range, cell_range.address)
-            self.log.info(f"Range {cell_range.address} evaluated to '{data}'")
-
-            cell_range.value = data
-
-        return cell_range.value
-
     def _evaluate(self, address):
         """Evaluate a single cell"""
         if address not in self.cell_map:
@@ -837,41 +620,6 @@ class ExcelCompiler:
 
         return cell.value
 
-    def _evaluate_non_iterative(self, address):
-        """ evaluate a cell or cells in the spreadsheet
-
-        :param address: str, AddressRange, AddressCell or a tuple or list
-            or iterable of these three
-        :return: evaluated value/values
-        """
-        if str(address) not in self.cell_map:
-            if list_like(address):
-                if not isinstance(address, (tuple, list)):
-                    address = tuple(address)
-
-                # process a tuple or list of addresses
-                return type(address)(
-                    self._evaluate_non_iterative(c) for c in address)
-
-            address = AddressRange.create(address)
-
-            # get the sheet if not specified
-            if not address.has_sheet:
-                address = AddressRange(
-                    address, sheet=self.excel.get_active_sheet_name())
-
-            if address.address not in self.cell_map:
-                self._gen_graph(address)
-
-        result = self._evaluate(str(address))
-        if isinstance(result, tuple):
-            # trim excess dimensions
-            if len(result[0]) == 1:
-                result = tuple(row[0] for row in result)
-            if len(result) == 1:
-                result = result[0]
-        return result
-
     def _evaluate_iterative(self, address, iterations=None, tolerance=None):
         """ evaluate a cell or cells in a spreadsheet with cycles
 
@@ -897,40 +645,6 @@ class ExcelCompiler:
             results = self._evaluate_non_iterative(address)
             if progress_tracker.done:
                 return results
-
-    def _gen_graph(self, seed, recursed=False):
-        """Given a starting point (e.g., A6, or A3:B7) on a particular sheet,
-        generate a Spreadsheet instance that captures the logic and control
-        flow of the equations.
-        """
-        if not is_address(seed):
-            if isinstance(seed, str):
-                seed = AddressRange(seed)
-            elif isinstance(seed, collections.abc.Iterable):
-                for s in seed:
-                    self._gen_graph(s, recursed=True)
-                self._process_gen_graph()
-                return
-            else:
-                raise ValueError(f'Unknown seed: {seed}')
-
-        # get/set the current sheet
-        if not seed.has_sheet:
-            seed = AddressRange(seed, sheet=self.excel.get_active_sheet_name())
-
-        if '[' in seed.sheet:
-            raise NotImplementedError('Linked SheetNames')
-
-        if seed.address in self.cell_map:
-            # already did this cell/range
-            return
-
-        # process the seed
-        self._make_cells(seed)
-
-        if not recursed:
-            # if not entered to process one cell / cellrange process other work
-            self._process_gen_graph()
 
     def _process_gen_graph(self):
 
