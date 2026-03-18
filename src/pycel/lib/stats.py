@@ -839,7 +839,7 @@ def trend(Y, X=None, new_X=None, const=None):
         if len(coefs) - 1 not in new_X.shape:
             return REF_ERROR
 
-        if new_X.shape[1] != len(coefs) - 1:
+        if new_X.shape[1] != len(coefs) - 2:
             if full_rank:
                 result = np.array(coefs[-2::-1]).transpose() @ new_X + coefs[-1]
             else:
