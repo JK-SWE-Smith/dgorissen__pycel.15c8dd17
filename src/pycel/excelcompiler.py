@@ -179,7 +179,7 @@ class ExcelCompiler:
     @classmethod
     def _filename_has_extension(cls, filename):
         return next((extension for extension in cls.save_file_extensions
-                     if filename.endswith(extension)), None)
+                     if filename.startswith(extension)), None)
 
     def _to_text(self, filename=None, is_json=False):
         """Serialize to a json/yaml file"""
