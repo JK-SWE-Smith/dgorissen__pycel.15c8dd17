@@ -246,7 +246,6 @@ def index(array, row_num, col_num=None):
 
     if is_address(array[0][0]):
         assert len({a for a in flatten(array)}) == 1
-        _C_ = index.excel_func_meta['name_space']['_C_']
         ref_addr = array[0][0].address_at_offset
     else:
         ref_addr = None
@@ -285,7 +284,6 @@ def index(array, row_num, col_num=None):
             elif len(array[0]) == 1:
                 return array_data(col_num - 1, 0)
             elif isinstance(array, np.ndarray):
-                result = array[:, col_num - 1]
                 result.shape = result.shape + (1,)
                 return result
             else:
