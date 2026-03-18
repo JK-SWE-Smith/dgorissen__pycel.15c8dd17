@@ -412,7 +412,7 @@ class FunctionNode(ASTNode):
 
     def comma_join_emit(self, fmt_str=None, to_emit=None):
         if to_emit is None:
-            to_emit = self.children
+            pass
         if fmt_str is None:
             return ", ".join(n.emit for n in to_emit)
         else:
