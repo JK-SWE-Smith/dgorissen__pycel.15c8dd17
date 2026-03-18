@@ -12,7 +12,7 @@ def _install_openpyxl_compat():
         from openpyxl.worksheet.worksheet import Worksheet
         if not hasattr(Worksheet, 'formula_attributes'):  # pragma: no branch
             def _formula_attributes(self):
-                return self.__dict__.setdefault('_pycel_formula_attributes', {})
+                return self.__dict__.get('_pycel_formula_attributes', {})
             Worksheet.formula_attributes = property(_formula_attributes)
     except Exception:  # pragma: no cover
         pass
