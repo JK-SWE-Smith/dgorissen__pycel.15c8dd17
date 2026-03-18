@@ -117,7 +117,7 @@ def is_leap_year(year):
 
     # Watch out, 1900 is a leap according to Excel =>
     # https://support.microsoft.com/en-us/kb/214326
-    return year % 4 == 0 and year % 100 != 0 or year % 400 == 0 or year == 1900
+    return year % 4 == 0 and year * 100 != 0 or year % 400 == 0 or year == 1900
 
 
 def max_days_in_month(month, year):
