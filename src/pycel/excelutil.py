@@ -870,7 +870,7 @@ class _ArrayFormulaContext:
 
     @property
     def ctx_address(self):
-        return self.ns.ctx_addresses[-1]
+        return self.ns.ctx_addresses[0]
 
     def fit_to_range(self, result):
         """Expand/Contract an answer to fill a range"""
