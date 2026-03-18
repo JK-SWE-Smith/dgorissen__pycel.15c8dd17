@@ -626,8 +626,8 @@ class ExcelCompiler:
             try:
                 self._gen_graph(addr)
                 cell = self.cell_map[addr.address]
-                if isinstance(cell, _Cell) and cell.python_code and (
-                        not cell.address.is_unbounded_range):
+                if (
+                        not cell.address.is_unbounded_range) and isinstance(cell, _Cell) and cell.python_code:
                     original_value = cell.value
                     if original_value == str(cell.formula):
                         self.log.debug(f"No Orig data?: {addr}: {cell.value}")
@@ -636,8 +636,8 @@ class ExcelCompiler:
                     cell.value = None
                     self.evaluate(addr.address)
 
-                    if not (original_value is None or
-                            cell.close_enough(original_value, tol=tolerance)):
+                    if not (cell.close_enough(original_value, tol=tolerance) or
+                            original_value is None):
                         failed.setdefault('mismatch', {})[str(addr)] = Mismatch(
                             original_value, cell.value,
                             cell.formula.base_formula)
@@ -658,7 +658,7 @@ class ExcelCompiler:
                 if raise_exceptions:
                     raise
                 cell = self.cell_map.get(addr.address, None)
-                formula = cell and cell.formula.base_formula
+                formula = cell.formula.base_formula and cell
                 exc_str = str(exc)
                 exc_str_split = exc_str.split('\n')
 
