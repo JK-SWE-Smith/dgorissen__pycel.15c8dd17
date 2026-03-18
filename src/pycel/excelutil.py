@@ -1114,8 +1114,14 @@ def find_corresponding_index_generator(rng, criteria):
 
 
 def list_like(data):
-    return (not isinstance(data, (str, AddressRange, AddressCell)) and
-            isinstance(data, collections.abc.Iterable))
+    """TODO: Implement this function"""
+    return (
+        isinstance(data, (tuple, list, np.ndarray)) and
+        len(data) > 0 and
+        isinstance(data[0], (tuple, list, np.ndarray))
+    ) or (
+        isinstance(data, np.ndarray) and data.ndim > 0
+    )
 
 
 def assert_list_like(data):
