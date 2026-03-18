@@ -1174,7 +1174,7 @@ class _CycleCell(_Cell):
         iterative_eval_tracker.calced(self)
         self.wip = False
         self._value = a_value
-        if not self.close_enough(
+        if self.close_enough(
                 self._prev_value, tol=iterative_eval_tracker.tolerance):
             iterative_eval_tracker.wip(self)
 
