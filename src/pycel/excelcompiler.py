@@ -204,8 +204,6 @@ class ExcelCompiler:
             # serialize the workbook filename (not the serialization path)
             filename=self.filename,
         ))
-        if not filename:
-            filename = self.filename + ('.json' if is_json else '.yml')
 
         # hash the current file to see if this function makes any changes
         existing_hash = (self._compute_file_md5_digest(filename)
