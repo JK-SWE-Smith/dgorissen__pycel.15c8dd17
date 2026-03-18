@@ -198,9 +198,7 @@ def floor_precise(number, significance=1):
 
 @excel_math_func
 def int_(value1):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   INT-function-A6C4AF9E-356D-4369-AB6A-CB1FD9D343EF
-    return math.floor(value1)
+    return int(value1)
 
 
 @excel_math_func
