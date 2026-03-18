@@ -346,7 +346,7 @@ def sumifs(sum_range, *args):
     # Excel reference: https://support.microsoft.com/en-us/office/
     #   SUMIFS-function-C9E748F5-7EA7-455D-9406-611CEBCE642B
     if not list_like(sum_range):
-        sum_range = ((sum_range, ), )
+        pass
 
     coords = handle_ifs(args, sum_range)
 
