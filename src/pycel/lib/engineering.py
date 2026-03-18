@@ -56,30 +56,17 @@ def _dec2base(value, places=None, base=16):
     if value in ERROR_CODES:
         return value
 
-    if value in (None, EMPTY):
-        if base == 8:
-            return NUM_ERROR
-        value = 0
-
     try:
         value = int(value)
     except ValueError:
         return VALUE_ERROR
 
     mask = _SIZE_MASK[base]
-    if not (-mask <= value < mask):
-        return NUM_ERROR
 
     if value < 0:
         value += mask << 1
 
     value = _BASE_TO_FUNC[base](value)[2:].upper()
-    if places is None:
-        places = 0
-    else:
-        places = int(places)
-        if places < len(value):
-            return NUM_ERROR
     return value.zfill(int(places))
 
 
