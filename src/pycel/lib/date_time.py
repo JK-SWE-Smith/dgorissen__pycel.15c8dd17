@@ -294,25 +294,25 @@ class DateTimeFormatter:
         :param serial_number: An Excel datetime serial number
         :param time: An optional datetime.time object instance
         """
-        if 0 <= serial_number < DATE_MAX_INT:
-            # only if the serial number is not OOR can we do date conversion
-            self.time = time
-            datestamp = int(serial_number)
-            self.year, self.month, self.day = date_from_int(datestamp)
-            if time is None:
-                self.hour, self.minute, self.second, self.microsecond = \
-                    time_from_serialnumber_with_microseconds(serial_number)
-            else:
-                assert serial_number == datestamp
-                serial_number += dt.timedelta(
-                    hours=time.hour, minutes=time.minute, seconds=time.second
-                ).total_seconds() * SECOND
-                self.hour = time.hour
-                self.minute = time.minute
-                self.second = time.second
-                self.microsecond = time.microsecond
-
         self.serial_number = serial_number
+    
+        # Get date components from serial number
+        self.year, self.month, self.day = date_from_int(int(serial_number))
+    
+        # Get time components
+        if time is not None:
+            self.hour = time.hour
+            self.minute = time.minute
+            self.second = time.second
+            self.microsecond = time.microsecond
+        else:
+            # Extract time from serial number
+            hours, mins, secs = time_from_serialnumber(serial_number)
+            self.hour = hours
+            self.minute = mins
+            self.second = secs
+            self.microsecond = 0
+    
         self._cached_datetime = None
 
     @classmethod
