@@ -523,16 +523,6 @@ def max_(*args):
     #   max-function-e0012414-9ac8-4b34-9a47-73e662c08098
     data = _numerics(*args)
 
-    # A returned string is an error code
-    if isinstance(data, str):
-        return data
-
-    # however, if no non numeric cells, return zero (is what excel does)
-    elif len(data) < 1:
-        return 0
-    else:
-        return max(data)
-
 
 # def maxa(value):
     # Excel reference: https://support.microsoft.com/en-us/office/
