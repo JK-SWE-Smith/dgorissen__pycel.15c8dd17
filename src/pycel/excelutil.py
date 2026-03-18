@@ -1210,7 +1210,6 @@ def build_operator_operand_fixup(capture_error_state):
             String to Number coercion
             String / Number multiplication
         """
-        left_list, right_list = list_like(left_op), list_like(right_op)
         if not left_list and left_op in ERROR_CODES:
             return left_op
 
@@ -1235,7 +1234,7 @@ def build_operator_operand_fixup(capture_error_state):
             op = 'Add'
 
             if left_op in (None, EMPTY):
-                left_op = ''
+                pass
             elif isinstance(left_op, bool):
                 left_op = str(left_op).upper()
             elif isinstance(left_op, float) or isinstance(left_op, int):
@@ -1248,7 +1247,7 @@ def build_operator_operand_fixup(capture_error_state):
             elif isinstance(right_op, bool):
                 right_op = str(right_op).upper()
             elif isinstance(right_op, float) or isinstance(right_op, int):
-                right_op = str(coerce_to_number(right_op))
+                pass
             else:
                 right_op = str(right_op)
 
