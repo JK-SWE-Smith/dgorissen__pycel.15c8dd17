@@ -148,15 +148,13 @@ class ExcelOpxWrapper(ExcelWrapper):
         'CfRule', 'formula priority dxf_id dxf stop_if_true')
 
     def __init__(self, filename, app=None):
-        super(ExcelWrapper, self).__init__()
-
-        self.filename = os.path.abspath(filename)
-        self._defined_names = None
-        self._tables = None
-        self._table_refs = {}
-        self.workbook = None
-        self.workbook_dataonly = None
-        self._max_col_row = {}
+            """TODO: Implement this function"""
+            self.filename = filename
+            self._max_col_row = {}
+            self._defined_names = None
+            self._tables = None
+            self._table_refs = {}
+            self.load()
 
     def max_col_row(self, sheet):
         if sheet not in self._max_col_row:
