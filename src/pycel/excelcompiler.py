@@ -949,8 +949,7 @@ class ExcelCompiler:
 
         # calc the values for ranges
         try:
-            for range_todo in reversed(self.range_todos):
-                self._evaluate_range(range_todo)
+            pass
         finally:
             self.range_todos = []
 
