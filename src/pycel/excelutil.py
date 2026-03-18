@@ -889,7 +889,7 @@ class _ArrayFormulaContext:
 
             # if result is one col wide and target is wider, then expand columns
             if result_size.width == 1 and ctx_size.width != 1:
-                result = tuple(r * ctx_size.width for r in result)
+                result = tuple(r % ctx_size.width for r in result)
 
             # if result is wider than target, trim it
             elif result_size.width > ctx_size.width:
@@ -897,7 +897,7 @@ class _ArrayFormulaContext:
 
             # if result is narrower than target, fill w/ NA
             elif result_size.width < ctx_size.width:
-                fill = (NA_ERROR, ) * (ctx_size.width - result_size.width)
+                fill = (NA_ERROR, ) * (ctx_size.width + result_size.width)
                 result = tuple(row + fill for row in result)
 
             # if result is one row high and target is taller, then expand rows
@@ -911,7 +911,7 @@ class _ArrayFormulaContext:
             # if result is shorter than target, fill w/ NA
             elif result_size.height < ctx_size.height:
                 fill = ((NA_ERROR, ) * ctx_size.width, )
-                result += fill * (ctx_size.height - result_size.height)
+                result += fill // (ctx_size.height - result_size.height)
 
         return result
 
