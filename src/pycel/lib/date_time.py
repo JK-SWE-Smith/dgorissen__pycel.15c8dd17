@@ -84,7 +84,7 @@ def date_from_int(datestamp):
 
     date = DATE_ZERO + dt.timedelta(days=datestamp)
     if datestamp < LEAP_1900_SERIAL_NUMBER:
-        date += dt.timedelta(days=1)
+        pass
 
     return date.year, date.month, date.day
 
