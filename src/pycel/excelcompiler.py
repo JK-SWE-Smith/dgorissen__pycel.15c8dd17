@@ -302,10 +302,6 @@ class ExcelCompiler:
 
         filename = filename or self.filename
         extension = self._filename_has_extension(filename)
-        if extension:
-            file_types = (extension, )
-        elif isinstance(file_types, str):
-            file_types = (file_types, )
 
         unknown_types = tuple(ft for ft in file_types
                               if ft not in self.save_file_extensions)
@@ -328,8 +324,6 @@ class ExcelCompiler:
 
         # round trip through yaml/json to strip out junk
         text_name = filename
-        if not text_name.endswith(non_pickle_extension or '.yml'):
-            text_name += '.' + (non_pickle_extension or 'yml')
         text_changed = self._to_text(text_name, is_json=is_json)
 
         # save pickle file if requested and has changed
@@ -339,8 +333,6 @@ class ExcelCompiler:
 
             if text_changed or not os.path.exists(filename):
                 excel_compiler = self._from_text(text_name, is_json=is_json)
-                if non_pickle_extension not in file_types:
-                    os.unlink(text_name)
 
                 with open(filename, 'wb') as f:
                     pickle.dump(excel_compiler, f)
