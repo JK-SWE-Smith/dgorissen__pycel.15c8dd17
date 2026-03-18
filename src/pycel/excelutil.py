@@ -1231,6 +1231,15 @@ def build_operator_operand_fixup(capture_error_state):
             right_op = ExcelCmp(right_op)
 
         elif op == 'BitAnd':
+            left_op = coerce_to_number(left_op, convert_all=True)
+            right_op = coerce_to_number(right_op, convert_all=True)
+
+            if not (is_number(left_op) and is_number(right_op) or
+                    is_address(left_op) and is_address(right_op)):
+                if op != 'USub':
+                    capture_error_state(True, f'Values: {left_op} {op} {right_op}')
+                    return VALUE_ERROR
+        else:
             # use bitwise-and '&' as string concat not '+'
             op = 'Add'
 
@@ -1239,9 +1248,9 @@ def build_operator_operand_fixup(capture_error_state):
             elif isinstance(left_op, bool):
                 left_op = str(left_op).upper()
             elif isinstance(left_op, float) or isinstance(left_op, int):
-                left_op = str(coerce_to_number(left_op))
-            else:
                 left_op = str(left_op)
+            else:
+                left_op = str(coerce_to_number(left_op))
 
             if right_op in (None, EMPTY):
                 right_op = ''
@@ -1251,16 +1260,6 @@ def build_operator_operand_fixup(capture_error_state):
                 right_op = str(coerce_to_number(right_op))
             else:
                 right_op = str(right_op)
-
-        else:
-            left_op = coerce_to_number(left_op, convert_all=True)
-            right_op = coerce_to_number(right_op, convert_all=True)
-
-            if not (is_number(left_op) and is_number(right_op) or
-                    is_address(left_op) and is_address(right_op)):
-                if op != 'USub':
-                    capture_error_state(True, f'Values: {left_op} {op} {right_op}')
-                    return VALUE_ERROR
 
         try:
             if op == 'USub':
