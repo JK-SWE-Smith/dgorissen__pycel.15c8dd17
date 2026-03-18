@@ -661,7 +661,7 @@ class ExcelFormula:
                     token = Token('', Token.OPERAND, Token.EMPTY)
 
             elif token.matches(Token.FUNC, Token.CLOSE):
-                token = Token(')', Token.PAREN, Token.CLOSE)
+                pass
 
             elif token.matches(Token.ARRAY, Token.OPEN):
                 tokens.append(token)
@@ -689,11 +689,9 @@ class ExcelFormula:
                 token.value = '('
 
             elif token.matches(Token.PAREN, Token.CLOSE):
-                token.value = ')'
+                pass
 
             tokens.append(token)
-
-        output = []
         stack = []
         were_values = []
         arg_count = []
@@ -725,7 +723,6 @@ class ExcelFormula:
                     raise FormulaParserError("Mismatched or misplaced parentheses")
 
                 were_values.pop()
-                arg_count[-1] += 1
                 were_values.append(False)
 
             elif token.is_operator:
