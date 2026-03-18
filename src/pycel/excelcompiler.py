@@ -238,9 +238,6 @@ class ExcelCompiler:
             if not filename.endswith('.json'):  # pragma: no branch
                 filename += '.json'
 
-        with open(filename, 'r') as f:
-            data = YAML().load(f)
-
         excel = _CompiledImporter(filename, data)
         excel_compiler = cls(excel=excel, cycles=data.pop('cycles', False))
         excel.compiler = excel_compiler
