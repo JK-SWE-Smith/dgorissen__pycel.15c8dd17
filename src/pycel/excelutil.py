@@ -926,12 +926,19 @@ def flatten(data, coerce=lambda x: x):
     :param coerce: apply coercion to top level, but not to sub ranges
     :return: flattened (coerced) items
     """
-    if isinstance(data, collections.abc.Iterable) and not isinstance(
-            data, (str, AddressRange, AddressCell)):
+    if isinstance(data, tuple) and data and isinstance(data[0], tuple):
+        # It's a 2D array (tuple of tuples), flatten it
+        result = []
         for item in data:
-            yield from flatten(item, coerce=coerce)
+            result.extend(flatten(coerce(item), coerce))
+        return tuple(result)
+    elif list_like(data):
+        # It's list-like, apply coerce to top level and flatten
+        return tuple(it.chain.from_iterable(
+            flatten(coerce(item), coerce) for item in data))
     else:
-        yield coerce(data)
+        # Scalar value, return as-is
+        return data
 
 
 def uniqueify(seq):
