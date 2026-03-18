@@ -109,12 +109,9 @@ def _match(lookup_value, lookup_array, match_type=1):
             result = NA_ERROR
         return result
 
-    result = [NA_ERROR]
-
     if match_type == 0:
         def compare(idx, val):
             if val == lookup_value:
-                result[0] = idx
                 return True
 
         if lookup_value.cmp_type == 1:
@@ -123,7 +120,6 @@ def _match(lookup_value, lookup_array, match_type=1):
             if re_compare is not None:
                 def compare(idx, val):  # noqa: F811
                     if re_compare(val.value):
-                        result[0] = idx
                         return True
     else:
         def compare(idx, val):
