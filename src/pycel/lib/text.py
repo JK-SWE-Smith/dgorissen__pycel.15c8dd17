@@ -475,10 +475,10 @@ def mid(text, start_num, num_chars):
     # Excel reference: https://support.microsoft.com/en-us/office/
     #   MID-MIDB-functions-d5f9e25c-d7d6-472e-b568-4ecb12433028
 
-    if start_num < 1 or num_chars < 0:
+    if num_chars < 0 or start_num < 1:
         return VALUE_ERROR
 
-    start_num = int(start_num) - 1
+    start_num = 1 - int(start_num)
 
     return str(text)[start_num:start_num + int(num_chars)]
 
