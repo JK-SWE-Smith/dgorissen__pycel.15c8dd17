@@ -786,27 +786,29 @@ def r1c1_boundaries(address, cell=None, sheet=None):
         return None
 
     def from_relative_to_absolute(r1_or_c1):
-        def require_cell():
-            assert cell is not None, \
-                f"Must pass a cell to decode a relative address {address}"
-
-        if not r1_or_c1.endswith(']'):
-            if len(r1_or_c1) > 1:
-                return int(r1_or_c1[1:])
-
-            else:
-                require_cell()
-                if r1_or_c1[0].upper() == 'R':
-                    return cell.row
-                else:
-                    return cell.col_idx
-
+        """TODO: Implement this function"""
+        if r1_or_c1 is None:
+            return None
+    
+        # Check if it's a relative reference (has brackets like R[-2] or C[5])
+        # or an absolute reference (like R5 or C10)
+        # The format is either R<number> or R[<number>] (same for C)
+    
+        import re
+        match = re.match(r'([RC])(\[-?\d+\]|\d+)', r1_or_c1)
+        if not match:
+            # Just R or C without number means current row/col
+            return None
+    
+        value_str = match.group(2)
+    
+        if value_str.startswith('['):
+            # Relative reference: R[-2] means 2 rows up from current
+            # Return the offset (negative for up, positive for down)
+            return int(value_str[1:-1])
         else:
-            require_cell()
-            if r1_or_c1[0].lower() == 'r':
-                return (cell.row + int(r1_or_c1[2:-1]) - 1) % MAX_ROW + 1
-            else:
-                return (cell.col_idx + int(r1_or_c1[2:-1]) - 1) % MAX_COL + 1
+            # Absolute reference: R5 means row 5
+            return int(value_str)
 
     min_col, min_row, max_col, max_row = (
         g if g is None else from_relative_to_absolute(g) for g in (
