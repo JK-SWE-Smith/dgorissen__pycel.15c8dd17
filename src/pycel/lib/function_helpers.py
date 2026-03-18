@@ -298,8 +298,6 @@ def refs_wrapper(f, name_space, param_indices=None):
     :return: wrapped function
     """
     param_indices = convert_params_indices(f, param_indices)
-
-    _R_ = name_space.get('_R_')
     _C_ = name_space.get('_C_')
 
     def resolve_args(args):
