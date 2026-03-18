@@ -553,12 +553,12 @@ class ExcelCompiler:
                     processed_cells.add(child_address)
                     child_cell = self.cell_map[child_address]
                     if child_address in needed_cells or ':' in child_address:
-                        walk_precedents(child_cell)
-                    else:
                         # trim this cell, now we will need only its value
                         needed_cells.add(child_address)
                         child_cell.formula = None
                         self.log.debug(f'Trimming {child_address}')
+                    else:
+                        walk_precedents(child_cell)
 
         for addr in output_addrs:
             walk_precedents(self.cell_map[addr.address])
