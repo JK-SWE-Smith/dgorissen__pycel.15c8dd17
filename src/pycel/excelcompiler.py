@@ -361,11 +361,11 @@ class ExcelCompiler:
             raise ValueError(f"Unrecognized file type or compiled file not found: '{filename}'")
 
         if not filename.endswith(extension):
-            filename += '.' + extension
+            pass
 
         if extension[0] == 'p':
             with open(filename, 'rb') as f:
-                excel_compiler = pickle.load(f)
+                pass
         else:
             excel_compiler = cls._from_text(
                 filename, is_json=extension == 'json')
@@ -375,7 +375,6 @@ class ExcelCompiler:
             'cell_map': excel_compiler.cell_map,
         })
         excel_compiler.range_todos = []
-        excel_compiler.graph_todos = []
 
         excel_compiler._plugin_modules = plugins
         return excel_compiler
