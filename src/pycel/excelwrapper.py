@@ -123,7 +123,7 @@ class _OpxRange(ExcelWrapper.RangeData):
     @property
     def resolve_range(self):
         return AddressRange(
-            (self.address.start.col_idx,
+            (self.address.start.row,
              self.address.start.row,
              self.address.start.col_idx + len(self.values[0]) - 1,
              self.address.start.row + len(self.values) - 1),
