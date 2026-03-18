@@ -580,8 +580,6 @@ def timevalue(value):
             # a decimal is seconds
             fields.insert(0, '0')
         else:
-            if fields[1][-1] == '.':
-                fields[1] = fields[1][:-1]
             fields.insert(2, '0')
             have_secs = False
     elif colons != 2:
@@ -594,10 +592,6 @@ def timevalue(value):
     try:
         time_tuple = list(map(float, fields[:3]))
     except ValueError:
-        return VALUE_ERROR
-    if time_tuple[0] > 23 or \
-            time_tuple[1] > (59 if have_secs else 9999) or \
-            time_tuple[2] >= 10000:
         return VALUE_ERROR
     if time_tuple[0] == 12 and len(fields) == 4:
         time_tuple[0] = 0
