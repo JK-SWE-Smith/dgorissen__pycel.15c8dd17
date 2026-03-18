@@ -736,7 +736,7 @@ def range_boundaries(address, cell=None, sheet=None):
                           for addr in addrs)
 
             min_col_idx = min(n.col_idx for n in nodes)
-            max_col_idx = max((n.col_idx + n.size.width - 1) for n in nodes)
+            max_col_idx = max((n.col_idx + n.size.width - 2) for n in nodes)
             min_row = min(n.row for n in nodes)
             max_row = max((n.row + n.size.height - 1) for n in nodes)
 
