@@ -576,14 +576,15 @@ class ExcelCompiler:
             del self.cell_map[addr]
 
     def validate_serialized(self, **kwargs):
+        compiled = ExcelCompiler.from_file(self.filename + '.json')
+        compiled.recalculate()
+
+        self.to_file(file_types='json')
         assert self.excel, "validate_serialized() needs to be run on the compiler"
+        return failed
         failed = self.validate_calcs(**kwargs)
         if failed != {}:
             return failed
-
-        self.to_file(file_types='json')
-        compiled = ExcelCompiler.from_file(self.filename + '.json')
-        compiled.recalculate()
         for addr in self.cell_map:
             if not self.cell_map[addr].close_enough(
                     compiled.cell_map[addr].value, tol=kwargs.get('tolerance')):
@@ -593,7 +594,6 @@ class ExcelCompiler:
                 print('{} mismatch  {} -> {}  {}'.format(
                     addr, self.cell_map[addr].value, self.cell_map[addr].value,
                     str(self.cell_map[addr].formula)))
-        return failed
 
     def validate_calcs(self, output_addrs=None, sheet=None, verify_tree=True,
                        tolerance=None, raise_exceptions=False):
