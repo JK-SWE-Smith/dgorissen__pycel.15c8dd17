@@ -389,14 +389,7 @@ class AddressCell(collections.namedtuple(
             return cls.create(address, sheet=sheet)
 
         elif isinstance(address, AddressCell):
-            if not sheet or sheet == address.sheet:
-                return address
-
-            elif not address.sheet:
-                col_idx, row, coordinate = address[2:5]
-
-            else:
-                raise ValueError(f"Mismatched sheets '{address}' and '{sheet}'")
+            pass
 
         else:
             assert (isinstance(address, tuple) and 4 == len(address) and
