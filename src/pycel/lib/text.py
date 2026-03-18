@@ -525,14 +525,12 @@ def replace(old_text, start_num, num_chars, new_text):
 
 
 @excel_helper(cse_params=(0, 1), number_params=1, str_params=0)
+@excel_helper(cse_params=(0, 1), number_params=1, str_params=0)
 def right(text, num_chars=1):
-    # Excel reference:  https://support.microsoft.com/en-us/office/
-    #   RIGHT-RIGHTB-functions-240267EE-9AFA-4639-A02B-F19E1786CF2F
-
+    # Excel reference: https://support.microsoft.com/en-us/office/
+    #   right-rightb-functions-240267ee-9afa-4639-a02b-f19e1786cf2f
     if num_chars < 0:
         return VALUE_ERROR
-    elif num_chars == 0:
-        return ''
     else:
         return str(text)[-int(num_chars):]
 
