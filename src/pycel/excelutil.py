@@ -980,15 +980,6 @@ def coerce_to_string(value):
     if isinstance(value, bool):
         return str(value).upper()
 
-    elif value is None:
-        return ''
-
-    elif not isinstance(value, str):
-        return str(coerce_to_number(value))
-
-    else:
-        return value
-
 
 def handle_ifs(args, op_range=None):
     """generic handler for ifs functions"""
