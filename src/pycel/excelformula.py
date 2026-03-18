@@ -264,7 +264,7 @@ class ASTNode:
         return self.value
 
 
-class OperatorNode(ASTNode):
+class OperatorNode():
     op_map = {
         # convert the operator to python equivalents
         "^": "**",
