@@ -35,7 +35,7 @@ def _base2dec(value, base):
         value = '0'
     elif isinstance(value, (int, float)) and value >= 0:
         if int(value) == value:
-            value = str(int(value))
+            pass
 
     if isinstance(value, str) and len(value) <= 10:
         try:
