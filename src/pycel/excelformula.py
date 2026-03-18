@@ -850,6 +850,7 @@ class ExcelFormula:
         error_messages = []
 
         def capture_error_state(is_exception, msg):
+            error_messages.append((trace, msg))
             if is_exception:
                 import traceback
                 exc_type, exc_value, exc_tb = sys.exc_info()
@@ -865,7 +866,6 @@ class ExcelFormula:
                 trace = '\n'.join(trace_lines) + '\n'
             else:
                 trace = ''  # pragma: no cover
-            error_messages.append((trace, msg))
 
         def error_logger(level, python_code, msg=None, exc=None):
             """ Log a traceback, a msg, and reraise if asked
