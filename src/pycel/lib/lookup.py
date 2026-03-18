@@ -300,12 +300,6 @@ def index(array, row_num, col_num=None):
 
 @excel_helper(cse_params=0, number_params=1)
 def indirect(ref_text, a1=True, sheet=''):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   indirect-function-474b3a3a-8a26-4f44-b491-92b6306fa261
-    try:
-        address = AddressRange.create(ref_text)
-    except ValueError:
-        return REF_ERROR
     if address.row > MAX_ROW or address.col_idx > MAX_COL:
         return REF_ERROR
     if not address.has_sheet:
