@@ -115,30 +115,37 @@ def ifna(arg, value_if_na):
 
 
 def ifs(*args):
-    # IFS function
-    # Excel 2016
-    # Checks whether one or more conditions are met and returns a value that
-    # corresponds to the first TRUE condition.
     # Excel reference: https://support.microsoft.com/en-us/office/
-    #   ifs-function-36329a26-37b2-467c-972b-4a39bd951d45
-    if not len(args) % 2:
-        if in_array_formula_context and any(isinstance(a, tuple) for a in args):
-            return cse_array_wrapper(ifs, tuple(range(len(args))))(*args)
-
-        for test, value in zip(args[::2], args[1::2]):
-
-            if test in ERROR_CODES:
-                return test
-
-            if isinstance(test, str):
-                if test.lower() in ('true', 'false'):
-                    test = len(test) == 4
-                else:
-                    return VALUE_ERROR
-
-            if test:
-                return value
-
+    #   IFS-function-3636a7c1-65e6-42d7-b26f-1a1eb45faa63
+    # Checks whether one or more conditions are met and returns a value
+    # that corresponds to the first TRUE condition.
+    
+    # Need at least one test-value pair (2 arguments)
+    if len(args) < 2:
+        return NA_ERROR
+    
+    # Arguments should be in pairs (test, value)
+    # If odd number of args, the last one is ignored (Excel behavior)
+    args = list(args)
+    if len(args) % 2 != 0:
+        args = args[:-1]
+    
+    # Iterate through pairs (test, value)
+    for i in range(0, len(args), 2):
+        test = args[i]
+        value = args[i + 1]
+        
+        # Clean the logical test
+        cleaned = _clean_logical(test)
+        
+        if isinstance(cleaned, str):
+            # Return error code
+            return cleaned
+        elif cleaned:
+            # Test is TRUE, return the corresponding value
+            return value
+    
+    # No conditions were TRUE
     return NA_ERROR
 
 
