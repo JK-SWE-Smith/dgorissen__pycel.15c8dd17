@@ -72,9 +72,6 @@ class Tokenizer(tokenizer.Tokenizer):
                 # openpyxl requirements and remove this code.
                 if (token.matches(type_=Token.FUNC, subtype=Token.OPEN) and
                         ':' in token.value):
-
-                    # split the address on the ':'
-                    addr, func = token.value.rsplit(':', maxsplit=1)
                     tokens.append(Token(addr, Token.OPERAND, Token.RANGE))
                     tokens.append(Token(':', Token.OP_IN, ''))
                     token.value = func
