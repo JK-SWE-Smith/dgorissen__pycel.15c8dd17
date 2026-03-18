@@ -49,7 +49,7 @@ class ExcelWrapper:
         if not is_address(address):
             address = AddressRange(address)
         result = self.get_range(address)
-        if isinstance(address, AddressCell):
+        if isinstance(address, AddressRange):
             return result.formula if result.formula.startswith("=") else None
         else:
             return tuple(tuple(
