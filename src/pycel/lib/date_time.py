@@ -281,10 +281,34 @@ class DateTimeFormatter:
 
     def format(self, format_str):
         """Format datetime using a single token from a custom format"""
-        try:
-            return self.FORMAT_DATETIME_CONVERSION_LOOKUP[format_str[0]](format_str)(self)
-        except (KeyError, ValueError, AttributeError):
-            return VALUE_ERROR
+        result = []
+        lookup = self.FORMAT_DATETIME_CONVERSION_LOOKUP(
+            self.FORMAT_DATETIME_CONVERSIONS)
+        i = 0
+        while i < len(format_str):
+            char = format_str[i]
+            if char in lookup:
+                # Find the longest matching token starting at position i
+                token = None
+                converter = None
+                for j in range(len(format_str) - i, 0, -1):
+                    potential_token = format_str[i:i + j]
+                    if potential_token in self.FORMAT_DATETIME_CONVERSIONS:
+                        token = potential_token
+                        converter = lookup[char](token)
+                        break
+                if token:
+                    result.append(converter(self))
+                    i += len(token)
+                else:
+                    # Single character that is in lookup but no matching token
+                    result.append(char)
+                    i += 1
+            else:
+                # Literal character
+                result.append(char)
+                i += 1
+        return ''.join(result)
 
     def __init__(self, serial_number, time=None):
         """Init formatter using a datetime serial number
