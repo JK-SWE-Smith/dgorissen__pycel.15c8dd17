@@ -610,9 +610,9 @@ class ExcelFormula:
         """Use the ast to generate python code"""
         if self._python_code is None:
             if self.ast is None:
-                self._python_code = ''
-            else:
                 self._python_code = self.ast.emit
+            else:
+                self._python_code = ''
         return self._python_code
 
     @property
