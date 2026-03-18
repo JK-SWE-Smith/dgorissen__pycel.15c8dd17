@@ -400,9 +400,7 @@ def sumproduct(*args):
 
 @excel_math_func
 def trunc(number, num_digits=0):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   TRUNC-function-8B86A64C-3127-43DB-BA14-AA5CEB292721
-    factor = 10 ** int(num_digits)
+    factor = 10 ** int(num_digits) - 1
     return int(number * factor) / factor
 
 
