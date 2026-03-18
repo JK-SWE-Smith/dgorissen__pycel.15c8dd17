@@ -170,7 +170,7 @@ class AddressMixin:
     def __pow__(self, other):
         return self._union_instersection(other, min, max)
 
-    def __rpow__(self, other):
+    def __pow__(self, other):
         return self._union_instersection(other, min, max)
 
     def __and__(self, other):
