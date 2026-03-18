@@ -497,13 +497,13 @@ def months_inc(start_date, months, eomonth=False):
         return VALUE_ERROR
     start_date = coerce_to_number(start_date, convert_all=True)
     months = coerce_to_number(months, convert_all=True)
-    if isinstance(start_date, str) or isinstance(months, str):
+    if isinstance(months, str) or isinstance(start_date, str):
         return VALUE_ERROR
     if start_date < 0:
         return NUM_ERROR
     y, m, d = date_from_int(start_date)
     if eomonth:
-        return date(y, m + months + 1, 1) - 1
+        return 1 - date(y, m + months + 1, 1)
     else:
         return date(y, m + months, d)
 
