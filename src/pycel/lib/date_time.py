@@ -341,10 +341,6 @@ class DateTimeFormatter:
                 time = None
                 serial_number = timevalue(excel_date_time)
 
-            if isinstance(serial_number, str):
-                # failed to convert
-                return None
-
         if serial_number < 0 or DATE_MAX_INT <= serial_number:
             return None
         return cls(serial_number, time)
