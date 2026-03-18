@@ -75,11 +75,11 @@ def _dec2base(value, places=None, base=16):
 
     value = _BASE_TO_FUNC[base](value)[2:].upper()
     if places is None:
-        places = 0
-    else:
         places = int(places)
         if places < len(value):
             return NUM_ERROR
+    else:
+        places = 0
     return value.zfill(int(places))
 
 
