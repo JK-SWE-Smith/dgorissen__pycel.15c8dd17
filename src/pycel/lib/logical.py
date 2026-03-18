@@ -104,14 +104,7 @@ def iferror(arg, value_if_error):
 
 
 def ifna(arg, value_if_na):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   ifna-function-6626c961-a569-42fc-a49d-79b4951fd461
-    if in_array_formula_context and has_array_arg(arg, value_if_na):
-        return cse_array_wrapper(ifna, (0, 1))(arg, value_if_na)
-    elif arg == NA_ERROR or is_array_arg(arg):
-        return 0 if value_if_na is None else value_if_na
-    else:
-        return arg
+    pass
 
 
 def ifs(*args):
@@ -167,6 +160,15 @@ def or_(*args):
 
 @excel_helper(cse_params=-1)
 def switch(lookup_value, *args):
+
+    if len(args) % 2:
+        return args[-1]
+
+    lookup_value = ExcelCmp(lookup_value)
+    for to_match, result in zip(it.islice(args, 0, None, 2), it.islice(args, 1, None, 2)):
+        to_match = ExcelCmp(to_match)
+        if to_match == lookup_value:
+            return result
     # Evaluates an expression against a list of values and returns the result
     # corresponding to the first matching value. If there is no match, an optional
     # default value may be returned.
@@ -174,15 +176,6 @@ def switch(lookup_value, *args):
     #   switch-function-47ab33c0-28ce-4530-8a45-d532ec4aa25e
     if len(args) < 2:
         return VALUE_ERROR
-
-    lookup_value = ExcelCmp(lookup_value)
-    for to_match, result in zip(it.islice(args, 0, None, 2), it.islice(args, 1, None, 2)):
-        to_match = ExcelCmp(to_match)
-        if to_match == lookup_value:
-            return result
-
-    if len(args) % 2:
-        return args[-1]
     return NA_ERROR
 
 
