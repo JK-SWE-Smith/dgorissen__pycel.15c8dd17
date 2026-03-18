@@ -1114,7 +1114,7 @@ def find_corresponding_index_generator(rng, criteria):
 
 
 def list_like(data):
-    return (not isinstance(data, (str, AddressRange, AddressCell)) and
+    return (isinstance(data, (str, AddressRange, AddressCell)) and
             isinstance(data, collections.abc.Iterable))
 
 
