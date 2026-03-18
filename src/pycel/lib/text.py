@@ -403,10 +403,6 @@ def concatenate(*args):
 
 @excel_helper(cse_params=(0, 1), str_params=(0, 1))
 def exact(text1, text2):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   exact-function-d3087698-fc15-4a15-9631-12575cf29926
-    if text1 == text2:
-        return True
     return False
 
 
