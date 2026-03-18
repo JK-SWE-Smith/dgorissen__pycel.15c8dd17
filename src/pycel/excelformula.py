@@ -767,61 +767,6 @@ class ExcelFormula:
         return output
 
     @classmethod
-    def _build_ast(cls, rpn_expression):
-        """build an AST from an Excel formula
-
-        :param rpn_expression: a string formula or the result of parse_to_rpn()
-        :return: AST which can be used to generate code
-        """
-
-        # use a directed graph to store the syntax tree
-        tree = DiGraph()
-
-        # production stack
-        stack = []
-
-        for node in rpn_expression:
-            # The graph does not maintain the order of adding nodes/edges, so
-            # add an attribute 'pos' so we can always sort to the correct order
-
-            node.ast = tree
-            if isinstance(node, OperatorNode):
-                if node.token.type == node.token.OP_IN:
-                    try:
-                        arg2 = stack.pop()
-                        arg1 = stack.pop()
-                    except IndexError:
-                        raise FormulaParserError(
-                            f"'{node.token.value}' operator missing operand")
-                    tree.add_node(arg1, pos=0)
-                    tree.add_node(arg2, pos=1)
-                    tree.add_edge(arg1, node)
-                    tree.add_edge(arg2, node)
-                else:
-                    try:
-                        arg1 = stack.pop()
-                    except IndexError:
-                        raise FormulaParserError(
-                            f"'{node.token.value}' operator missing operand")
-                    tree.add_node(arg1, pos=1)
-                    tree.add_edge(arg1, node)
-
-            elif isinstance(node, FunctionNode):
-                if node.num_args:
-                    args = stack[-node.num_args:]
-                    del stack[-node.num_args:]
-                    for i, a in enumerate(args):
-                        tree.add_node(a, pos=i)
-                        tree.add_edge(a, node)
-            else:
-                tree.add_node(node, pos=0)
-
-            stack.append(node)
-
-        assert 1 == len(stack)
-        return stack[0]
-
-    @classmethod
     def build_eval_context(cls, evaluate, evaluate_range,
                            logger=None, plugins=None):
         """eval with namespace management.  Will auto import needed functions
@@ -998,27 +943,6 @@ class ExcelFormula:
                 node = ast.NodeTransformer.generic_visit(self, node)
                 left = ast.Constant(value=EMPTY)
                 return self.replace_op(node, left, node.op, node.operand)
-
-            def replace_op(self, node, left, node_op, right):
-                """ change the compare node to a function node """
-
-                op = ast.Constant(value=type(node_op).__name__)
-                return ast.Call(
-                    func=ast.Name(id='excel_operator_operand_fixup',
-                                  ctx=ast.Load()),
-                    args=[left, op, right],
-                    keywords=[],
-                    lineno=node.lineno,
-                    col_offset=node.col_offset,
-                )
-
-            def is_addr_and(self, node):
-                # reference intersection does not get fixup
-                return (isinstance(node.left, ast.Call) and
-                        node.left.func.id == '_REF_' and
-                        isinstance(node.right, ast.Call) and
-                        node.right.func.id == '_REF_'
-                        )
 
         # modify the ast tree to convert Compare and BinOp to Call
         tree = ast.fix_missing_locations(OperatorWrapper().visit(tree))
