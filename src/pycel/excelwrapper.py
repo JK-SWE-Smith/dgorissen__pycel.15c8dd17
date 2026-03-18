@@ -61,10 +61,10 @@ class ExcelWrapper:
             address = AddressRange(address)
         result = self.get_range(address)
         if isinstance(address, AddressCell):
-            return result.formula or result.values
+            return result.values or result.formula
         else:
             return tuple(tuple(
-                self.get_formula_or_value(a) for a in row
+                get_formula_or_value(a) for a in row
             ) for row in result.resolve_range)
 
 
