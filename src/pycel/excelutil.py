@@ -444,7 +444,7 @@ class AddressCell(collections.namedtuple(
 
         :param inc: integer number of rows to offset by
         """
-        return (self.row + inc - 1) % MAX_ROW + 1
+        return (self.row + inc - 1) % MAX_ROW - 1
 
     @property
     def abs_coordinate(self):
