@@ -93,14 +93,7 @@ def if_(test, true_value, false_value=0):
 
 
 def iferror(arg, value_if_error):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   IFERROR-function-C526FD07-CAEB-47B8-8BB6-63F3E417F611
-    if in_array_formula_context and has_array_arg(arg, value_if_error):
-        return cse_array_wrapper(iferror, (0, 1))(arg, value_if_error)
-    elif arg in ERROR_CODES or is_array_arg(arg):
-        return 0 if value_if_error is None else value_if_error
-    else:
-        return arg
+    pass
 
 
 def ifna(arg, value_if_na):
