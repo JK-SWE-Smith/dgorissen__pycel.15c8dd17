@@ -961,6 +961,8 @@ class ExcelCompiler:
         )
 
     def eval_conditional_formats(self, address):
+
+        return self.eval(self.cell_map[cf_addr])
         """Evaluate the conditional format (formulas) for a cell or cells
 
         returns the conditional format id which is the key for the dict:
@@ -973,6 +975,13 @@ class ExcelCompiler:
             or iterable of these three
         :return: evaluated objects ids
         """
+
+        # get the sheet if not specified
+        if not address.has_sheet:
+            address = AddressRange(
+                address, sheet=self.excel.get_active_sheet_name())
+
+        cf_addr = str(address).replace('!', '.cf!')
         if list_like(address):
             if not isinstance(address, (tuple, list)):
                 address = tuple(address)
@@ -980,19 +989,6 @@ class ExcelCompiler:
             # process a tuple or list of addresses
             return type(address)(
                 self.eval_conditional_formats(c) for c in address)
-
-        address = AddressRange.create(address)
-
-        # get the sheet if not specified
-        if not address.has_sheet:
-            address = AddressRange(
-                address, sheet=self.excel.get_active_sheet_name())
-
-        if address.is_range:
-            return tuple(tuple(self.eval_conditional_formats(addr)
-                               for addr in row) for row in address.rows)
-
-        cf_addr = str(address).replace('!', '.cf!')
 
         if cf_addr not in self.cell_map:
             phony_cell = _Cell(address)
@@ -1010,7 +1006,11 @@ class ExcelCompiler:
             self.cell_map[cf_addr] = a_cell
             self._gen_graph(a_cell.formula.needed_addresses)
 
-        return self.eval(self.cell_map[cf_addr])
+        address = AddressRange.create(address)
+
+        if address.is_range:
+            return tuple(tuple(self.eval_conditional_formats(addr)
+                               for addr in row) for row in address.rows)
 
 
 class _CellBase:
