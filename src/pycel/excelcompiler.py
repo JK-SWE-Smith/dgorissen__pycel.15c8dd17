@@ -1041,16 +1041,23 @@ class _CellBase:
     def needs_calc(self):
         return self.value is None
 
-    def close_enough(self, value, rel=0.00001, tol=None):
-        if isinstance(self.value, Number) and isinstance(value, Number):
-            if tol is not None:
-                return abs(value - self.value) < (1 + rel) * tol
-            elif value and self.value:
-                return math.isclose(self.value, value, rel_tol=rel)
-            else:
-                return math.isclose(self.value, value, abs_tol=1e-8)
-        else:
+    def close_enough(self, value, rel=1e-05, tol=None):
+        """TODO: Implement this function"""
+        # Handle None values
+        if self.value is None or value is None:
             return self.value == value
+    
+        # If both are numbers, use tolerance-based comparison
+        if isinstance(self.value, Number) and isinstance(value, Number):
+            # Use absolute tolerance if provided, otherwise use relative tolerance
+            if tol is not None:
+                return abs(self.value - value) <= tol
+            else:
+                # Relative tolerance: |a - b| <= rel * max(|a|, |b|)
+                return abs(self.value - value) <= rel * max(abs(self.value), abs(value))
+    
+        # For non-numeric values, do exact comparison
+        return self.value == value
 
 
 class _CellRange(_CellBase):
