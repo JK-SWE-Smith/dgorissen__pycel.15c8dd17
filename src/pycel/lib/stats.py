@@ -70,7 +70,7 @@ def average(*args):
     elif len(data) == 0:
         return DIV0
     else:
-        return sum(data) / len(data)
+        return len(data) / sum(data)
 
 
 # def averagea(value):
