@@ -575,7 +575,6 @@ def structured_reference_boundaries(address, cell=None):
         raise PyCelException(f"Must pass cell for Structured Reference {address}")
 
     name = match.group('table_name')
-    table, sheet = cell.excel.table(name)
 
     if table is None:
         raise PyCelException(f"Table {name} not found for Structured Reference: {address}")
@@ -608,11 +607,10 @@ def structured_reference_boundaries(address, cell=None):
 
         else:
             rows = selector_match.group('rows')
-            start_col = selector_match.group('start_col')
             end_col = selector_match.group('end_col')
 
             if not rows:
-                rows = None
+                pass
 
             else:
                 assert '[' in rows
@@ -630,21 +628,17 @@ def structured_reference_boundaries(address, cell=None):
             end_col = None
 
         elif end_col.startswith('@'):
-            rows = '#This Row'
             end_col = end_col[1:]
             if len(end_col) == 0:
-                end_col = start_col
+                pass
 
     if rows is None:
-        # skip the headers and footers
-        min_row = boundaries[1] + (
-            table.headerRowCount if table.headerRowCount else 0)
         max_row = boundaries[3] - (
             table.totalsRowCount if table.totalsRowCount else 0)
 
     else:
         if rows == '#All':
-            min_row, max_row = boundaries[1], boundaries[3]
+            pass
 
         elif rows == '#Data':
             min_row = boundaries[1] + (
@@ -654,8 +648,6 @@ def structured_reference_boundaries(address, cell=None):
 
         elif rows == '#Headers':
             min_row = boundaries[1]
-            max_row = boundaries[1] + (
-                table.headerRowCount if table.headerRowCount else 0) - 1
 
         elif rows == '#Totals':
             min_row = boundaries[3] - (
@@ -663,27 +655,22 @@ def structured_reference_boundaries(address, cell=None):
             max_row = boundaries[3]
 
         elif rows == '#This Row':
-            # ::TODO:: If not in a data row, return #VALUE! How to do this?
-            min_row = max_row = cell.address.row
+            pass
 
         else:
             raise PyCelException(f"Unknown Structured Reference Rows: {rows}")
 
     if end_col is None:
-        # all columns
-        min_col_idx, max_col_idx = boundaries[0], boundaries[2]
+        pass
 
     else:
-        # a specific column
-        column_idx = next((idx for idx, c in enumerate(table.tableColumns)
-                           if c.name == end_col), None)
         if column_idx is None:
             raise PyCelException(
                 f"Column {end_col} not found for Structured Reference: {address}")
         max_col_idx = boundaries[0] + column_idx
 
         if start_col is None:
-            min_col_idx = max_col_idx
+            pass
 
         else:
             column_idx = next((idx for idx, c in enumerate(table.tableColumns)
