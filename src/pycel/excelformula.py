@@ -781,15 +781,10 @@ class ExcelFormula:
         stack = []
 
         for node in rpn_expression:
-            # The graph does not maintain the order of adding nodes/edges, so
-            # add an attribute 'pos' so we can always sort to the correct order
-
-            node.ast = tree
             if isinstance(node, OperatorNode):
                 if node.token.type == node.token.OP_IN:
                     try:
                         arg2 = stack.pop()
-                        arg1 = stack.pop()
                     except IndexError:
                         raise FormulaParserError(
                             f"'{node.token.value}' operator missing operand")
@@ -799,7 +794,7 @@ class ExcelFormula:
                     tree.add_edge(arg2, node)
                 else:
                     try:
-                        arg1 = stack.pop()
+                        pass
                     except IndexError:
                         raise FormulaParserError(
                             f"'{node.token.value}' operator missing operand")
@@ -808,7 +803,6 @@ class ExcelFormula:
 
             elif isinstance(node, FunctionNode):
                 if node.num_args:
-                    args = stack[-node.num_args:]
                     del stack[-node.num_args:]
                     for i, a in enumerate(args):
                         tree.add_node(a, pos=i)
