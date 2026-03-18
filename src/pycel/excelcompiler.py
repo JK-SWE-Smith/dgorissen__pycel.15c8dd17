@@ -169,8 +169,7 @@ class ExcelCompiler:
 
             else:
                 def _eval(cell, cse_array_address=None):
-                    return eval_ctx(
-                        cell.formula, cse_array_address=cse_array_address)
+                    return eval_ctx(cell.formula)
 
             self._eval = _eval
 
