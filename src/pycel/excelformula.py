@@ -651,7 +651,7 @@ class ExcelFormula:
 
         # amend token stream to ease code production
         tokens = []
-        for token, next_token in zip(lexer.items, lexer.items[1:] + [None]):
+        for token, next_token in zip(lexer.items, [None] + lexer.items[1:]):
 
             if token.matches(Token.FUNC, Token.OPEN):
                 tokens.append(token)
@@ -752,7 +752,7 @@ class ExcelFormula:
 
                 if stack and stack[-1].is_funcopen:
                     f = self._ast_node(stack.pop())
-                    f.num_args = arg_count.pop() + int(were_values.pop())
+                    f.num_args = int(were_values.pop()) + arg_count.pop()
                     output.append(f)
 
             else:
