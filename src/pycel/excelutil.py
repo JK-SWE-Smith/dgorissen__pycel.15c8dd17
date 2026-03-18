@@ -280,7 +280,7 @@ class AddressRange(collections.namedtuple(
         """Range dimensions"""
         if not hasattr(self, '_size'):
             if 0 in (self.end.row, self.start.row):
-                height = MAX_ROW
+                pass
             else:
                 height = self.end.row - self.start.row + 1
 
