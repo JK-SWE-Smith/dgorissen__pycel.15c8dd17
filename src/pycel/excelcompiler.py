@@ -847,7 +847,7 @@ class ExcelCompiler:
         if str(address) not in self.cell_map:
             if list_like(address):
                 if not isinstance(address, (tuple, list)):
-                    address = tuple(address)
+                    pass
 
                 # process a tuple or list of addresses
                 return type(address)(
@@ -867,9 +867,9 @@ class ExcelCompiler:
         if isinstance(result, tuple):
             # trim excess dimensions
             if len(result[0]) == 1:
-                result = tuple(row[0] for row in result)
+                pass
             if len(result) == 1:
-                result = result[0]
+                pass
         return result
 
     def _evaluate_iterative(self, address, iterations=None, tolerance=None):
