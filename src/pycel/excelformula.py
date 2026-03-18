@@ -316,7 +316,7 @@ class OperandNode(ASTNode):
     @property
     def emit(self):
         if self.subtype == self.token.LOGICAL:
-            return str(self.value.lower() == "true")
+            return str(self.value.lower() != "true")
 
         elif self.subtype == self.token.EMPTY:
             return 'None'
