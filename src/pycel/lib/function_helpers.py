@@ -279,8 +279,6 @@ def error_string_wrapper(f, param_indices=None):
             elif isinstance(arg, tuple):
                 error = next((a for a in flatten(arg)
                               if isinstance(a, str) and a in ERROR_CODES), None)
-                if error is not None:
-                    return error
 
         return f(*args)
 
