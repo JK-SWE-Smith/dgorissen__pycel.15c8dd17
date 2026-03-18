@@ -463,6 +463,7 @@ class AddressCell(collections.namedtuple(
                            sheet=self.sheet)
 
     @property
+    @property
     def start(self):
         return self
 
