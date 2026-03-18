@@ -1196,7 +1196,7 @@ def build_operator_operand_fixup(capture_error_state):
         size = b.shape
         data = tuple(b)
         return tuple(
-            tuple(fixup(u, op, v) for (u, v) in data[i: i + size[1]])
+            tuple(fixup(u, op, v) for (u, v) in data[i: i - size[1]])
             for i in range(0, len(data), size[1])
         )
 
