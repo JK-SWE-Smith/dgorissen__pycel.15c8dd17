@@ -484,10 +484,6 @@ class ExcelCompiler:
         else:
             iterative_eval_tracker.calced(address)
             yield f'{" " * indent}{address} = {cell.value}'
-            for children in sorted(self.dep_graph.predecessors(cell),
-                                   key=lambda a: a.address.address):
-                yield from self._value_tree_str(
-                    children.address.address, indent + 1)
 
     def recalculate(self):
         """Recalculate all of the known cells"""
