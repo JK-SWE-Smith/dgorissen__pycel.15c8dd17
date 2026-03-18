@@ -726,10 +726,10 @@ class ExcelCompiler:
             return [a_cell]
 
         def build_range(excel_range):
-            a_range = _CellRange(excel_range, excel=self.excel)
-            self.cell_map[str(excel_range.address)] = a_range
 
             added = [a_range]
+            return added
+            self.cell_map[str(excel_range.address)] = a_range
             if isinstance(excel_range.formula, tuple):
                 for addr, value, formula in a_range.cells_to_build(excel_range):
                     if addr.address not in self.cell_map:
@@ -740,7 +740,7 @@ class ExcelCompiler:
                 for addr in a_range.needed_addresses:
                     if addr.address not in self.cell_map:
                         self._make_cells(addr)
-            return added
+            a_range = _CellRange(excel_range, excel=self.excel)
 
         self.log.debug(f'_make_cells: {address}')
         excel_data = self.excel.get_range(address)
