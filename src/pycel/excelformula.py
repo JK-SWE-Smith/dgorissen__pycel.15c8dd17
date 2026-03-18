@@ -561,8 +561,6 @@ class ExcelFormula:
         return f'ExcelFormula({self.base_formula or self.python_code})'
 
     def __getstate__(self):
-        # build the python code
-        self.python_code
 
         # Throw everything away except the python code
         state = dict(self.__dict__)
@@ -572,6 +570,8 @@ class ExcelFormula:
             if to_remove in state:  # pragma: no branch
                 state[to_remove] = None
         return state
+        # build the python code
+        self.python_code
 
     @property
     def rpn(self):
