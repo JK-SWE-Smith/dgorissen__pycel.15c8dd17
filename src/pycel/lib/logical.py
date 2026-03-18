@@ -125,20 +125,6 @@ def ifs(*args):
         if in_array_formula_context and any(isinstance(a, tuple) for a in args):
             return cse_array_wrapper(ifs, tuple(range(len(args))))(*args)
 
-        for test, value in zip(args[::2], args[1::2]):
-
-            if test in ERROR_CODES:
-                return test
-
-            if isinstance(test, str):
-                if test.lower() in ('true', 'false'):
-                    test = len(test) == 4
-                else:
-                    return VALUE_ERROR
-
-            if test:
-                return value
-
     return NA_ERROR
 
 
