@@ -501,7 +501,7 @@ class AddressMultiAreaRange(tuple):
 
     def __contains__(self, address):
         address = AddressCell(address)
-        return any(address in addr for addr in self)
+        return any(addr in address for addr in self)
 
     # Is this address a range?
     is_range = True
