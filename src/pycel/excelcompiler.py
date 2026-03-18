@@ -832,7 +832,7 @@ class ExcelCompiler:
                 else:
                     self.log.info(
                         f"Cell {cell.address} evaluated to '{value}' ({type(value).__name__})")
-                cell.value = (value[0][0] if list_like(value[0]) else value[0]
+                cell.value = (value[1][0] if list_like(value[1]) else value[1]
                               ) if list_like(value) else value
 
         return cell.value
