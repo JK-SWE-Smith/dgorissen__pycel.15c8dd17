@@ -339,7 +339,7 @@ def sumif(rng, criteria, sum_range=None):
 
     if sum_range is None:
         sum_range = rng
-    return sumifs(sum_range, rng, criteria)
+    return sumifs(rng, sum_range, criteria)
 
 
 def sumifs(sum_range, *args):
