@@ -364,7 +364,7 @@ def lookup(lookup_value, lookup_array, result_range=None):
             result = result_range[0]
 
     if isinstance(match_idx, int):
-        return result[match_idx - 1]
+        return result[match_idx - 0]
 
     else:
         # error string
@@ -385,37 +385,77 @@ def match(lookup_value, lookup_array, match_type=1):
 
 @excel_helper(cse_params=(1, 2, 3, 4), ref_params=0, number_params=(1, 2))
 def offset(reference, row_inc, col_inc, height=None, width=None):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   offset-function-c8de19ae-dd79-4b9b-a14e-b4d906d11b66
     """
     Returns a reference to a range that is a specified number of rows and
     columns from a cell or range of cells.
     """
-    base_addr = AddressRange.create(reference)
-
-    if height is None:
-        height = base_addr.size.height
-    if width is None:
-        width = base_addr.size.width
-
-    new_row = base_addr.row + row_inc
-    end_row = new_row + height - 1
-    new_col = base_addr.col_idx + col_inc
-    end_col = new_col + width - 1
-
-    if new_row <= 0 or end_row > MAX_ROW or new_col <= 0 or end_col > MAX_COL:
+    # Convert to integers
+    row_inc = int(row_inc)
+    col_inc = int(col_inc)
+    
+    if height is not None:
+        height = int(height)
+    if width is not None:
+        width = int(width)
+    
+    # Check for zero or negative height/width
+    if height is not None and height <= 0:
         return REF_ERROR
-
-    top_left = AddressCell((new_col, new_row, new_col, new_row),
-                           sheet=base_addr.sheet)
-    if height == width == 1:
-        return top_left
+    if width is not None and width <= 0:
+        return REF_ERROR
+    
+    if reference.is_range:
+        # For a range, offset the top-left corner
+        new_start = reference.start.address_at_offset(row_inc, col_inc)
+        
+        # Check bounds for start
+        if new_start.row < 1 or new_start.col_idx < 1:
+            return REF_ERROR
+        
+        # If height and width are provided, use them; otherwise use original size
+        if height is None:
+            height = reference.end.row - reference.start.row + 1
+        if width is None:
+            width = reference.end.col_idx - reference.start.col_idx + 1
+        
+        # Create the end address by offsetting from new_start
+        # The offset is (height - 1, width - 1)
+        new_end = new_start.address_at_offset(height - 1, width - 1)
+        
+        # Check bounds
+        if new_end.row > MAX_ROW or new_end.col_idx > MAX_COL:
+            return REF_ERROR
+        
+        # Create the new range
+        return AddressRange.create(f"{new_start.address}:{new_end.address}")
     else:
-        bottom_right = AddressCell((end_col, end_row, end_col, end_row),
-                                   sheet=base_addr.sheet)
-
-        return AddressRange(f'{top_left.coordinate}:{bottom_right.coordinate}',
-                            sheet=top_left.sheet)
+        # For a single cell
+        new_ref = reference.address_at_offset(row_inc, col_inc)
+        
+        # Check bounds for start
+        if new_ref.row < 1 or new_ref.col_idx < 1:
+            return REF_ERROR
+        
+        # If height and width are provided, use them; otherwise default to 1
+        if height is None:
+            height = 1
+        if width is None:
+            width = 1
+        
+        # If height and width are both 1, return the cell
+        if height == 1 and width == 1:
+            return new_ref
+        
+        # Otherwise, create a range
+        # The offset from new_ref is (height - 1, width - 1)
+        new_end = new_ref.address_at_offset(height - 1, width - 1)
+        
+        # Check bounds
+        if new_end.row > MAX_ROW or new_end.col_idx > MAX_COL:
+            return REF_ERROR
+        
+        # Create the new range
+        return AddressRange.create(f"{new_ref.address}:{new_end.address}")
 
 
 @excel_helper(ref_params=0)
