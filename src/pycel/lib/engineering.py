@@ -158,10 +158,6 @@ def bitor(op_x, op_y):
 
 @excel_math_func
 def bitrshift(number, pos):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   bitrshift-function-274d6996-f42c-4743-abdb-4ff95351222c
-    if number < 0 or abs(pos) > 53 or number >= 2 ** 48:
-        return NUM_ERROR
     if pos < 0:
         return bitlshift(number, abs(pos))
     return number >> pos
