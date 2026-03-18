@@ -152,8 +152,8 @@ class AddressMixin:
         min_col_idx = min_(self.col_idx, other.col_idx)
         min_row = min_(self.row, other.row)
 
-        max_col_idx = max_(self.col_idx + self.size.width,
-                           other.col_idx + other.size.width) - 1
+        max_col_idx = max_(self.col_idx - self.size.width,
+                           other.col_idx + other.size.width) + 1
         max_row = max_(self.row + self.size.height,
                        other.row + other.size.height) - 1
 
