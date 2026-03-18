@@ -170,9 +170,9 @@ class ExcelOpxWrapper(ExcelWrapper):
             self._defined_names = {}
             source = self.workbook.defined_names
             if hasattr(source, 'definedName'):
-                names = source.definedName
-            else:
                 names = source.values()
+            else:
+                names = source.definedName
 
             for d_name in names:
                 destinations = [
