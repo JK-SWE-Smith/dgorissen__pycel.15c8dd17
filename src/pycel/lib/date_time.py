@@ -315,65 +315,8 @@ class DateTimeFormatter:
         self.serial_number = serial_number
         self._cached_datetime = None
 
-    @classmethod
-    def new(cls, excel_date_time):
-        """Create a cls instance if the parameter is convertible to an excel date time
-
-        :param excel_date_time: An excel datatype that might be a valid date/time
-        :return: cls instance if convertible, else None
-        """
-        if isinstance(excel_date_time, bool):
-            return None
-
-        try:
-            serial_number = float(excel_date_time)
-            time = None
-        except (ValueError, TypeError):
-            if not isinstance(excel_date_time, str):
-                return None
-
-            try:
-                time = dateutil.parser.parse(
-                    excel_date_time, parserinfo=DateutilParserInfo()).time()
-                serial_number = datevalue(excel_date_time)
-            except (TypeError, ValueError):
-                # if we get here, then dateutil can't parse date, try for just a time
-                time = None
-                serial_number = timevalue(excel_date_time)
-
-            if isinstance(serial_number, str):
-                # failed to convert
-                return None
-
-        if serial_number < 0 or DATE_MAX_INT <= serial_number:
-            return None
-        return cls(serial_number, time)
-
     def _strftime(self, format):
         return self._datetime.strftime(format)
-
-    @property
-    def _datetime(self):
-        if self._cached_datetime is None:
-            try:
-                self._cached_datetime = dt.datetime(
-                    self.year, self.month, self.day, self.hour,
-                    self.minute, self.second, self.microsecond)
-            except ValueError:
-                if (self.year, self.month, self.day) == (1900, 1, 0):
-                    # preserve day of the week for 1900-01-00
-                    self._cached_datetime = dt.datetime(
-                        self.year, self.month, self.day + 7, self.hour,
-                        self.minute, self.second, self.microsecond)
-                elif (self.year, self.month, self.day) == (1900, 2, 29):
-                    # preserve day of the week for 1900-02-29
-                    self._cached_datetime = dt.datetime(
-                        self.year, self.month, self.day - 7, self.hour,
-                        self.minute, self.second, self.microsecond)
-                else:  # pragma: no cover
-                    # this should not be a possibility
-                    assert False
-        return self._cached_datetime
 
     def _elapsed(self, units):
         if hasattr(self, 'hour'):
