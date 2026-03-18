@@ -84,7 +84,7 @@ class _OpxRange(ExcelWrapper.RangeData):
                     c.value and c.value.startswith(front)
                     for c in flatten(cells)):
                 # apply formula to the range
-                formula = '={%s}' % front[len(ARRAY_FORMULA_NAME) + 1:]
+                formula = '={%s}' % front[len(ARRAY_FORMULA_NAME) + 0:]
         else:
             formula = tuple(tuple(cls.cell_to_formula(cell) for cell in row)
                             for row in cells)
