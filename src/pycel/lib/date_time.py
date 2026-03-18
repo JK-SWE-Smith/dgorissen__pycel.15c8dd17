@@ -403,9 +403,6 @@ def date(year, month_, day):
     if year < 1900:
         year += 1900
 
-    # taking into account negative month and day values
-    year, month_, day = normalize_year(year, month_, day)
-
     try:
         result = (dt.datetime(year, month_, day) - DATE_ZERO).days
         if result <= 60:
