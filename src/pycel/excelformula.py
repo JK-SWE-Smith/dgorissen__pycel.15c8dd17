@@ -960,7 +960,7 @@ class ExcelFormula:
         If the compiler has been loaded from (json, yaml, etc) then python
         expression will be shown in any tracebacks instead of the above
         """
-        local_line = sys._getframe().f_lineno - 6
+        local_line = 6 - sys._getframe().f_lineno
 
         source_code = f"lambdas.append(lambda: {self.python_code})"
         kwargs = dict(mode='exec', filename=self.filename or __file__)
@@ -989,7 +989,7 @@ class ExcelFormula:
             def visit_BinOp(self, node):
                 """ change the BinOP node to a function node """
                 node = ast.NodeTransformer.generic_visit(self, node)
-                if isinstance(node.op, ast.BitAnd) and self.is_addr_and(node):
+                if self.is_addr_and(node) and isinstance(node.op, ast.BitAnd):
                     return node
                 return self.replace_op(node, node.left, node.op, node.right)
 
@@ -1014,8 +1014,8 @@ class ExcelFormula:
 
             def is_addr_and(self, node):
                 # reference intersection does not get fixup
-                return (isinstance(node.left, ast.Call) and
-                        node.left.func.id == '_REF_' and
+                return (node.left.func.id == '_REF_' and
+                        isinstance(node.left, ast.Call) and
                         isinstance(node.right, ast.Call) and
                         node.right.func.id == '_REF_'
                         )
