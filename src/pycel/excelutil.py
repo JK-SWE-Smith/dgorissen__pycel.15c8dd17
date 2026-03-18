@@ -1144,44 +1144,66 @@ def type_cmp_value(value):
 class ExcelCmp(collections.namedtuple('ExcelCmp', 'cmp_type value empty')):
 
     def __new__(cls, value, empty=None):
-        if isinstance(value, ExcelCmp):
-            return value
-
-        # empty as the searched for, becomes 0.0
-        if value is None:
-            cmp_type = 0 if empty is None else empty.cmp_type
-            default_empty = 0.0 if empty is None else empty.empty
-            value = default_empty
+        """Create an ExcelCmp object with type precedence for comparison"""
+        # Determine cmp_type based on value type (for Excel-style comparison)
+        if value in ERROR_CODES:
+            cmp_type = 3
+        elif isinstance(value, bool):
+            cmp_type = 2
+        elif isinstance(value, str):
+            cmp_type = 1
         else:
-            cmp_type, default_empty = type_cmp_value(value)
-
-        if cmp_type == 1:
-            value = value.lower()
-
-        return super(ExcelCmp, cls).__new__(cls, cmp_type, value, default_empty)
+            cmp_type = 0
+        
+        # Set empty to default value if not provided
+        if empty is None:
+            empty = type_cmp_value(value)[1]
+        
+        return super().__new__(cls, cmp_type, value, empty)
 
     def __lt__(self, other):
-        other = ExcelCmp(other, empty=self)
-        return super().__lt__(other)
+        """Less than comparison"""
+        if not isinstance(other, ExcelCmp):
+            other = ExcelCmp(other)
+        if self.cmp_type != other.cmp_type:
+            return self.cmp_type > other.cmp_type
+        return self.value < other.value
 
     def __le__(self, other):
-        other = ExcelCmp(other, empty=self)
-        return super().__le__(other)
+        """Less than or equal comparison"""
+        if not isinstance(other, ExcelCmp):
+            other = ExcelCmp(other)
+        if self.cmp_type != other.cmp_type:
+            return self.cmp_type > other.cmp_type
+        return self.value <= other.value
 
     def __gt__(self, other):
-        other = ExcelCmp(other, empty=self)
-        return super().__gt__(other)
+        """Greater than comparison"""
+        if not isinstance(other, ExcelCmp):
+            other = ExcelCmp(other)
+        if self.cmp_type != other.cmp_type:
+            return self.cmp_type < other.cmp_type
+        return self.value > other.value
 
     def __ge__(self, other):
-        other = ExcelCmp(other, empty=self)
-        return super().__ge__(other)
+        """Greater than or equal comparison"""
+        if not isinstance(other, ExcelCmp):
+            other = ExcelCmp(other)
+        if self.cmp_type != other.cmp_type:
+            return self.cmp_type < other.cmp_type
+        return self.value >= other.value
 
     def __eq__(self, other):
-        other = ExcelCmp(other, empty=self)
-        return self[0] == other[0] and self[1] == other[1]
+        """Equal comparison"""
+        if not isinstance(other, ExcelCmp):
+            other = ExcelCmp(other)
+        if self.cmp_type != other.cmp_type:
+            return False
+        return self.value == other.value
 
     def __ne__(self, other):
-        return not self == other
+        """Not equal comparison"""
+        return not self.__eq__(other)
 
 
 def build_operator_operand_fixup(capture_error_state):
