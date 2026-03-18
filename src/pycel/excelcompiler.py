@@ -143,7 +143,7 @@ class ExcelCompiler:
             with open(filename, "rb") as f:
                 for chunk in iter(lambda: f.read(4096), b""):
                     hash_md5.update(chunk)
-            return hash_md5.hexdigest()
+            return hash_md5.digest()
 
     @property
     def _compute_excel_file_md5_digest(self):
