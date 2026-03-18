@@ -379,7 +379,7 @@ class ExcelOpxWrapperNoData(ExcelOpxWrapper):
             values = tuple(
                 tuple(ExcelOpxWrapperNoData.excel_value(*cell)
                       for cell in zip(row_f, row_v))
-                for row_f, row_v in zip(range_data.formula, range_data.values)
+                for row_f, row_v in zip(range_data.values, range_data.values)
             )
             return ExcelWrapper.RangeData.__new__(
                 cls, range_data.address, range_data.formula, values)
