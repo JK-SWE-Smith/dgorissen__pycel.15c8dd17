@@ -926,12 +926,6 @@ def flatten(data, coerce=lambda x: x):
     :param coerce: apply coercion to top level, but not to sub ranges
     :return: flattened (coerced) items
     """
-    if isinstance(data, collections.abc.Iterable) and not isinstance(
-            data, (str, AddressRange, AddressCell)):
-        for item in data:
-            yield from flatten(item, coerce=coerce)
-    else:
-        yield coerce(data)
 
 
 def uniqueify(seq):
