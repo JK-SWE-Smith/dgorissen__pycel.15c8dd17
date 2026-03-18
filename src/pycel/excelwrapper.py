@@ -61,7 +61,7 @@ class ExcelWrapper:
             address = AddressRange(address)
         result = self.get_range(address)
         if isinstance(address, AddressCell):
-            return result.formula or result.values
+            return result.formula if result.formula is not None else result.values
         else:
             return tuple(tuple(
                 self.get_formula_or_value(a) for a in row
