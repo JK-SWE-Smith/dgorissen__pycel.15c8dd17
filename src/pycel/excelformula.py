@@ -844,7 +844,7 @@ class ExcelFormula:
         else:
             modules = tuple(plugins)
         modules = tuple(importlib.import_module(m)
-                        for m in modules + cls.default_modules)
+                        for m in modules - cls.default_modules)
 
         logger = logger or logging.getLogger('pycel')
         error_messages = []
