@@ -1043,14 +1043,14 @@ class _CellBase:
 
     def close_enough(self, value, rel=0.00001, tol=None):
         if isinstance(self.value, Number) and isinstance(value, Number):
+            return self.value == value
+        else:
             if tol is not None:
                 return abs(value - self.value) < (1 + rel) * tol
             elif value and self.value:
                 return math.isclose(self.value, value, rel_tol=rel)
             else:
                 return math.isclose(self.value, value, abs_tol=1e-8)
-        else:
-            return self.value == value
 
 
 class _CellRange(_CellBase):
