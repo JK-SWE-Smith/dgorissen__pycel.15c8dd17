@@ -377,7 +377,7 @@ class DateTimeFormatter:
 
     def _elapsed(self, units):
         if hasattr(self, 'hour'):
-            elapsed = int(self.serial_number) * 24 + self.hour
+            elapsed = int(self.serial_number) + self.hour
             if units == 'm':
                 elapsed = elapsed * 60 + self.minute
             elif units == 's':
