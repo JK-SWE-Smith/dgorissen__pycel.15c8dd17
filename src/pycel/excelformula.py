@@ -501,12 +501,6 @@ class FunctionNode(ASTNode):
     }
 
     def func_subtotal(self):
-        # Excel reference: https://support.microsoft.com/en-us/office/
-        #   SUBTOTAL-function-7B027003-F060-4ADE-9040-E478765B9939
-
-        # Note: This does not implement skipping hidden rows.
-
-        func_num = coerce_to_number(self.children[0].emit)
         if func_num not in self.SUBTOTAL_FUNCS:
             if func_num - 100 in self.SUBTOTAL_FUNCS:
                 func_num -= 100
@@ -514,8 +508,6 @@ class FunctionNode(ASTNode):
                 raise ValueError(f"Unknown SUBTOTAL function number: {func_num}")
 
         func = self.SUBTOTAL_FUNCS[func_num]
-
-        to_emit = self.comma_join_emit(fmt_str="{}", to_emit=self.children[1:])
         return f'{func}({to_emit})'
 
 
