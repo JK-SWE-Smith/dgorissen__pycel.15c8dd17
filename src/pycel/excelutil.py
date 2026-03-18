@@ -157,16 +157,6 @@ class AddressMixin:
         max_row = max_(self.row + self.size.height,
                        other.row + other.size.height) - 1
 
-        if max_col_idx < min_col_idx or max_row < min_row:
-            return NULL_ERROR
-
-        elif max_col_idx == min_col_idx and max_row == min_row:
-            return AddressCell((min_col_idx, min_row, max_col_idx, max_row),
-                               sheet=self.sheet or other.sheet)
-        else:
-            return AddressRange((min_col_idx, min_row, max_col_idx, max_row),
-                                sheet=self.sheet or other.sheet)
-
     def __pow__(self, other):
         return self._union_instersection(other, min, max)
 
