@@ -1054,52 +1054,88 @@ class _CellBase:
 
 
 class _CellRange(_CellBase):
-    # TODO: only supports rectangular ranges
 
     def __init__(self, data, excel=None):
-        formula = None
-        if data.formula and isinstance(data.formula, str):
-            formula = data.formula
-            if formula.startswith('={') and formula[-1] == '}':
-                formula = '=' + formula[2:-1]
-
-        super().__init__(address=data.address, formula=formula, excel=excel)
-        if not self.address.sheet:
-            raise ValueError(f"Must pass in a sheet: {self.address}")
-
-        self.addresses = data.address.resolve_range
-        self.size = data.address.size
-        self.value = None
+        """Initialize a cell range from Excel range data
+        
+        :param data: ExcelOpxWrapper.RangeData object containing address, formula, and values
+        :param excel: Excel wrapper instance
+        """
+        self.excel = excel
+        self.address = data.address
+        
+        # Handle formula - could be a string or a tuple (for CSE array formulas)
+        formula = data.formula
+        formula_is_python_code = excel is None or isinstance(
+            excel, _CompiledImporter)
+        self.formula = formula and ExcelFormula(
+            formula, cell=self,
+            formula_is_python_code=formula_is_python_code) or None
+        
+        # Store the values
+        self.value = data.values
 
     def __getstate__(self):
+        """Return state for serialization, removing non-serializable excel reference"""
         state = dict(self.__dict__)
         state['excel'] = None
         return state
 
     def __repr__(self):
-        return str(self.address)
-
+        """String representation of the range"""
+        if self.formula:
+            return f"{self.address} -> {self.formula}"
+        elif self.value is not None:
+            return f"{self.address} -> {self.value}"
+        else:
+            return f"{self.address} -> (range)"
+    
     __str__ = __repr__
 
     def __iter__(self):
-        return flatten(self.addresses)
+        """Iterate over cells in the range"""
+        if self.value is not None:
+            for row in self.value:
+                for cell_value in row:
+                    yield cell_value
 
     @property
     def serialize(self):
-        # Ranges with formulas need to be serialized
-        return bool(self.formula)
+        """Whether this range should be serialized"""
+        return True
 
     @property
     def needed_addresses(self):
-        return self.formula and self.formula.needed_addresses or iter(self)
+        """Return the addresses that this range depends on"""
+        if self.formula:
+            return self.formula.needed_addresses
+        return ()
 
     def cells_to_build(self, data):
-        assert isinstance(data.formula, tuple)
-        return zip(  # pragma: no branch
-            self,  # address
-            flatten(v for row in data.values for v in row),  # value
-            flatten(f for row in data.formula for f in row)  # formula
-        )
+        """Yield cells to build from CSE array formula data
+        
+        :param data: ExcelOpxWrapper.RangeData object
+        :yield: tuples of (AddressCell, value, formula)
+        """
+        # data.formula is a tuple for CSE array formulas
+        # Each element is (address, formula) for each cell in the range
+        if isinstance(data.formula, tuple):
+            for idx, formula_item in enumerate(data.formula):
+                # formula_item is (address, formula) or similar structure
+                if isinstance(formula_item, tuple) and len(formula_item) >= 2:
+                    addr = formula_item[0]
+                    formula = formula_item[1]
+                    # Get corresponding value if available
+                    value = None
+                    if self.value is not None:
+                        # Calculate row and col indices
+                        row_idx = idx // len(self.value[0]) if self.value else 0
+                        col_idx = idx % len(self.value[0]) if self.value else 0
+                        if self.value and row_idx < len(self.value):
+                            if col_idx < len(self.value[row_idx]):
+                                value = self.value[row_idx][col_idx]
+                    
+                    yield AddressCell(addr), value, formula
 
 
 class _Cell(_CellBase):
