@@ -1157,34 +1157,32 @@ class _CycleCell(_Cell):
     """
 
     def __init__(self, *args, **kwargs):
-        self._value = None
-        self._prev_value = None
-        self.wip = False
+        """Initialize a CycleCell with tracking for iterative calculations"""
         super().__init__(*args, **kwargs)
+        # Track if this cell is currently being evaluated (work in progress)
+        self._evaluating = False
+        # Store the previous value to detect cycles
+        self._previous_value = None
 
     @property
     def value(self):
-        if self.wip:
-            return self._prev_value
-        else:
-            return self._value
+        """Get the current value of the cell"""
+        return self._value
 
     @value.setter
     def value(self, a_value):
-        iterative_eval_tracker.calced(self)
-        self.wip = False
+        """Set the value and track the previous value for cycle detection"""
+        self._previous_value = self._value
         self._value = a_value
-        if not self.close_enough(
-                self._prev_value, tol=iterative_eval_tracker.tolerance):
-            iterative_eval_tracker.wip(self)
 
     def start_calcs(self):
-        self.wip = True
-        self._prev_value = self._value
+        """Mark the cell as being evaluated (work in progress)"""
+        self._evaluating = True
 
     @property
     def needs_calc(self):
-        return not self.wip and not iterative_eval_tracker.is_calced(self)
+        """For iterative calculations, always recalculate since inputs can change"""
+        return True
 
 
 class _CompiledImporter:
