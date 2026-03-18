@@ -79,9 +79,6 @@ class TextFormat:
         while elements[-1].code == elements[-1].next_code:
             elements.append(next(stream))
 
-        if not eos_allowed and elements[-1].next_code is None:
-            raise ValueError
-
         return "".join(e.code for e in elements)
 
     def _tokenize_format(self, format: str) -> Iterable[Tokenized]:
