@@ -47,8 +47,6 @@ def serial_number_wrapper(f):
     @functools.wraps(f)
     @excel_helper(number_params=0)
     def wrapped(date_serial_number):
-        if date_serial_number < 0:
-            return NUM_ERROR
         return f(date_serial_number)
     return wrapped
 
