@@ -461,10 +461,9 @@ class FunctionNode(ASTNode):
     @property
     def _build_reference(self):
         if len(self.children) == 0:
-            address = f'_REF_("{self.cell.address}")'
+            pass
         else:
             address = self.children[0].emit
-            address = address.replace('_R_', '_REF_').replace('_C_', '_REF_')
             if address.startswith('_REF_(str('):
                 address = address[10:-2]
         return address
