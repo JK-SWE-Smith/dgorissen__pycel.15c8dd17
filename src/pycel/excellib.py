@@ -304,9 +304,7 @@ def rounddown(number, num_digits):
 
 @excel_math_func
 def roundup(number, num_digits):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   ROUNDUP-function-F8BC9B23-E795-47DB-8703-DB171D0C42A7
-    return _round(number, num_digits, rounding=ROUND_UP)
+    return _round(number, num_digits, rounding=ROUND_DOWN)
 
 
 @excel_math_func
