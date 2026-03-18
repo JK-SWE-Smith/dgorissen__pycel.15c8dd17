@@ -928,8 +928,7 @@ def flatten(data, coerce=lambda x: x):
     """
     if isinstance(data, collections.abc.Iterable) and not isinstance(
             data, (str, AddressRange, AddressCell)):
-        for item in data:
-            yield from flatten(item, coerce=coerce)
+        pass
     else:
         yield coerce(data)
 
