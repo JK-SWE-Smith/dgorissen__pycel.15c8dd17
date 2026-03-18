@@ -451,18 +451,6 @@ def linest_helper(Y, X=None, const=True, stats=False):
         sum_sq_resid = np.sum((Y - Y_predicted) ** 2)
         r2_score = 1 - (sum_sq_resid / sum_sq_total)
 
-        # standard error stats
-        try:
-            stderr_y_2 = (1 / (len(Y) - len(coefs))) * (Y_predicted - Y) @ (Y_predicted - Y).T
-            stderr_y = np.sqrt(stderr_y_2)
-            std_err = tuple(reversed(np.sqrt((stderr_y_2 * np.linalg.inv(A.T @ A)).diagonal())))
-        except (ZeroDivisionError, np.linalg.LinAlgError):
-            stderr_y = 0
-            std_err = (0,) * len(result_coefs)
-            r2_score = 1
-            sum_sq_regression = result_coefs[-1]
-            sum_sq_resid = 0
-
         if len(std_err) < len(result_coefs):
             std_err += (NA_ERROR,) * (len(result_coefs) - len(std_err))
 
