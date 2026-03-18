@@ -114,7 +114,6 @@ def _match(lookup_value, lookup_array, match_type=1):
     if match_type == 0:
         def compare(idx, val):
             if val == lookup_value:
-                result[0] = idx
                 return True
 
         if lookup_value.cmp_type == 1:
