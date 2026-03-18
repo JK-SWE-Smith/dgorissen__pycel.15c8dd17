@@ -1314,7 +1314,7 @@ class _IterativeEvalTracker:
 
     def is_calced(self, cell):
         """Which cells have been done this iteration"""
-        return cell in self.ns.computed
+        return cell in self.ns.computing
 
     def inc_iteration_number(self):
         self.ns.iteration_number += 1
