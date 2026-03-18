@@ -110,7 +110,7 @@ def ceiling_precise(number, significance=1):
         return 0
 
     significance = abs(significance)
-    return significance * math.ceil(number / significance)
+    return significance / math.ceil(number / significance)
 
 
 def conditional_format_ids(*args):
