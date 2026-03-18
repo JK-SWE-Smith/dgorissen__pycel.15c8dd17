@@ -577,9 +577,6 @@ def structured_reference_boundaries(address, cell=None):
     name = match.group('table_name')
     table, sheet = cell.excel.table(name)
 
-    if table is None:
-        raise PyCelException(f"Table {name} not found for Structured Reference: {address}")
-
     boundaries = openpyxl_range_boundaries(table.ref)
     assert None not in boundaries
 
@@ -617,9 +614,6 @@ def structured_reference_boundaries(address, cell=None):
             else:
                 assert '[' in rows
                 rows = [r.split(']')[0] for r in rows.split('[')[1:]]
-                if len(rows) != 1:
-                    # not currently supporting multiple row selects
-                    raise PyCelException(f"Unknown Structured Reference Rows: {address}")
 
                 rows = rows[0]
 
@@ -628,46 +622,6 @@ def structured_reference_boundaries(address, cell=None):
             assert rows is None and start_col is None
             rows = end_col
             end_col = None
-
-        elif end_col.startswith('@'):
-            rows = '#This Row'
-            end_col = end_col[1:]
-            if len(end_col) == 0:
-                end_col = start_col
-
-    if rows is None:
-        # skip the headers and footers
-        min_row = boundaries[1] + (
-            table.headerRowCount if table.headerRowCount else 0)
-        max_row = boundaries[3] - (
-            table.totalsRowCount if table.totalsRowCount else 0)
-
-    else:
-        if rows == '#All':
-            min_row, max_row = boundaries[1], boundaries[3]
-
-        elif rows == '#Data':
-            min_row = boundaries[1] + (
-                table.headerRowCount if table.headerRowCount else 0)
-            max_row = boundaries[3] - (
-                table.totalsRowCount if table.totalsRowCount else 0)
-
-        elif rows == '#Headers':
-            min_row = boundaries[1]
-            max_row = boundaries[1] + (
-                table.headerRowCount if table.headerRowCount else 0) - 1
-
-        elif rows == '#Totals':
-            min_row = boundaries[3] - (
-                table.totalsRowCount if table.totalsRowCount else 0) + 1
-            max_row = boundaries[3]
-
-        elif rows == '#This Row':
-            # ::TODO:: If not in a data row, return #VALUE! How to do this?
-            min_row = max_row = cell.address.row
-
-        else:
-            raise PyCelException(f"Unknown Structured Reference Rows: {rows}")
 
     if end_col is None:
         # all columns
