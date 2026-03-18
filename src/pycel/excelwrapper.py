@@ -46,11 +46,12 @@ class ExcelWrapper:
         """"""
 
     def get_formula_from_range(self, address):
+        """TODO: Implement this function"""
         if not is_address(address):
             address = AddressRange(address)
         result = self.get_range(address)
         if isinstance(address, AddressCell):
-            return result.formula if result.formula.startswith("=") else None
+            return result.formula
         else:
             return tuple(tuple(
                 self.get_formula_from_range(a) for a in row
