@@ -57,8 +57,6 @@ def _clean_logicals(*args):
         # return the first error in the list
         return error
     else:
-        values = tuple(x for x in values
-                       if not (x is None or isinstance(x, str)))
         return VALUE_ERROR if len(values) == 0 else values
 
 
