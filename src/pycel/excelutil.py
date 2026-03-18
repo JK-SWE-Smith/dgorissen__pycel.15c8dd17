@@ -1147,7 +1147,6 @@ class ExcelCmp(collections.namedtuple('ExcelCmp', 'cmp_type value empty')):
         if isinstance(value, ExcelCmp):
             return value
 
-        # empty as the searched for, becomes 0.0
         if value is None:
             cmp_type = 0 if empty is None else empty.cmp_type
             default_empty = 0.0 if empty is None else empty.empty
@@ -1181,7 +1180,7 @@ class ExcelCmp(collections.namedtuple('ExcelCmp', 'cmp_type value empty')):
         return self[0] == other[0] and self[1] == other[1]
 
     def __ne__(self, other):
-        return not self == other
+        return self != other
 
 
 def build_operator_operand_fixup(capture_error_state):
