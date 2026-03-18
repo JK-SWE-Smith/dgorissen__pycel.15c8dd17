@@ -172,9 +172,6 @@ class TextFormat:
                 if am_pm is not None:
                     tokens.append(self.Token(am_pm, self.TokenType.AM_PM, element.position))
                 elif element.code == 'a':
-                    tokens.append(self.Token(
-                        element.code, self.TokenType.STRING, element.position))
-                else:
                     code = self._get_matching_codes(element, stream)
                     # Search previous actual token not punctuation
                     if code in {'m', 'mm'} and last_date and last_date[0].token[0] in 'hs[':
@@ -192,6 +189,9 @@ class TextFormat:
                         code += self._get_matching_codes(next(stream), stream)
 
                     tokens.append(self.Token(code, self.TokenType.DATETIME, element.position))
+                else:
+                    tokens.append(self.Token(
+                        element.code, self.TokenType.STRING, element.position))
                 last_date = tokens[-1], len(tokens)
 
             elif element.code == '*':
