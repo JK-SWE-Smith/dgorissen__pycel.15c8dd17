@@ -339,29 +339,12 @@ def lookup(lookup_value, lookup_array, result_range=None):
     height = len(lookup_array)
     width = len(lookup_array[0])
 
-    # match across the largest dimension
-    if width <= height:
-        match_idx = _match(lookup_value, tuple(i[0] for i in lookup_array))
-        result = tuple(i[-1] for i in lookup_array)
-    else:
-        match_idx = _match(lookup_value, lookup_array[0])
-        result = lookup_array[-1]
-
     if result_range is not None:
         # if not a vector return NA
         if not list_like(result_range):
             return NA_ERROR
         rr_height = len(result_range)
         rr_width = len(result_range[0])
-
-        if rr_width < rr_height:
-            if rr_width != 1:
-                return NA_ERROR
-            result = tuple(i[0] for i in result_range)
-        else:
-            if rr_height != 1:
-                return NA_ERROR
-            result = result_range[0]
 
     if isinstance(match_idx, int):
         return result[match_idx - 1]
