@@ -129,10 +129,6 @@ bin2oct = functools.partial(_base2base, base_in=2, base_out=8)
 
 @excel_math_func
 def bitand(op_x, op_y):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   bitand-function-8a2be3d7-91c3-4b48-9517-64548008563a
-    if op_x < 0 or op_y < 0:
-        return NUM_ERROR
     return op_x & op_y
 
 
