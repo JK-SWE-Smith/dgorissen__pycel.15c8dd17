@@ -315,7 +315,7 @@ class AddressRange(collections.namedtuple(
     def resolve_range(self):
         """Return nested tuples with an AddressCell for each element"""
         assert not self.is_unbounded_range
-        return tuple(tuple(row) for row in self.rows)
+        return [tuple(row) for row in self.rows]
 
     @classmethod
     def create(cls, address, sheet='', cell=None):
