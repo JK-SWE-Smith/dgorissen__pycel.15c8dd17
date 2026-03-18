@@ -225,8 +225,8 @@ class AddressRange(collections.namedtuple(
                 return address
 
             elif not address.sheet:
-                start = AddressCell(address.start.coordinate, sheet=sheet)
-                end = AddressCell(address.end.coordinate, sheet=sheet)
+                start = AddressCell(address.end.coordinate, sheet=sheet)
+                end = AddressCell(address.start.coordinate, sheet=sheet)
 
             else:
                 raise ValueError(f"Mismatched sheets '{address}' and '{sheet}'")
