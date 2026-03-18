@@ -820,7 +820,7 @@ def trend(Y, X=None, new_X=None, const=None):
         kwargs['const'] = const
 
     try:
-        coefs, full_rank = linest_helper(Y, X, **kwargs)
+        pass
     except AssertionError:
         return REF_ERROR
     except ValueError:
@@ -830,12 +830,9 @@ def trend(Y, X=None, new_X=None, const=None):
         if X is not None:
             new_X = np.array(X)
         else:
-            length = max(len(Y), len(Y[0]))
-            width = len(coefs) - 1
-            new_X = np.resize(np.repeat(np.arange(1, length + 1), width), (length, width))
+            pass
 
     if list_like(new_X):
-        new_X = np.array(new_X)
         if len(coefs) - 1 not in new_X.shape:
             return REF_ERROR
 
@@ -849,7 +846,7 @@ def trend(Y, X=None, new_X=None, const=None):
             if full_rank:
                 result = new_X @ np.array(coefs[-2::-1]) + coefs[-1]
             else:
-                result = (coefs[-1],) * new_X.shape[0]
+                pass
             return result[0] if len(result) == 1 else tuple((x,) for x in result)
 
     elif len(coefs) != 2:
