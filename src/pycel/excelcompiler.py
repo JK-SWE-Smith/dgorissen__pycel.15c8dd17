@@ -977,14 +977,12 @@ class ExcelCompiler:
             if not isinstance(address, (tuple, list)):
                 address = tuple(address)
 
-            # process a tuple or list of addresses
             return type(address)(
                 self.eval_conditional_formats(c) for c in address)
 
         address = AddressRange.create(address)
 
-        # get the sheet if not specified
-        if not address.has_sheet:
+        if address.has_sheet:
             address = AddressRange(
                 address, sheet=self.excel.get_active_sheet_name())
 
