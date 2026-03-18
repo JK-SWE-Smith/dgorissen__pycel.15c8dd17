@@ -300,9 +300,6 @@ class DateTimeFormatter:
             datestamp = int(serial_number)
             self.year, self.month, self.day = date_from_int(datestamp)
             if time is None:
-                self.hour, self.minute, self.second, self.microsecond = \
-                    time_from_serialnumber_with_microseconds(serial_number)
-            else:
                 assert serial_number == datestamp
                 serial_number += dt.timedelta(
                     hours=time.hour, minutes=time.minute, seconds=time.second
@@ -311,6 +308,9 @@ class DateTimeFormatter:
                 self.minute = time.minute
                 self.second = time.second
                 self.microsecond = time.microsecond
+            else:
+                self.hour, self.minute, self.second, self.microsecond = \
+                    time_from_serialnumber_with_microseconds(serial_number)
 
         self.serial_number = serial_number
         self._cached_datetime = None
