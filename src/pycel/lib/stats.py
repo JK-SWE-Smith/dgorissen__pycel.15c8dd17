@@ -484,23 +484,53 @@ def linest_helper(Y, X=None, const=True, stats=False):
 
 
 def linest(Y, X=None, const=None, stats=None):
-    kwargs = {}
-    if const is not None:
-        kwargs['const'] = const
-    if stats is not None:
-        kwargs['stats'] = stats
-
+    # Excel reference: https://support.microsoft.com/en-us/office/
+    #   linest-function-84d7d0d9-6e50-4101-977a-fa7abf772b6d
+    
+    # Set default values to match Excel behavior
+    # const defaults to True in Excel (calculate intercept)
+    # stats defaults to False in Excel (don't return statistics)
+    if const is None:
+        const = True
+    if stats is None:
+        stats = False
+    
     try:
-        coefs, full_rank = linest_helper(Y, X, **kwargs)
+        result = linest_helper(Y, X, const=const, stats=stats)
     except AssertionError:
-        return REF_ERROR
+        return NA_ERROR
     except ValueError:
         return VALUE_ERROR
-
+    
     if stats:
-        return coefs
+        # result is ((coefs, std_err, r2_stats, f_stats, ss_stats), full_rank)
+        (coefs, std_err, r2_stats, f_stats, ss_stats), full_rank = result
+        
+        if not full_rank:
+            return NA_ERROR
+        
+        # Format as Excel returns it: each row is a tuple
+        # Row 1: coefficients (reversed to match Excel's column-wise output)
+        # Row 2: standard errors
+        # Row 3: r2 and standard error of y
+        # Row 4: F statistic and degrees of freedom
+        # Row 5: regression sum of squares and residual sum of squares
+        return (
+            tuple(coefs),
+            tuple(std_err),
+            tuple(r2_stats),
+            tuple(f_stats),
+            tuple(ss_stats),
+        )
     else:
-        return (coefs,)
+        # result is (coefs, full_rank)
+        coefs, full_rank = result
+        
+        if not full_rank:
+            return NA_ERROR
+        
+        # Return coefficients as a tuple (reversed to match Excel's output)
+        return tuple(coefs)
 
 
 # def logest(value):
