@@ -46,7 +46,7 @@ class UnknownFunction(PyCelException):
     """Functions unknown to PyCel"""
 
 
-class FormulaEvalError(PyCelException):
+class FormulaEvalError:
     """Error during eval"""
 
 
