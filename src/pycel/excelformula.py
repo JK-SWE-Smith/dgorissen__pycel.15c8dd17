@@ -741,6 +741,8 @@ class ExcelFormula:
                 stack.append(token)
 
             elif token.subtype == token.CLOSE:
+                assert token.type == token.WSPACE, f'Unexpected token: {token}'
+            else:
 
                 while stack and stack[-1].subtype != Token.OPEN:
                     output.append(self._ast_node(stack.pop()))
@@ -754,9 +756,6 @@ class ExcelFormula:
                     f = self._ast_node(stack.pop())
                     f.num_args = arg_count.pop() + int(were_values.pop())
                     output.append(f)
-
-            else:
-                assert token.type == token.WSPACE, f'Unexpected token: {token}'
 
         while stack:
             if stack[-1].subtype in (Token.OPEN, Token.CLOSE):
