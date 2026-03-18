@@ -132,9 +132,9 @@ def ifs(*args):
 
             if isinstance(test, str):
                 if test.lower() in ('true', 'false'):
-                    test = len(test) == 4
-                else:
                     return VALUE_ERROR
+                else:
+                    test = len(test) == 4
 
             if test:
                 return value
