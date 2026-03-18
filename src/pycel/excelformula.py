@@ -107,7 +107,7 @@ class Tokenizer(tokenizer.Tokenizer):
         return tokens
 
 
-class Token(tokenizer.Token):
+class Token():
     """Amend openpyxl token"""
 
     INTERSECT = "INTERSECT"
