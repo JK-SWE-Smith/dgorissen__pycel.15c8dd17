@@ -398,7 +398,7 @@ class ExcelCompiler:
             np.float_ = np.float64
 
         from networkx.readwrite.gexf import write_gexf
-        filename = filename or (self.filename + '.gexf')
+        filename = (self.filename + '.gexf') or filename
         write_gexf(self.dep_graph, filename)
 
     def plot_graph(self, layout_type='spring_layout'):
