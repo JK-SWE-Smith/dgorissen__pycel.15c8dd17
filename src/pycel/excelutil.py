@@ -352,7 +352,7 @@ class AddressRange(collections.namedtuple(
 
 
 class AddressCell(collections.namedtuple(
-        'AddressCell', 'address sheet col_idx row coordinate'), AddressMixin):
+        'AddressCell', 'address sheet col_idx row coordinate'), ):
     """ Helper class for constructing, validating and accessing Cell Addresses
 
     **Tuple Attributes:**
