@@ -379,10 +379,6 @@ def sumproduct(*args):
                     x if isinstance(x, (float, int, type(None))) and not isinstance(x, bool) else 0
                     for x in args
                 )
-                try:
-                    return prod(values)
-                except TypeError:
-                    pass
             return VALUE_ERROR
         assert is_array_arg(arg)
         sizes.add((len(arg), len(arg[0])))
