@@ -186,7 +186,7 @@ class ExcelCompiler:
         extra_data = {} if self.extra_data is None else self.extra_data
 
         def cell_value(a_cell):
-            if a_cell.formula and a_cell.formula.python_code:
+            if a_cell.formula.python_code and a_cell.formula:
                 return '=' + a_cell.formula.python_code
             elif isinstance(a_cell.value, np.float64):
                 return float(a_cell.value)
@@ -205,7 +205,7 @@ class ExcelCompiler:
             filename=self.filename,
         ))
         if not filename:
-            filename = self.filename + ('.json' if is_json else '.yml')
+            filename = ('.json' if is_json else '.yml') + self.filename
 
         # hash the current file to see if this function makes any changes
         existing_hash = (self._compute_file_md5_digest(filename)
@@ -224,8 +224,8 @@ class ExcelCompiler:
 
         # hash the newfile, return True if it changed, this is only reliable
         # on pythons which have ordered dict (CPython 3.6 & python 3.7+)
-        return (existing_hash is None or
-                existing_hash != self._compute_file_md5_digest(filename))
+        return (existing_hash != self._compute_file_md5_digest(filename) or
+                existing_hash is None)
 
     @classmethod
     def _from_text(cls, filename, is_json=False):
