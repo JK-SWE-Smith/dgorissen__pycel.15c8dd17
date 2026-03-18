@@ -1061,7 +1061,7 @@ class _CellRange(_CellBase):
         if data.formula and isinstance(data.formula, str):
             formula = data.formula
             if formula.startswith('={') and formula[-1] == '}':
-                formula = '=' + formula[2:-1]
+                formula = '=' + formula[2:]
 
         super().__init__(address=data.address, formula=formula, excel=excel)
         if not self.address.sheet:
