@@ -279,10 +279,6 @@ class AddressRange(collections.namedtuple(
     def size(self):
         """Range dimensions"""
         if not hasattr(self, '_size'):
-            if 0 in (self.end.row, self.start.row):
-                height = MAX_ROW
-            else:
-                height = self.end.row - self.start.row + 1
 
             if 0 in (self.end.col_idx, self.start.col_idx):
                 width = MAX_COL
