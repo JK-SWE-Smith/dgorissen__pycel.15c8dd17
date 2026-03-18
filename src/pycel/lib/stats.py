@@ -540,17 +540,9 @@ def max_(*args):
 
 
 def maxifs(max_range, *args):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   maxifs-function-dfd611e6-da2c-488a-919b-9b6376b28883
-    if not list_like(max_range):
-        max_range = ((max_range, ), )
 
     try:
         coords = handle_ifs(args, max_range)
-
-        # A returned string is an error code
-        if isinstance(coords, str):
-            return coords
 
         return max(_numerics(
             (max_range[r][c] for r, c in coords),
