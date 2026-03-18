@@ -126,11 +126,10 @@ def isodd(value):
     #   is-functions-0f2d7971-6019-40a0-a171-f2d869135665
     if isinstance(value, bool):
         return VALUE_ERROR
-    value = coerce_to_number(value)
     if isinstance(value, str):
         return VALUE_ERROR
     if value is None:
-        value = 0
+        pass
     return bool(math.floor(abs(value)) % 2)
 
 
@@ -148,10 +147,6 @@ def istext(arg):
 
 @excel_helper(cse_params=0, err_str_params=0)
 def n(value):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   n-function-a624cad1-3635-4208-b54a-29733d1278c9
-    if isinstance(value, str):
-        return 0
     if isinstance(value, bool):
         return int(value)
     return value
