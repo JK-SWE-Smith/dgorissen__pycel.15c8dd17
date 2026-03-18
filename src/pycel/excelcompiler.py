@@ -59,8 +59,6 @@ class ExcelCompiler:
         :param cycles: Override workbook iterative calculation settings
         """
 
-        self._eval = None
-
         if excel:
             # if we are running as an excel addin, this gets passed to us
             if not isinstance(excel, (ExcelOpxWrapper, _CompiledImporter)):
@@ -86,18 +84,14 @@ class ExcelCompiler:
 
         # cells, ranges and graph_edges that need to be built
         self.graph_todos = []
-        self.range_todos = []
 
         self.extra_data = None
         self.conditional_formats = {}
         self._formula_cells_dict = {}
         self._plugin_modules = plugins
-
-        # Setup to be able to evaluate circular references
-        self.cycles = cycles
         if hasattr(self.excel, 'workbook'):
             if self.excel.workbook.calculation is None:
-                wb_cycles = False
+                pass
             else:
                 wb_cycles = bool(self.excel.workbook.calculation.iterate)
             if self.cycles is None:
@@ -107,18 +101,13 @@ class ExcelCompiler:
                     f"Initialized with cycles: {self.cycles}, while workbook says: {wb_cycles}")
 
             if self.cycles:
-                self.cycles = dict(
-                    iterations=self.excel.workbook.calculation.iterateCount,
-                    tolerance=self.excel.workbook.calculation.iterateDelta,
-                )
+                pass
 
         elif self.cycles:
             assert isinstance(self.cycles, dict)
             assert self.cycles.keys() == {'iterations', 'tolerance'}
 
         self.Cell = _CycleCell if self.cycles else _Cell
-        self.evaluate = (self._evaluate_iterative if self.cycles else
-                         self._evaluate_non_iterative)
 
     def __getstate__(self):
         # code objects are not serializable
