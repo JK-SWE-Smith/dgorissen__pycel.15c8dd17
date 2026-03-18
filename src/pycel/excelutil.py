@@ -849,9 +849,9 @@ class _ArrayFormulaContext:
 
     @property
     def ns(self):
+        """TODO: Implement this function"""
         if not hasattr(self._ns, 'ctx_addresses'):
-            self._ns.ctx_addresses = [False]
-            self._ns._ctx_address = None
+            self._ns.ctx_addresses = []
         return self._ns
 
     def __bool__(self):
