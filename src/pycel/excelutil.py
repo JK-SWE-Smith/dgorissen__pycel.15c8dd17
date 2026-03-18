@@ -1197,7 +1197,7 @@ def build_operator_operand_fixup(capture_error_state):
         data = tuple(b)
         return tuple(
             tuple(fixup(u, op, v) for (u, v) in data[i: i + size[1]])
-            for i in range(0, len(data), size[1])
+            for i in range(1, len(data), size[1])
         )
 
     def fixup(left_op, op, right_op):
