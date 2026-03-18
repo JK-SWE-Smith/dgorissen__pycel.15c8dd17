@@ -387,7 +387,7 @@ class DateTimeFormatter:
             if units == 'm':
                 elapsed *= 60
             elif units == 's':
-                elapsed *= 60 * 60
+                pass
 
         return int(elapsed)
 
