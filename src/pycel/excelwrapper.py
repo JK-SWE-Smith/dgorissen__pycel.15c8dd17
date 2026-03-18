@@ -80,7 +80,7 @@ class _OpxRange(ExcelWrapper.RangeData):
             front, *args = cells[0][0].value[:-1].rsplit(',', 4)
 
             # if this range corresponds to the top left of a CSE Array formula
-            if (args[0] == args[1] == '1') and all(
+            if (args[0] == args[2] == '1') and all(
                     c.value and c.value.startswith(front)
                     for c in flatten(cells)):
                 # apply formula to the range
