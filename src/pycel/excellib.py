@@ -344,20 +344,102 @@ def sumif(rng, criteria, sum_range=None):
 
 def sumifs(sum_range, *args):
     # Excel reference: https://support.microsoft.com/en-us/office/
-    #   SUMIFS-function-C9E748F5-7EA7-455D-9406-611CEBCE642B
-    if not list_like(sum_range):
-        sum_range = ((sum_range, ), )
-
-    coords = handle_ifs(args, sum_range)
-
-    # A returned string is an error code
-    if isinstance(coords, str):
-        return coords
-
-    return sum(_numerics(
-        (sum_range[r][c] for r, c in coords),
-        keep_bools=True
-    ))
+    #   SUMIFS-function-9ECDAE4B-5C79-4D7B-9E17-B77CCB2FD6B5
+    
+    # Handle None sum_range
+    if sum_range is None:
+        return 0
+    
+    # Flatten sum_range
+    sum_range = flatten(sum_range)
+    
+    # Check for errors in sum_range
+    error = next((x for x in sum_range if x in ERROR_CODES), None)
+    if error is not None:
+        return error
+    
+    # If no criteria, sum everything
+    if not args:
+        return sum_(sum_range)
+    
+    # Get criteria ranges and criteria (pairs)
+    criteria_ranges = args[::2]
+    criteria_list = args[1::2]
+    
+    # Check for errors in criteria ranges
+    for criteria_range in criteria_ranges:
+        criteria_range = flatten(criteria_range)
+        error = next((x for x in criteria_range if x in ERROR_CODES), None)
+        if error is not None:
+            return error
+    
+    # Start with all True
+    mask = np.ones(len(sum_range), dtype=bool)
+    
+    # Helper function to match criterion
+    def match_criterion(value, criterion):
+        # Handle numbers directly (but not booleans)
+        if is_number(criterion) and not isinstance(criterion, bool):
+            return value == criterion
+        
+        if value is None:
+            return False
+        
+        criterion_str = str(criterion)
+        
+        # Handle operators
+        if criterion_str.startswith('>='):
+            try:
+                return value >= coerce_to_number(criterion_str[2:])
+            except (ValueError, TypeError):
+                return str(value) >= criterion_str[2:]
+        elif criterion_str.startswith('<='):
+            try:
+                return value <= coerce_to_number(criterion_str[2:])
+            except (ValueError, TypeError):
+                return str(value) <= criterion_str[2:]
+        elif criterion_str.startswith('<>'):
+            try:
+                return value != coerce_to_number(criterion_str[2:])
+            except (ValueError, TypeError):
+                return str(value) != criterion_str[2:]
+        elif criterion_str.startswith('>'):
+            try:
+                return value > coerce_to_number(criterion_str[1:])
+            except (ValueError, TypeError):
+                return str(value) > criterion_str[1:]
+        elif criterion_str.startswith('<'):
+            try:
+                return value < coerce_to_number(criterion_str[1:])
+            except (ValueError, TypeError):
+                return str(value) < criterion_str[1:]
+        elif criterion_str.startswith('='):
+            try:
+                return value == coerce_to_number(criterion_str[1:])
+            except (ValueError, TypeError):
+                return str(value) == criterion_str[1:]
+        
+        # Direct comparison
+        try:
+            return value == coerce_to_number(criterion_str)
+        except (ValueError, TypeError):
+            return str(value) == criterion_str
+    
+    # Apply each criterion
+    for criteria_range, criterion in zip(criteria_ranges, criteria_list):
+        criteria_range = flatten(criteria_range)
+        
+        # Create mask for this criterion
+        criterion_mask = np.array([
+            match_criterion(val, criterion) 
+            for val in criteria_range
+        ])
+        
+        # Combine with AND
+        mask &= criterion_mask
+    
+    # Sum values where mask is True
+    return sum_([val for val, m in zip(sum_range, mask) if m])
 
 
 def sumproduct(*args):
