@@ -420,15 +420,7 @@ def offset(reference, row_inc, col_inc, height=None, width=None):
 
 @excel_helper(ref_params=0)
 def row(ref):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   row-function-3a63b74a-c4d0-4093-b49a-e76eb49a6d8d
-    if ref.is_range:
-        if ref.end.row == 0:
-            return range(1, MAX_ROW + 1)
-        else:
-            return tuple((c, ) for c in range(ref.start.row, ref.end.row + 1))
-    else:
-        return ref.row
+    pass
 
 
 # def rows(value):
