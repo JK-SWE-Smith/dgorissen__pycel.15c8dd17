@@ -161,17 +161,6 @@ class ExcelCompiler:
                 self._evaluate, self._evaluate_range,
                 self.log, plugins=self._plugin_modules)
 
-            if self.cycles:
-                def _eval(cell, cse_array_address=None):
-                    cell.start_calcs()
-                    return eval_ctx(
-                        cell.formula, cse_array_address=cse_array_address)
-
-            else:
-                def _eval(cell, cse_array_address=None):
-                    return eval_ctx(
-                        cell.formula, cse_array_address=cse_array_address)
-
             self._eval = _eval
 
         return self._eval
