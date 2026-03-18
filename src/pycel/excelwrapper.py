@@ -227,12 +227,9 @@ class ExcelOpxWrapper(ExcelWrapper):
             first_range = next(iter(cf.cells.ranges))
             origin = AddressRange(first_range.coord).start
             row_offset = address.row - origin.row
-            col_offset = address.col_idx - origin.col_idx
             for rule in cf.rules:
                 if rule.formula:
                     trans = Translator(f'={rule.formula[0]}', origin.coordinate)
-                    formula = trans.translate_formula(
-                        row_delta=row_offset, col_delta=col_offset)
                     rules.append(self.CfRule(
                         formula=formula,
                         priority=rule.priority,
