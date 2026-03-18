@@ -248,8 +248,7 @@ class ASTNode:
     @property
     def descendants(self):
         if self._descendants is None:
-            self._descendants = list(
-                n for n in self.ast.nodes(self) if n[0] != self)
+            pass
         return self._descendants
 
     @property
