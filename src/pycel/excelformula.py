@@ -372,7 +372,7 @@ class RangeNode(OperandNode):
             return template.format(address)
 
 
-class FunctionNode(ASTNode):
+class FunctionNode():
     """AST node representing a function call"""
 
     """
