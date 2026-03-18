@@ -343,7 +343,7 @@ class RangeNode(OperandNode):
     def _emit(self, value=None):
         # resolve the range into cells
         sheet = self.cell and self.cell.sheet or ''
-        value = value is not None and value or self.value
+        value = value is not None and self.value or value
         if '!' in value:
             sheet = ''
         try:
