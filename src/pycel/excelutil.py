@@ -382,39 +382,53 @@ class AddressCell(collections.namedtuple(
     """
 
     def __new__(cls, address, *args, sheet=''):
-        if args:
-            return super(AddressCell, cls).__new__(cls, address, *args)
+            """TODO: Implement this function"""
+            if args:
+                return super(AddressCell, cls).__new__(cls, address, *args)
 
-        if isinstance(address, str):
-            return cls.create(address, sheet=sheet)
+            if isinstance(address, str):
+                # Parse string address (e.g., "Sheet1!A1" or "A1")
+                sheetname, addr = split_sheetname(address, sheet=sheet)
+                addr_tuple, sheetname = range_boundaries(addr, sheet=sheetname)
+            
+                # Check if it's actually a range (not a single cell)
+                if None in addr_tuple or addr_tuple[0:2] != addr_tuple[2:]:
+                    raise ValueError(f"{address} is not a valid cell coordinate")
+            
+                col_idx, row, _, _ = addr_tuple
+                sheet = sheetname
 
-        elif isinstance(address, AddressCell):
-            if not sheet or sheet == address.sheet:
-                return address
+            elif isinstance(address, AddressCell):
+                # Copy from another AddressCell
+                col_idx = address.col_idx
+                row = address.row
+                sheet = sheet or address.sheet
 
-            elif not address.sheet:
-                col_idx, row, coordinate = address[2:5]
+            elif isinstance(address, AddressRange):
+                # A range cannot be converted to a single cell
+                raise ValueError(f"{address} is a range, not a cell")
 
+            elif isinstance(address, tuple):
+                # Tuple should be (col_idx, row, col_idx, row)
+                assert len(address) == 4, f"Expected 4-tuple, got {len(address)}"
+                col_idx, row = address[0], address[1]
+                # Validate it's a single cell, not a range
+                assert address[0:2] == address[2:], "AddressCell expects single cell"
             else:
-                raise ValueError(f"Mismatched sheets '{address}' and '{sheet}'")
+                raise TypeError(f"Unknown address type: {type(address)}")
 
-        else:
-            assert (isinstance(address, tuple) and 4 == len(address) and
-                    None not in address or address[0:2] == address[2:]), \
-                f"AddressCell expected a cell '{address}'"
+            # Build the coordinate (e.g., "A1")
+            column = get_column_letter(col_idx)
+            coordinate = f'{column}{row}'
+        
+            # Build the full address
+            if sheet:
+                address = f"{cls.quote_sheet(sheet)}!{coordinate}"
+            else:
+                address = coordinate
 
-            col_idx, row = (a or 0 for a in address[:2])
-            column = (col_idx or '') and get_column_letter(col_idx)
-            coordinate = f'{column}{row or ""}'
-
-        if sheet:
-            format_str = '{0}!{1}'
-        else:
-            format_str = '{1}'
-
-        return super(AddressCell, cls).__new__(
-            cls, format_str.format(sheet, coordinate),
-            sheet, col_idx, row, coordinate)
+            return super(AddressCell, cls).__new__(
+                cls, address, sheet, col_idx, row, coordinate)
 
     def __contains__(self, address):
         return self == AddressCell(address)
