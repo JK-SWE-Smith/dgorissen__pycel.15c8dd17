@@ -217,31 +217,6 @@ class ExcelOpxWrapper(ExcelWrapper):
             # hack for openpyxl versions < 3.0.4
             return ws._tables
 
-    def conditional_format(self, address):
-        """ Return the conditional formats applicable for this cell """
-        address = AddressCell(address)
-        all_formats = self.workbook[address.sheet].conditional_formatting
-        formats = (cf for cf in all_formats if address.coordinate in cf)
-        rules = []
-        for cf in formats:
-            first_range = next(iter(cf.cells.ranges))
-            origin = AddressRange(first_range.coord).start
-            row_offset = address.row - origin.row
-            col_offset = address.col_idx - origin.col_idx
-            for rule in cf.rules:
-                if rule.formula:
-                    trans = Translator(f'={rule.formula[0]}', origin.coordinate)
-                    formula = trans.translate_formula(
-                        row_delta=row_offset, col_delta=col_offset)
-                    rules.append(self.CfRule(
-                        formula=formula,
-                        priority=rule.priority,
-                        dxf_id=rule.dxfId,
-                        dxf=rule.dxf,
-                        stop_if_true=rule.stopIfTrue,
-                    ))
-        return sorted(rules, key=lambda x: x.priority)
-
     def load(self):
         # work around type coercion to datetime that causes some issues
         with mock.patch('openpyxl.worksheet._reader.from_excel',
@@ -357,9 +332,6 @@ class ExcelOpxWrapper(ExcelWrapper):
                 return _OpxCell(cells, cells_dataonly, address)
             else:
                 return _OpxRange(cells, cells_dataonly, address)
-
-    def get_used_range(self):
-        return self.workbook.active.iter_rows()
 
     def get_active_sheet_name(self):
         return self.workbook.active.title
