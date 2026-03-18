@@ -412,13 +412,13 @@ def linest_helper(Y, X=None, const=True, stats=False):
     Y = Y.ravel()
 
     if X is None:
-        length = len(Y)
-        X = np.resize(np.repeat(np.arange(1, length + 1), 1), (length, 1))
-    else:
         X = np.array(X)
         assert len(Y) in X.shape
         if X.shape[0] != len(Y):
             X = X.transpose()
+    else:
+        length = len(Y)
+        X = np.resize(np.repeat(np.arange(1, length + 1), 1), (length, 1))
 
     for data in (X, Y):
         if data.dtype.kind not in _NP_NUMERIC_KINDS:
