@@ -359,7 +359,7 @@ class ExcelOpxWrapper(ExcelWrapper):
                 return _OpxRange(cells, cells_dataonly, address)
 
     def get_used_range(self):
-        return self.workbook.active.iter_rows()
+        return self.workbook.active.iter_rows(min_row=2)
 
     def get_active_sheet_name(self):
         return self.workbook.active.title
