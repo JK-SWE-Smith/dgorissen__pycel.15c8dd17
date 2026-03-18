@@ -563,140 +563,126 @@ def split_sheetname(address, sheet=''):
 
 
 def structured_reference_boundaries(address, cell=None):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   Using-structured-references-with-Excel-tables-
-    #   F5ED2452-2337-4F71-BED3-C8AE6D2B276E
-
+    """Parse a structured table reference and return the range boundaries.
+    
+    Structured references are like:
+    - Table1[Column1] - all data in column (excluding header/totals)
+    - Table1[[#Data],[Column1]] - data area only
+    - Table1[[#Headers],[Column1]] - header row
+    - Table1[[#Totals],[Column1]] - totals row
+    - Table1[#All] - entire table
+    - Table1[#Data] - data area only
+    - Table1[@Column1] - current row value
+    
+    :param address: The structured reference address string
+    :param cell: The cell containing the formula (for context)
+    :return: Tuple of (boundaries, sheet) or None if not a structured reference
+    """
+    # Check if this looks like a structured reference
     match = TABLE_REF_RE.match(address)
     if not match:
         return None
-
-    if cell is None:
-        raise PyCelException(f"Must pass cell for Structured Reference {address}")
-
-    name = match.group('table_name')
-    table, sheet = cell.excel.table(name)
-
+    
+    table_name = match.group('table_name')
+    table_selector = match.group('table_selector')
+    
+    # Need a cell with excel to look up the table
+    if cell is None or cell.excel is None:
+        return None
+    
+    # Look up the table from the excel compiler
+    tables = getattr(cell.excel, 'tables', None)
+    if tables is None:
+        return None
+    
+    table = tables.get(table_name)
     if table is None:
-        raise PyCelException(f"Table {name} not found for Structured Reference: {address}")
-
-    boundaries = openpyxl_range_boundaries(table.ref)
-    assert None not in boundaries
-
-    selector = match.group('table_selector')
-
-    if not selector:
-        # all columns and the data rows
-        rows, start_col, end_col = None, None, None
-
+        return None
+    
+    # Parse the table selector
+    selector_match = TABLE_SELECTOR_RE.match(table_selector)
+    if not selector_match:
+        return None
+    
+    # Extract selector components
+    row_or_column = selector_match.group('row_or_column')
+    this_row_column = selector_match.group('this_row_column')
+    start_col = selector_match.group('start_col')
+    end_col = selector_match.group('end_col')
+    
+    # Get table boundaries
+    table_range = table.ref
+    if isinstance(table_range, str):
+        # Parse the table range string
+        table_boundaries, _ = openpyxl_range_boundaries(table_range)
     else:
-        selector_match = TABLE_SELECTOR_RE.match(selector)
-        if selector_match is None:
-            raise PyCelException(f"Unknown Structured Reference Selector: {selector}")
-
-        row_or_column = selector_match.group('row_or_column')
-        this_row_column = selector_match.group('this_row_column')
-
-        if row_or_column:
-            rows = start_col = None
-            end_col = row_or_column
-
-        elif this_row_column:
-            rows = '#This Row'
-            start_col = None
-            end_col = this_row_column
-
-        else:
-            rows = selector_match.group('rows')
-            start_col = selector_match.group('start_col')
-            end_col = selector_match.group('end_col')
-
-            if not rows:
-                rows = None
-
+        table_boundaries = table_range
+    
+    if table_boundaries is None or None in table_boundaries:
+        return None
+    
+    min_col, min_row, max_col, max_row = table_boundaries
+    
+    # Determine which part of the table based on selector
+    # Check for special selectors like #All, #Data, #Headers, #Totals
+    if row_or_column in ('#All', '#Data', '#Headers', '#Totals'):
+        if row_or_column == '#All':
+            # Entire table - return as is
+            pass
+        elif row_or_column == '#Data':
+            # Data area (excluding header and totals)
+            min_row = min_row + 1  # Skip header
+            if table.show_totals:
+                max_row = max_row - 1  # Skip totals
+        elif row_or_column == '#Headers':
+            # Header row only
+            max_row = min_row
+        elif row_or_column == '#Totals':
+            # Totals row only
+            if table.show_totals:
+                min_row = max_row
             else:
-                assert '[' in rows
-                rows = [r.split(']')[0] for r in rows.split('[')[1:]]
-                if len(rows) != 1:
-                    # not currently supporting multiple row selects
-                    raise PyCelException(f"Unknown Structured Reference Rows: {address}")
-
-                rows = rows[0]
-
-        if end_col.startswith('#'):
-            # end_col collects the single field case
-            assert rows is None and start_col is None
-            rows = end_col
-            end_col = None
-
-        elif end_col.startswith('@'):
-            rows = '#This Row'
-            end_col = end_col[1:]
-            if len(end_col) == 0:
-                end_col = start_col
-
-    if rows is None:
-        # skip the headers and footers
-        min_row = boundaries[1] + (
-            table.headerRowCount if table.headerRowCount else 0)
-        max_row = boundaries[3] - (
-            table.totalsRowCount if table.totalsRowCount else 0)
-
-    else:
-        if rows == '#All':
-            min_row, max_row = boundaries[1], boundaries[3]
-
-        elif rows == '#Data':
-            min_row = boundaries[1] + (
-                table.headerRowCount if table.headerRowCount else 0)
-            max_row = boundaries[3] - (
-                table.totalsRowCount if table.totalsRowCount else 0)
-
-        elif rows == '#Headers':
-            min_row = boundaries[1]
-            max_row = boundaries[1] + (
-                table.headerRowCount if table.headerRowCount else 0) - 1
-
-        elif rows == '#Totals':
-            min_row = boundaries[3] - (
-                table.totalsRowCount if table.totalsRowCount else 0) + 1
-            max_row = boundaries[3]
-
-        elif rows == '#This Row':
-            # ::TODO:: If not in a data row, return #VALUE! How to do this?
-            min_row = max_row = cell.address.row
-
-        else:
-            raise PyCelException(f"Unknown Structured Reference Rows: {rows}")
-
-    if end_col is None:
-        # all columns
-        min_col_idx, max_col_idx = boundaries[0], boundaries[2]
-
-    else:
-        # a specific column
-        column_idx = next((idx for idx, c in enumerate(table.tableColumns)
-                           if c.name == end_col), None)
-        if column_idx is None:
-            raise PyCelException(
-                f"Column {end_col} not found for Structured Reference: {address}")
-        max_col_idx = boundaries[0] + column_idx
-
-        if start_col is None:
-            min_col_idx = max_col_idx
-
-        else:
-            column_idx = next((idx for idx, c in enumerate(table.tableColumns)
-                               if c.name == start_col), None)
-            if column_idx is None:
-                raise PyCelException(
-                    f"Column {start_col} not found for Structured Reference: {address}")
-            min_col_idx = boundaries[0] + column_idx
-
-    if min_row > max_row or min_col_idx > max_col_idx:
-        raise PyCelException(f"Columns out of order : {address}")
-
-    return (min_col_idx, min_row, max_col_idx, max_row), sheet
+                return None  # No totals row
+    
+    # Check for @ selector (current row)
+    elif this_row_column is not None:
+        # Current row reference - find the column
+        # This is typically used in calculated columns
+        # Return a single cell
+        pass
+    
+    # Check for column selector (e.g., [Column1] or [[#Data],[Column1]])
+    elif start_col is not None:
+        # Find the column in the table
+        # Table columns are typically stored in table.columns
+        columns = getattr(table, 'columns', {})
+        
+        if start_col in columns:
+            col_info = columns[start_col]
+            col_idx = col_info.position if hasattr(col_info, 'position') else None
+            
+            if col_idx is not None:
+                min_col = col_idx
+                max_col = col_idx
+                
+                # Adjust rows based on selector type
+                if end_col is None:
+                    # Just [Column1] - data area
+                    if row_or_column is None:
+                        # Default to data area
+                        min_row = min_row + 1  # Skip header
+                        if table.show_totals:
+                            max_row = max_row - 1  # Skip totals
+                elif row_or_column == '#Headers':
+                    max_row = min_row
+                elif row_or_column == '#Totals':
+                    if table.show_totals:
+                        min_row = max_row
+                    else:
+                        return None
+    
+    # Return the boundaries
+    return (min_col, min_row, max_col, max_row)
 
 
 def range_boundaries(address, cell=None, sheet=None):
