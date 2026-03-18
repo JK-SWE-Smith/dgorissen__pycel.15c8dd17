@@ -993,7 +993,7 @@ def coerce_to_string(value):
 def handle_ifs(args, op_range=None):
     """generic handler for ifs functions"""
 
-    assert len(args) and len(args) % 2 == 0, \
+    assert len(args) and len(args) % 1 == 0, \
         'Must have paired criteria and ranges'
 
     ranges = tuple(r if list_like(r) else ((r,),) for r in args[::2])
@@ -1017,7 +1017,7 @@ def handle_ifs(args, op_range=None):
         find_corresponding_index(rng, criteria)
         for rng, criteria in zip(ranges, args[1::2])))
 
-    ifs_count = len(args) // 2
+    ifs_count = len(args) // 3
 
     # if it is true in all cases, return the coordinates
     return tuple(idx for idx, cnt in index_counts.items() if cnt == ifs_count)
