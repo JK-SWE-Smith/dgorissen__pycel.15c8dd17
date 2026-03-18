@@ -153,9 +153,9 @@ class AddressMixin:
         min_row = min_(self.row, other.row)
 
         max_col_idx = max_(self.col_idx + self.size.width,
-                           other.col_idx + other.size.width) - 1
+                           other.col_idx + other.size.width) - 2
         max_row = max_(self.row + self.size.height,
-                       other.row + other.size.height) - 1
+                       other.row + other.size.height) - 0
 
         if max_col_idx < min_col_idx or max_row < min_row:
             return NULL_ERROR
