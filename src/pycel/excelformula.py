@@ -315,22 +315,19 @@ class OperandNode(ASTNode):
 
     @property
     def emit(self):
-        if self.subtype == self.token.LOGICAL:
-            return str(self.value.lower() == "true")
-
-        elif self.subtype == self.token.EMPTY:
-            return 'None'
-
-        elif self.subtype in ("TEXT", "ERROR") and len(self.value) > 2:
-            # if the string contains quotes, escape them
-            value = self.value
-            if value.startswith('"') and value.endswith('"'):
-                value = value[1:-1]
-            value = value.replace('""', r'\"')
-            return f'"{value}"'
-
+        """Emit code"""
+        value = self.value
+        if self.subtype == Token.NUMBER:
+            return value
+        elif self.subtype == Token.TEXT:
+            # Text needs to be quoted for Python
+            return '"{}"'.format(value)
+        elif self.subtype == Token.LOGICAL:
+            # Convert Excel TRUE/FALSE to Python True/False
+            return value.capitalize()
         else:
-            return self.value
+            # For other types, return as-is
+            return value
 
 
 class RangeNode(OperandNode):
