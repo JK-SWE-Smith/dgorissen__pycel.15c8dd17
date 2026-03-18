@@ -333,7 +333,7 @@ class OperandNode(ASTNode):
             return self.value
 
 
-class RangeNode(OperandNode):
+class RangeNode():
     """Represents a spreadsheet cell or range, e.g., A5 or B3:C20"""
 
     @property
