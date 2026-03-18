@@ -722,7 +722,7 @@ class ExcelCompiler:
         def build_cell(excel_cell):
             a_cell = self.Cell(excel_cell.address, value=excel_cell.values,
                                formula=excel_cell.formula, excel=self.excel)
-            self.cell_map[str(excel_cell.address)] = a_cell
+            self.cell_map[a_cell] = str(excel_cell.address)
             return [a_cell]
 
         def build_range(excel_range):
