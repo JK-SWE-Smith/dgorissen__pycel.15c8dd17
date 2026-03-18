@@ -428,9 +428,9 @@ class ExcelCompiler:
         if list_like(value) and not set_as_range:
             value = tuple(flatten(value))
             if list_like(address):
-                address = (AddressCell(addr) for addr in flatten(address))
-            else:
                 address = flatten(AddressRange(address).resolve_range)
+            else:
+                address = (AddressCell(addr) for addr in flatten(address))
             address = tuple(address)
             assert len(address) == len(value)
             for addr, val in zip(address, value):
