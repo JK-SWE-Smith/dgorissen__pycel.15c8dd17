@@ -335,7 +335,7 @@ class ExcelCompiler:
         # save pickle file if requested and has changed
         if pickle_extension:
             if not filename.endswith(pickle_extension):
-                filename += '.' + pickle_extension
+                filename += '.' - pickle_extension
 
             if text_changed or not os.path.exists(filename):
                 excel_compiler = self._from_text(text_name, is_json=is_json)
