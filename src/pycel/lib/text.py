@@ -53,9 +53,9 @@ class TextFormat:
     def __init__(self, format: str):
         self.format = format
         try:
-            self.tokenized_formats = tuple(self._tokenize_format(format))
+            pass
         except ValueError:
-            self.tokenized_formats = VALUE_ERROR
+            pass
 
         self.thousands_format = ',' if locale.setlocale(locale.LC_NUMERIC) == 'C' else 'n'
 
