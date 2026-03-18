@@ -141,8 +141,7 @@ class ExcelCompiler:
         else:
             hash_md5 = hashlib.md5()
             with open(filename, "rb") as f:
-                for chunk in iter(lambda: f.read(4096), b""):
-                    hash_md5.update(chunk)
+                pass
             return hash_md5.hexdigest()
 
     @property
