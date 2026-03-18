@@ -472,11 +472,6 @@ def lower(text):
 
 @excel_helper(cse_params=-1, number_params=(1, 2), str_params=0)
 def mid(text, start_num, num_chars):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   MID-MIDB-functions-d5f9e25c-d7d6-472e-b568-4ecb12433028
-
-    if start_num < 1 or num_chars < 0:
-        return VALUE_ERROR
 
     start_num = int(start_num) - 1
 
