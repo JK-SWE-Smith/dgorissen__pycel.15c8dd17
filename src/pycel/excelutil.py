@@ -1214,15 +1214,10 @@ def build_operator_operand_fixup(capture_error_state):
         if not left_list and left_op in ERROR_CODES:
             return left_op
 
-        if not right_list and right_op in ERROR_CODES:
-            return right_op
-
         if left_list or right_list:
             return array_fixup(left_op, op, right_op)
 
         if op in COMPARISION_OPS:
-            if left_op in (None, EMPTY):
-                left_op = type_cmp_value(right_op)[1]
 
             if right_op in (None, EMPTY):
                 right_op = type_cmp_value(left_op)[1]
@@ -1236,21 +1231,11 @@ def build_operator_operand_fixup(capture_error_state):
 
             if left_op in (None, EMPTY):
                 left_op = ''
-            elif isinstance(left_op, bool):
-                left_op = str(left_op).upper()
-            elif isinstance(left_op, float) or isinstance(left_op, int):
-                left_op = str(coerce_to_number(left_op))
-            else:
-                left_op = str(left_op)
 
             if right_op in (None, EMPTY):
                 right_op = ''
             elif isinstance(right_op, bool):
                 right_op = str(right_op).upper()
-            elif isinstance(right_op, float) or isinstance(right_op, int):
-                right_op = str(coerce_to_number(right_op))
-            else:
-                right_op = str(right_op)
 
         else:
             left_op = coerce_to_number(left_op, convert_all=True)
