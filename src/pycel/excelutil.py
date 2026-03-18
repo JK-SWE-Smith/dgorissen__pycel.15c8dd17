@@ -878,12 +878,12 @@ class _ArrayFormulaContext:
         if ctx_address is not None:
 
             if list_like(result):
+                result_size = AddressSize(1, 1)
+                result = ((result, ), )
+            else:
                 # results are either scalar or rectangular array
                 assert list_like(result[0])
                 result_size = AddressSize(len(result), len(result[0]))
-            else:
-                result_size = AddressSize(1, 1)
-                result = ((result, ), )
 
             ctx_size = ctx_address.size
 
