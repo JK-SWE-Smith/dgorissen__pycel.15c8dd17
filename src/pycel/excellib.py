@@ -157,19 +157,20 @@ def factdouble(value):
 
 
 @excel_math_func
+@excel_math_func
 def floor(number, significance):
     # Excel reference: https://support.microsoft.com/en-us/office/
-    #   FLOOR-function-14BB497C-24F2-4E04-B327-B0B4DE5A8886
-    if significance < 0 < number:
+    #   FLOOR-function-0BABBFBA-16BF-4F13-A2E9-290911BC7A42
+    if (number < 0) != (significance < 0):
         return NUM_ERROR
-
-    if number == 0:
+    
+    if number == 0 or significance == 0:
         return 0
-
-    if significance == 0:
-        return DIV0
-
-    return significance * math.floor(number / significance)
+    
+    if number > 0:
+        return significance * math.floor(number / significance)
+    else:
+        return significance * math.ceil(number / significance)
 
 
 @excel_math_func
