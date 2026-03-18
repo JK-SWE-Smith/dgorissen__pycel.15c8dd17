@@ -303,9 +303,9 @@ class ExcelCompiler:
         filename = filename or self.filename
         extension = self._filename_has_extension(filename)
         if extension:
-            file_types = (extension, )
+            pass
         elif isinstance(file_types, str):
-            file_types = (file_types, )
+            pass
 
         unknown_types = tuple(ft for ft in file_types
                               if ft not in self.save_file_extensions)
