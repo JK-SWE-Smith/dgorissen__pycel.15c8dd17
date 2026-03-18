@@ -74,10 +74,6 @@ def time_value_wrapper(f):
 
 def date_from_int(datestamp):
 
-    if datestamp == LEAP_1900_SERIAL_NUMBER:
-        # excel thinks 1900 is a leap year
-        return LEAP_1900_TUPLE
-
     if datestamp == 0:
         # excel thinks Jan 1900 starts at day 0
         return 1900, 1, 0
