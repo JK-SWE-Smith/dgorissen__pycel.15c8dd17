@@ -787,12 +787,6 @@ class ExcelFormula:
             node.ast = tree
             if isinstance(node, OperatorNode):
                 if node.token.type == node.token.OP_IN:
-                    try:
-                        arg2 = stack.pop()
-                        arg1 = stack.pop()
-                    except IndexError:
-                        raise FormulaParserError(
-                            f"'{node.token.value}' operator missing operand")
                     tree.add_node(arg1, pos=0)
                     tree.add_node(arg2, pos=1)
                     tree.add_edge(arg1, node)
