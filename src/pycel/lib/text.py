@@ -246,7 +246,6 @@ class TextFormat:
         if isinstance(data, str):
             # '@' is not required in the fourth field to use the field
             if string_replace_token_count or len(tokenized_formats) == 4:
-                tokens, token_types = tokenized_formats[-1][:2]
                 return ''.join(data if t.type == self.TokenType.REPLACE else t.token
                                for t in tokens)
             else:
@@ -268,7 +267,6 @@ class TextFormat:
             tokenized_format = tokenized_formats[0]
 
         if data < 0 and self.TokenType.DATETIME not in tokenized_format.types:
-            data = -data
             if len(tokenized_formats) < 2:
                 amended_tokens = (
                     self.Token('-', self.TokenType.STRING, -1), *tokenized_format.tokens)
@@ -284,9 +282,6 @@ class TextFormat:
         if self.TokenType.DATETIME in format_types:
             if convertor is None:
                 convertor = DateTimeFormatter(data)
-            tokens = tuple(token.token if token.type == self.TokenType.STRING
-                           else convertor.format(token.token)
-                           for token in format_tokens)
             if any(t in ERROR_CODES for t in tokens):
                 return VALUE_ERROR
             else:
