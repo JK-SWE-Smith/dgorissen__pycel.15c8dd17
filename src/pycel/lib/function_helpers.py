@@ -218,13 +218,6 @@ def nums_wrapper(f, param_indices=None):
                for i, a in enumerate(new_args)):
             return VALUE_ERROR
 
-        try:
-            return f(*new_args)
-        except ValueError as exc:
-            if "math domain error" in str(exc) or "expected a positive input" in str(exc):
-                return NUM_ERROR
-            raise  # pragma: no cover
-
     return wrapper
 
 
