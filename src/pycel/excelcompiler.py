@@ -58,67 +58,47 @@ class ExcelCompiler:
         :param plugins: module paths for plugin lib functions
         :param cycles: Override workbook iterative calculation settings
         """
-
-        self._eval = None
-
-        if excel:
-            # if we are running as an excel addin, this gets passed to us
-            if not isinstance(excel, (ExcelOpxWrapper, _CompiledImporter)):
-                excel = ExcelOpxWrapperNoData(excel)
+        # Initialize basic attributes
+        self.filename = filename
+        self.cycles = cycles
+    
+        # Handle excel wrapper - either use provided one or load from filename
+        if excel is not None:
             self.excel = excel
-            self.filename = excel.filename
-            self.hash = None
+        elif filename is not None:
+            # Import here to avoid circular imports
+            from pycel.excelwrapper import ExcelOpxWrapper
+            self.excel = ExcelOpxWrapper(filename)
         else:
-            self.excel = ExcelOpxWrapper(filename=filename)
-            self.excel.load()
-            self.filename = filename
-
-        # grab a copy of the current hash
-        self._excel_file_md5_digest = self._compute_excel_file_md5_digest
-
-        self.log = pycel_logger
-
-        # directed graph for cell dependencies
-        self.dep_graph = nx.DiGraph()
-
-        # cell address to Cell mapping, cells and ranges already built
+            self.excel = None
+    
+        # Initialize plugin modules
+        self._plugin_modules = []
+        if plugins:
+            import importlib
+            for plugin in plugins:
+                if isinstance(plugin, str):
+                    self._plugin_modules.append(importlib.import_module(plugin))
+                else:
+                    self._plugin_modules.append(plugin)
+    
+        # Compute MD5 digest of the Excel file
+        self._excel_file_md5_digest = self._compute_file_md5_digest(filename) if filename else None
+    
+        # Get iterative calculation settings from workbook if not provided
+        if self.cycles is None and self.excel:
+            self.cycles = self.excel.iterative_calculation_settings()
+    
+        # Initialize data structures
         self.cell_map = {}
-
-        # cells, ranges and graph_edges that need to be built
+        self.dep_graph = nx.DiGraph()
+        self.log = pycel_logger
+        self._eval = None
         self.graph_todos = []
         self.range_todos = []
-
-        self.extra_data = None
-        self.conditional_formats = {}
         self._formula_cells_dict = {}
-        self._plugin_modules = plugins
-
-        # Setup to be able to evaluate circular references
-        self.cycles = cycles
-        if hasattr(self.excel, 'workbook'):
-            if self.excel.workbook.calculation is None:
-                wb_cycles = False
-            else:
-                wb_cycles = bool(self.excel.workbook.calculation.iterate)
-            if self.cycles is None:
-                self.cycles = wb_cycles
-            elif wb_cycles != bool(self.cycles):
-                self.log.warning(
-                    f"Initialized with cycles: {self.cycles}, while workbook says: {wb_cycles}")
-
-            if self.cycles:
-                self.cycles = dict(
-                    iterations=self.excel.workbook.calculation.iterateCount,
-                    tolerance=self.excel.workbook.calculation.iterateDelta,
-                )
-
-        elif self.cycles:
-            assert isinstance(self.cycles, dict)
-            assert self.cycles.keys() == {'iterations', 'tolerance'}
-
-        self.Cell = _CycleCell if self.cycles else _Cell
-        self.evaluate = (self._evaluate_iterative if self.cycles else
-                         self._evaluate_non_iterative)
+        self.conditional_formats = {}
+        self.extra_data = None
 
     def __getstate__(self):
         # code objects are not serializable
