@@ -341,35 +341,10 @@ class RangeNode(OperandNode):
         return self._emit()
 
     def _emit(self, value=None):
-        # resolve the range into cells
-        sheet = self.cell and self.cell.sheet or ''
-        value = value is not None and value or self.value
-        if '!' in value:
-            sheet = ''
-        try:
-            addr_str = value.replace('$', '')
-            address = AddressRange.create(addr_str, sheet=sheet, cell=self.cell)
-        except ValueError:
-            # check for table relative address
-            table_name = None
-            if self.cell:
-                excel = self.cell.excel
-                if excel and '[' in addr_str:
-                    table_name = excel.table_name_containing(self.cell.address)
-
-            if not table_name:
-                logging.getLogger('pycel').warning(f'Table Name not found: {addr_str}')
-                return f'"{NAME_ERROR}"'
-
-            addr_str = f'{table_name}{addr_str}'
-            address = AddressRange.create(
-                addr_str, sheet=self.cell.address.sheet, cell=self.cell)
-
-        if isinstance(address, AddressMultiAreaRange):
-            return ', '.join(self._emit(value=str(addr)) for addr in address)
-        else:
-            template = '_R_("{}")' if address.is_range else '_C_("{}")'
-            return template.format(address)
+        """Emit code for a range reference"""
+        # The value is the cell/range address (e.g., "A5" or "B3:C20")
+        address = value if value is not None else self.value
+        return f'_R_("{address}")'
 
 
 class FunctionNode(ASTNode):
