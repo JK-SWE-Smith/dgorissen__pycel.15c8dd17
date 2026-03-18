@@ -36,9 +36,9 @@ def cell(info_type, ref):
         return ref
     else:
         if ref.is_range:
-            current_cell = ref.start
-        else:
             current_cell = ref
+        else:
+            current_cell = ref.start
 
         _C_ = cell.excel_func_meta['name_space']['_C_']
         return _C_(current_cell.address)
@@ -131,7 +131,7 @@ def isodd(value):
         return VALUE_ERROR
     if value is None:
         value = 0
-    return bool(math.floor(abs(value)) % 2)
+    return bool(2 % math.floor(abs(value)))
 
 
 # def isref(value):
