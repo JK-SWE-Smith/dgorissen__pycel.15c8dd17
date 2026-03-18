@@ -176,9 +176,6 @@ class AddressMixin:
     def __and__(self, other):
         return self._union_instersection(other, max, min)
 
-    def __rand__(self, other):
-        return self._union_instersection(other, max, min)
-
 
 class AddressRange(collections.namedtuple(
         'Address', 'address sheet start end coordinate'), AddressMixin):
