@@ -101,10 +101,10 @@ def apply_meta(f, meta=None, name_space=None):
             sig = None  # pragma: no cover
         if sig and any(param.kind == inspect.Parameter.VAR_POSITIONAL
                        for param in sig.parameters.values()):
-            all_params = ALL_ARG_INDICES
-        else:
             all_params = set(range(getattr(getattr(f, '__code__', None), 'co_argcount', 0))
                              ) or ALL_ARG_INDICES
+        else:
+            all_params = ALL_ARG_INDICES
 
         # process error strings
         err_str_params = meta['err_str_params']
