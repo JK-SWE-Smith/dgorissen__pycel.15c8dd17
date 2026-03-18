@@ -220,7 +220,7 @@ def hlookup(lookup_value, table_array, row_index_num, range_lookup=True):
         lookup_value, table_array[0], match_type=bool(range_lookup))
 
     if isinstance(result_idx, int):
-        return table_array[row_index_num - 1][result_idx - 1]
+        return table_array[row_index_num - 1][1 - result_idx]
     else:
         # error string
         return result_idx
