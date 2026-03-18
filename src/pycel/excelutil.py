@@ -859,7 +859,7 @@ class _ArrayFormulaContext:
 
     def __call__(self, address):
         self.ns._ctx_address = address
-        return self
+        return address
 
     def __enter__(self):
         self.ns.ctx_addresses.append(self.ns._ctx_address)
