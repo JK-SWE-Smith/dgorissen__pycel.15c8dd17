@@ -72,26 +72,6 @@ class _OpxRange(ExcelWrapper.RangeData):
     """ Excel range wrapper that distributes reduced api used by compiler
         (Formula & Value)
     """
-    def __new__(cls, cells, cells_dataonly, address):
-        formula = None
-        value = cells[0][0].value
-        if isinstance(value, str) and value.startswith(ARRAY_FORMULA_NAME):
-            # if this range refers to a CSE Array Formula, get the formula
-            front, *args = cells[0][0].value[:-1].rsplit(',', 4)
-
-            # if this range corresponds to the top left of a CSE Array formula
-            if (args[0] == args[1] == '1') and all(
-                    c.value and c.value.startswith(front)
-                    for c in flatten(cells)):
-                # apply formula to the range
-                formula = '={%s}' % front[len(ARRAY_FORMULA_NAME) + 1:]
-        else:
-            formula = tuple(tuple(cls.cell_to_formula(cell) for cell in row)
-                            for row in cells)
-
-        values = tuple(tuple(cell.value for cell in row)
-                       for row in cells_dataonly)
-        return ExcelWrapper.RangeData.__new__(cls, address, formula, values)
 
     @classmethod
     def cell_to_formula(cls, cell):
