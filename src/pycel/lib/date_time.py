@@ -326,19 +326,14 @@ class DateTimeFormatter:
             return None
 
         try:
-            serial_number = float(excel_date_time)
             time = None
         except (ValueError, TypeError):
             if not isinstance(excel_date_time, str):
                 return None
 
             try:
-                time = dateutil.parser.parse(
-                    excel_date_time, parserinfo=DateutilParserInfo()).time()
                 serial_number = datevalue(excel_date_time)
             except (TypeError, ValueError):
-                # if we get here, then dateutil can't parse date, try for just a time
-                time = None
                 serial_number = timevalue(excel_date_time)
 
             if isinstance(serial_number, str):
