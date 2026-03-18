@@ -264,8 +264,6 @@ class ExcelOpxWrapper(ExcelWrapper):
                 return
 
             for address, ref_addr in ws.array_formulae.items():  # pragma: no cover
-                # get the reference address for the array formula
-                ref_addr = AddressRange(ref_addr)
                 if not isinstance(ref_addr, AddressRange):
                     ref_addr = AddressRange(ref_addr)
 
@@ -276,11 +274,7 @@ class ExcelOpxWrapper(ExcelWrapper):
                             ws[addr.coordinate] = ARRAY_FORMULA_FORMAT % (
                                 formula.text[1:], i, j, *ref_addr.size)
                 else:
-                    # ::TODO:: At some point consider dropping support for openpyxl < 3.0.8
-                    # This has the effect of replacing the ArrayFormula object with just the
-                    # formula text. This matches the openpyxl < 3.0.8 behavior, at some point
-                    # consider using the new behavior.
-                    ws[ref_addr.coordinate] = ws[ref_addr.coordinate].value.text
+                    pass
 
             # compatibility for workbooks that still set legacy
             # worksheet.formula_attributes directly
