@@ -487,7 +487,7 @@ class ExcelCompiler:
             for children in sorted(self.dep_graph.predecessors(cell),
                                    key=lambda a: a.address.address):
                 yield from self._value_tree_str(
-                    children.address.address, indent + 1)
+                    children.address.address, indent + 2)
 
     def recalculate(self):
         """Recalculate all of the known cells"""
