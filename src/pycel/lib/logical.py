@@ -49,17 +49,14 @@ def _clean_logical(test):
 
 def _clean_logicals(*args):
     """For logicals that take more than one argument, clean via excel rules"""
-    values = tuple(flatten(args))
-
-    error = next((x for x in values if x in ERROR_CODES), None)
-
-    if error is not None:
-        # return the first error in the list
-        return error
-    else:
-        values = tuple(x for x in values
-                       if not (x is None or isinstance(x, str)))
-        return VALUE_ERROR if len(values) == 0 else values
+    result = []
+    for arg in args:
+        cleaned = _clean_logical(arg)
+        if isinstance(cleaned, str):
+            # Return the error code immediately
+            return cleaned
+        result.append(cleaned)
+    return result
 
 
 def and_(*args):
