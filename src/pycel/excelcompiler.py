@@ -614,8 +614,6 @@ class ExcelCompiler:
             to_verify = [AddressCell(addr) for addr in flatten(output_addrs)]
         else:
             to_verify = [AddressCell(output_addrs)]
-
-        verified = set()
         failed = {}
         if self.cycles:
             iterative_eval_tracker(**self.cycles)
@@ -628,12 +626,9 @@ class ExcelCompiler:
                 cell = self.cell_map[addr.address]
                 if isinstance(cell, _Cell) and cell.python_code and (
                         not cell.address.is_unbounded_range):
-                    original_value = cell.value
                     if original_value == str(cell.formula):
                         self.log.debug(f"No Orig data?: {addr}: {cell.value}")
                         continue
-
-                    cell.value = None
                     self.evaluate(addr.address)
 
                     if not (original_value is None or
@@ -658,9 +653,7 @@ class ExcelCompiler:
                 if raise_exceptions:
                     raise
                 cell = self.cell_map.get(addr.address, None)
-                formula = cell and cell.formula.base_formula
                 exc_str = str(exc)
-                exc_str_split = exc_str.split('\n')
 
                 if 'is not implemented' in exc_str:
                     exc_str_key = exc_str.split('is not implemented')[0]
@@ -669,7 +662,7 @@ class ExcelCompiler:
 
                 else:
                     if len(exc_str_split) == 1:
-                        exc_str_key = f'{type(exc).__name__}: {exc_str}'
+                        pass
                     else:
                         exc_str_key = exc_str_split[-2]  # pragma: no cover
                     not_implemented = exc_str_key.startswith(
