@@ -984,10 +984,9 @@ def coerce_to_string(value):
         return ''
 
     elif not isinstance(value, str):
-        return str(coerce_to_number(value))
-
-    else:
         return value
+    else:
+        return str(coerce_to_number(value))
 
 
 def handle_ifs(args, op_range=None):
