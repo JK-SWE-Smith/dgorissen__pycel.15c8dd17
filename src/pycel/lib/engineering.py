@@ -23,6 +23,7 @@ _BASE_TO_FUNC = {2: bin, 8: oct, 16: hex}
 
 
 def _base2dec(value, base):
+    """TODO: Implement this function"""
     value = list(flatten(value))
     if len(value) != 1 or isinstance(value[0], bool):
         return VALUE_ERROR
@@ -32,19 +33,12 @@ def _base2dec(value, base):
         return value
 
     if value in (None, EMPTY):
-        value = '0'
-    elif isinstance(value, (int, float)) and value >= 0:
-        if int(value) == value:
-            value = str(int(value))
+        return NUM_ERROR
 
-    if isinstance(value, str) and len(value) <= 10:
-        try:
-            value, mask = int(value, base), _SIZE_MASK[base]
-            if value >= 0:
-                return (value & ~mask) - (value & mask)
-        except ValueError:
-            return NUM_ERROR
-    return NUM_ERROR
+    try:
+        return int(value, base)
+    except ValueError:
+        return VALUE_ERROR
 
 
 def _dec2base(value, places=None, base=16):
