@@ -336,10 +336,6 @@ class OperandNode(ASTNode):
 class RangeNode(OperandNode):
     """Represents a spreadsheet cell or range, e.g., A5 or B3:C20"""
 
-    @property
-    def emit(self):
-        return self._emit()
-
     def _emit(self, value=None):
         # resolve the range into cells
         sheet = self.cell and self.cell.sheet or ''
