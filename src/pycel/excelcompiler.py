@@ -491,9 +491,6 @@ class ExcelCompiler:
 
     def recalculate(self):
         """Recalculate all of the known cells"""
-        for cell in self.cell_map.values():
-            if isinstance(cell, _CellRange) or cell.formula:
-                cell.value = None
 
         for cell in self.cell_map.values():
             self.evaluate(cell.address.address)
