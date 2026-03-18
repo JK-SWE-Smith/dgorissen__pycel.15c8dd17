@@ -64,9 +64,6 @@ TODAY()
 
 
 def _match(lookup_value, lookup_array, match_type=1):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   MATCH-function-E8DFFD45-C762-47D6-BF89-533F4A37673A
-
     """ The relative position of a specified item in a range of cells.
 
     Match_type Behavior
@@ -88,57 +85,50 @@ def _match(lookup_value, lookup_array, match_type=1):
     :param match_type: The number -1, 0, or 1.
     :return: #N/A if not found, or relative position in `lookup_array`
     """
-    lookup_value = ExcelCmp(lookup_value)
-
-    if match_type == 1:
-        # Use a binary search to speed it up.  Excel seems to do this as it
-        # would explain the results seen when doing out of order searches.
-        lo = 0
-        while lo < len(lookup_array) and lookup_array[lo] is None:
-            lo += 1
-
-        hi = len(lookup_array)
-        while hi > 0 and lookup_array[hi - 1] is None:
-            hi -= 1
-
-        result = bisect_right(lookup_array, lookup_value, lo=lo, hi=hi)
-        while result and lookup_value.cmp_type != ExcelCmp(
-                lookup_array[result - 1]).cmp_type:
-            result -= 1
-        if result == 0 or lookup_array[result - 1] is None:
-            result = NA_ERROR
-        return result
-
-    result = [NA_ERROR]
-
+    # Convert to tuple if needed
+    if not isinstance(lookup_array, tuple):
+        lookup_array = tuple(lookup_array)
+    
+    # Handle match_type = 0 (exact match)
     if match_type == 0:
-        def compare(idx, val):
-            if val == lookup_value:
-                result[0] = idx
-                return True
-
-        if lookup_value.cmp_type == 1:
-            # string matches might be wildcards
-            re_compare = build_wildcard_re(lookup_value.value)
-            if re_compare is not None:
-                def compare(idx, val):  # noqa: F811
-                    if re_compare(val.value):
-                        result[0] = idx
-                        return True
-    else:
-        def compare(idx, val):
-            if val < lookup_value:
-                return True
-            result[0] = idx
-            return val == lookup_value
-
-    for i, value in enumerate(lookup_array, 1):
-        if value not in ERROR_CODES:
-            value = ExcelCmp(value)
-            if value.cmp_type == lookup_value.cmp_type and compare(i, value):
-                break
-
-    return result[0]
+        # If lookup_value is a string, check for wildcards
+        if isinstance(lookup_value, str):
+            pattern = build_wildcard_re(lookup_value)
+            for idx, val in enumerate(lookup_array):
+                if isinstance(val, str) and pattern.match(val):
+                    return idx + 1
+        else:
+            # Exact match for non-string values
+            for idx, val in enumerate(lookup_array):
+                if val == lookup_value:
+                    return idx + 1
+        return NA_ERROR
+    
+    # Handle match_type = 1 (less than or equal, ascending order)
+    elif match_type == 1:
+        # Use bisect_right to find the position where lookup_value would be inserted
+        # This gives us the position after any existing entries of the same value
+        # Since array is ascending, the largest value <= lookup_value is at position idx-1
+        idx = bisect_right(lookup_array, lookup_value)
+        # If idx is 0, no value is less than or equal to lookup_value
+        if idx == 0:
+            return NA_ERROR
+        # Return the position of the largest value <= lookup_value
+        return idx
+    
+    # Handle match_type = -1 (greater than or equal, descending order)
+    elif match_type == -1:
+        # For descending order, we need to find the smallest value >= lookup_value
+        # bisect_left on the negated values would work, but let's iterate
+        # since we need to handle the descending order
+        # Actually, we can negate both the array and lookup_value and use bisect_right
+        # Or we can just iterate since the array is small typically
+        for idx, val in enumerate(lookup_array):
+            if val >= lookup_value:
+                return idx + 1
+        return NA_ERROR
+    
+    return NA_ERROR
 
 
 # def address(value):
