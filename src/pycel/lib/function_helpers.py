@@ -303,17 +303,22 @@ def refs_wrapper(f, name_space, param_indices=None):
     _C_ = name_space.get('_C_')
 
     def resolve_args(args):
-        for arg_num, arg in enumerate(args):
-            if arg_num in param_indices:
-                yield arg
-            elif isinstance(arg, AddressCell):
-                # resolve cell if this is not reference param
-                yield _C_(arg.address)
+        """TODO: Implement this function"""
+        def resolve_arg(arg):
+            if isinstance(arg, AddressCell):
+                if _R_:
+                    return _R_(arg)
+                if _C_:
+                    return _C_(arg)
             elif isinstance(arg, AddressRange):
-                # resolve range if this is not reference param
-                yield _R_(arg.address)
-            else:
-                yield arg
+                if _R_:
+                    return _R_(arg)
+                if _C_:
+                    return _C_(arg)
+            return arg
+
+        return tuple(resolve_arg(arg) if i in param_indices else arg
+                     for i, arg in enumerate(args))
 
     @functools.wraps(f)
     def wrapper(*args):
