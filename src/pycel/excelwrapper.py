@@ -30,42 +30,71 @@ ARRAY_FORMULA_FORMAT = '{}(%s,%s,%s,%s,%s)'.format(ARRAY_FORMULA_NAME)
 
 class ExcelWrapper:
     __metaclass__ = abc.ABCMeta
-
     RangeData = collections.namedtuple('RangeData', 'address formula values')
 
     @abc.abstractmethod
     def get_range(self, address):
-        """"""
+        """Get a range of cells from the spreadsheet
+        
+        Args:
+            address: An address or range address
+            
+        Returns:
+            RangeData: A namedtuple containing address, formula, and values
+        """
+        pass
 
     @abc.abstractmethod
     def get_used_range(self):
-        """"""
+        """Get the used range in the active sheet
+        
+        Returns:
+            An iterator over the rows in the used range
+        """
+        pass
 
     @abc.abstractmethod
     def get_active_sheet_name(self):
-        """"""
+        """Get the name of the active sheet
+        
+        Returns:
+            str: The name of the active sheet
+        """
+        pass
 
     def get_formula_from_range(self, address):
-        if not is_address(address):
-            address = AddressRange(address)
-        result = self.get_range(address)
-        if isinstance(address, AddressCell):
-            return result.formula if result.formula.startswith("=") else None
-        else:
-            return tuple(tuple(
-                self.get_formula_from_range(a) for a in row
-            ) for row in result.resolve_range)
+        """Get the formula from a range of cells
+        
+        Args:
+            address: An address or range address
+            
+        Returns:
+            The formula(s) from the specified range
+        """
+        range_data = self.get_range(address)
+        return range_data.formula
 
     def get_formula_or_value(self, address):
-        if not is_address(address):
-            address = AddressRange(address)
-        result = self.get_range(address)
-        if isinstance(address, AddressCell):
-            return result.formula or result.values
-        else:
-            return tuple(tuple(
-                self.get_formula_or_value(a) for a in row
-            ) for row in result.resolve_range)
+        """Get the formula or value from a range of cells
+        
+        Args:
+            address: An address or range address
+            
+        Returns:
+            The formula if present, otherwise the value
+        """
+        range_data = self.get_range(address)
+        # Return formula if it exists and is non-empty, otherwise return value
+        formula = range_data.formula
+        if formula:
+            # Handle case where formula might be a nested tuple (for ranges)
+            if isinstance(formula, tuple):
+                # For ranges, return the formula tuple
+                return formula
+            # For single cells, if formula is non-empty string, return it
+            if isinstance(formula, str) and formula:
+                return formula
+        return range_data.values
 
 
 class _OpxRange(ExcelWrapper.RangeData):
