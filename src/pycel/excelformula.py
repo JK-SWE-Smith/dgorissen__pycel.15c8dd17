@@ -109,10 +109,10 @@ class Tokenizer(tokenizer.Tokenizer):
 
 class Token(tokenizer.Token):
     """Amend openpyxl token"""
+    INTERSECT = 'INTERSECT'
+    ARRAYROW = 'ARRAYROW'
+    EMPTY = 'EMPTY'
 
-    INTERSECT = "INTERSECT"
-    ARRAYROW = "ARRAYROW"
-    EMPTY = "EMPTY"
 
     class Precedence:
         """Small wrapper class to manage operator precedence during parsing"""
@@ -122,60 +122,52 @@ class Token(tokenizer.Token):
             self.associativity = associativity
 
         def __lt__(self, other):
-            return (self.precedence < other.precedence or
-                    self.associativity == "left" and
-                    self.precedence == other.precedence
-                    )
+            return self.precedence < other.precedence
 
-    precedences = {
-        # http://office.microsoft.com/en-us/excel-help/
-        #   calculation-operators-and-precedence-HP010078886.aspx
-        ':': Precedence(8, 'left'),
-        ' ': Precedence(8, 'left'),  # range intersection
-        ',': Precedence(8, 'left'),
-        'u': Precedence(7, 'right'),  # unary operator
-        '%': Precedence(6, 'left'),
-        '^': Precedence(5, 'left'),
-        '*': Precedence(4, 'left'),
-        '/': Precedence(4, 'left'),
-        '+': Precedence(3, 'left'),
-        '-': Precedence(3, 'left'),
-        '&': Precedence(2, 'left'),
-        '=': Precedence(1, 'left'),
-        '<': Precedence(1, 'left'),
-        '>': Precedence(1, 'left'),
-        '<=': Precedence(1, 'left'),
-        '>=': Precedence(1, 'left'),
-        '<>': Precedence(1, 'left'),
-    }
+    precedences = {':': Precedence(8, 'left'), ' ': Precedence(8, 'left'),
+        ',': Precedence(8, 'left'), 'u': Precedence(7, 'right'), '%':
+        Precedence(6, 'left'), '^': Precedence(5, 'left'), '*': Precedence(
+        4, 'left'), '/': Precedence(4, 'left'), '+': Precedence(3, 'left'),
+        '-': Precedence(3, 'left'), '&': Precedence(2, 'left'), '=':
+        Precedence(1, 'left'), '<': Precedence(1, 'left'), '>': Precedence(
+        1, 'left'), '<=': Precedence(1, 'left'), '>=': Precedence(1, 'left'
+        ), '<>': Precedence(1, 'left')}
 
     @classmethod
     def from_token(cls, token, value=None, type_=None, subtype=None):
-        return cls(
-            token.value if value is None else value,
-            token.type if type_ is None else type_,
-            token.subtype if subtype is None else subtype
-        )
+        """Create a Token from an openpyxl token"""
+        if value is None:
+            value = token.value
+        if type_ is None:
+            type_ = token.type
+        if subtype is None:
+            subtype = token.subtype
+        return cls(value, type_, subtype)
 
     @property
     def is_operator(self):
-        return self.type in (Token.OP_PRE, Token.OP_IN, Token.OP_POST)
+        """Check if token is an operator"""
+        return self.type in (self.OP_IN, self.OP_PRE, self.OP_POST, self.OPERATOR)
 
     @property
     def is_funcopen(self):
-        return self.subtype == Token.OPEN and self.type in (
-            Token.FUNC, Token.ARRAY, Token.ARRAYROW)
+        """Check if token is a function open"""
+        return self.type == self.FUNC and self.subtype == self.OPEN
 
     def matches(self, type_=None, subtype=None, value=None):
-        return ((type_ is None or self.type == type_) and
-                (subtype is None or self.subtype == subtype) and
-                (value is None or self.value == value))
+        """Check if token matches the given criteria"""
+        if type_ is not None and self.type != type_:
+            return False
+        if subtype is not None and self.subtype != subtype:
+            return False
+        if value is not None and self.value != value:
+            return False
+        return True
 
     @property
     def precedence(self):
-        assert self.is_operator
-        return self.precedences[
-            'u' if self.type == Token.OP_PRE else self.value]
+        """Get the precedence of the token"""
+        return self.precedences.get(self.value)
 
 
 class ASTNode:
