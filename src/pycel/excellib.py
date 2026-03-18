@@ -44,17 +44,29 @@ else:  # pragma: no cover
 
 
 def _numerics(*args, keep_bools=False, to_number=lambda x: x):
-    # ignore non numeric cells
-    args = tuple(flatten(args))
-    error = next((x for x in args if x in ERROR_CODES), None)
-    if error is not None:
-        # return the first error in the list
-        return error
-    else:
-        args = (
-            to_number(a) for a in args if keep_bools or not isinstance(a, bool)
-        )
-        return tuple(x for x in args if isinstance(x, (int, float)))
+    """TODO: Implement this function"""
+    # Flatten all args and convert to numbers
+    result = []
+    for arg in flatten(args):
+        # Apply the to_number conversion
+        value = to_number(arg)
+        
+        # Check for error codes
+        if value in ERROR_CODES:
+            return value
+        
+        # Check if it's a number
+        if not is_number(value):
+            continue
+        
+        # Handle booleans
+        if isinstance(value, bool):
+            if not keep_bools:
+                continue
+        
+        result.append(value)
+    
+    return result
 
 
 @excel_math_func
