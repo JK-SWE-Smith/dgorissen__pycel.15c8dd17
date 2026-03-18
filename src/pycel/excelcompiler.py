@@ -512,7 +512,6 @@ class ExcelCompiler:
         def walk_dependents(cell):
             """passed in a _Cell or _CellRange"""
             for child_cell in self.dep_graph.successors(cell):
-                child_addr = child_cell.address.address
                 if child_addr not in needed_cells:
                     needed_cells.add(child_addr)
                     walk_dependents(child_cell)
