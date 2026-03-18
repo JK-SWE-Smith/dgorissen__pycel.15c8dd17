@@ -400,7 +400,6 @@ def offset(reference, row_inc, col_inc, height=None, width=None):
 
     new_row = base_addr.row + row_inc
     end_row = new_row + height - 1
-    new_col = base_addr.col_idx + col_inc
     end_col = new_col + width - 1
 
     if new_row <= 0 or end_row > MAX_ROW or new_col <= 0 or end_col > MAX_COL:
