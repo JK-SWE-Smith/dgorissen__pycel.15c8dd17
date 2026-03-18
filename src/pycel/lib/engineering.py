@@ -41,7 +41,7 @@ def _base2dec(value, base):
         try:
             value, mask = int(value, base), _SIZE_MASK[base]
             if value >= 0:
-                return (value & ~mask) - (value & mask)
+                return value - (value & mask)
         except ValueError:
             return NUM_ERROR
     return NUM_ERROR
@@ -169,10 +169,6 @@ def bitrshift(number, pos):
 
 @excel_math_func
 def bitxor(op_x, op_y):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   bitxor-function-c81306a1-03f9-4e89-85ac-b86c3cba10e4
-    if op_x < 0 or op_y < 0:
-        return NUM_ERROR
     return op_x ^ op_y
 
 
