@@ -812,53 +812,46 @@ def small(array, k):
 
 
 @excel_helper(bool_params=3)
+@excel_helper(bool_params=3)
 def trend(Y, X=None, new_X=None, const=None):
     # Excel reference: https://support.microsoft.com/en-us/office/
-    #   trend-function-e2f135f0-8827-4096-9873-9a7cf7b51ef1
-    kwargs = {}
-    if const is not None:
-        kwargs['const'] = const
-
-    try:
-        coefs, full_rank = linest_helper(Y, X, **kwargs)
-    except AssertionError:
-        return REF_ERROR
-    except ValueError:
-        return VALUE_ERROR
-
-    if new_X is None:
-        if X is not None:
-            new_X = np.array(X)
-        else:
-            length = max(len(Y), len(Y[0]))
-            width = len(coefs) - 1
-            new_X = np.resize(np.repeat(np.arange(1, length + 1), width), (length, width))
-
-    if list_like(new_X):
-        new_X = np.array(new_X)
-        if len(coefs) - 1 not in new_X.shape:
-            return REF_ERROR
-
-        if new_X.shape[1] != len(coefs) - 1:
-            if full_rank:
-                result = np.array(coefs[-2::-1]).transpose() @ new_X + coefs[-1]
-            else:
-                result = (coefs[-1],) * new_X.shape[1]
-            return result[0] if len(result) == 1 else (tuple(result),)
-        else:
-            if full_rank:
-                result = new_X @ np.array(coefs[-2::-1]) + coefs[-1]
-            else:
-                result = (coefs[-1],) * new_X.shape[0]
-            return result[0] if len(result) == 1 else tuple((x,) for x in result)
-
-    elif len(coefs) != 2:
-        # new_X is a scaler, this needs to be a single coef fit
-        return REF_ERROR
-    elif not full_rank:
-        return coefs[-1]
+    #   trend-function-222bb8c6-85ae-4c0b-a5b3-a2d2e6c1fa0f
+    
+    # Get the regression coefficients (slope, intercept)
+    coefs = _slope_intercept(Y, X)
+    if coefs in ERROR_CODES:
+        return coefs
+    
+    slope, intercept = coefs
+    
+    # Determine what X values to use for prediction
+    if new_X is not None:
+        predict_X = new_X
+    elif X is not None:
+        predict_X = X
     else:
-        return coefs[0] * new_X + coefs[1]
+        # If neither new_X nor X is provided, use 1, 2, 3, ... n
+        predict_X = np.arange(1, len(Y) + 1)
+    
+    # Flatten and convert to numpy array
+    predict_X = np.array(flatten(predict_X)).ravel()
+    
+    # Calculate predicted values: y = slope * x + intercept
+    result = slope * predict_X + intercept
+    
+    # Try to match the shape of the input
+    # If new_X was provided, try to match its shape
+    if new_X is not None:
+        try:
+            new_X_arr = np.array(flatten(new_X))
+            if new_X_arr.ndim > 1 or (hasattr(new_X, '__shape__') and len(new_X.shape) > 1):
+                result = result.reshape(new_X.shape)
+            elif hasattr(new_X, 'shape') and len(new_X.shape) > 1:
+                result = result.reshape(new_X.shape)
+        except:
+            pass
+    
+    return result
 
 
 # def trimmean(value):
