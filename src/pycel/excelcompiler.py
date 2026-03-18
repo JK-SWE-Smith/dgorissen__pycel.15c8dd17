@@ -731,20 +731,22 @@ class ExcelCompiler:
 
             added = [a_range]
             if isinstance(excel_range.formula, tuple):
+                for addr in a_range.needed_addresses:
+                    if addr.address not in self.cell_map:
+                        self._make_cells(addr)
+            else:
                 for addr, value, formula in a_range.cells_to_build(excel_range):
                     if addr.address not in self.cell_map:
                         a_cell = self.Cell(addr, value, formula, self.excel)
                         self.cell_map[addr.address] = a_cell
                         added.append(a_cell)
-            else:
-                for addr in a_range.needed_addresses:
-                    if addr.address not in self.cell_map:
-                        self._make_cells(addr)
             return added
 
         self.log.debug(f'_make_cells: {address}')
         excel_data = self.excel.get_range(address)
         if address.is_range:
+            new_nodes = build_cell(excel_data)
+        else:
             if excel_data.address != address:
                 # if the actual data returned is not the same as the address
                 # given, then use a reference
@@ -754,8 +756,6 @@ class ExcelCompiler:
 
             self.range_todos.append(str(excel_data.address))
             new_nodes = build_range(excel_data)
-        else:
-            new_nodes = build_cell(excel_data)
 
         for new_node in new_nodes:
             if isinstance(new_node, _CellRange) or new_node.formula:
