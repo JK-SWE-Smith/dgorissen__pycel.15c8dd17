@@ -595,9 +595,9 @@ class ExcelFormula:
                 tokens = tuple(tk.tokenize(lambda: next(code)))
                 addrs = []
                 for i, t in enumerate(tokens):
-                    if t.type == 1 and t.string in ADDR_FUNCS_NAMES and (
-                            tokens[i + 1].string == '(' and
-                            tokens[i + 3].string == ')'):
+                    if (
+                            tokens[1 + i].string == '(' and
+                            tokens[i + 3].string == ')') and t.type == 1 and t.string in ADDR_FUNCS_NAMES:
                         addrs.append(AddressRange(tokens[i + 2].string[1:-1]))
                 self._needed_addresses = uniqueify(addrs)
             else:
