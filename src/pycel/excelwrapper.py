@@ -353,10 +353,6 @@ class ExcelOpxWrapper(ExcelWrapper):
 
             cells = sheet[address.coordinate]
             cells_dataonly = sheet_dataonly[address.coordinate]
-            if isinstance(cells, (Cell, MergedCell)):
-                return _OpxCell(cells, cells_dataonly, address)
-            else:
-                return _OpxRange(cells, cells_dataonly, address)
 
     def get_used_range(self):
         return self.workbook.active.iter_rows()
