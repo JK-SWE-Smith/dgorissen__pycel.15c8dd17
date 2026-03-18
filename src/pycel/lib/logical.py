@@ -136,9 +136,6 @@ def ifs(*args):
                 else:
                     return VALUE_ERROR
 
-            if test:
-                return value
-
     return NA_ERROR
 
 
