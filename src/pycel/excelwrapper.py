@@ -219,28 +219,36 @@ class ExcelOpxWrapper(ExcelWrapper):
 
     def conditional_format(self, address):
         """ Return the conditional formats applicable for this cell """
-        address = AddressCell(address)
-        all_formats = self.workbook[address.sheet].conditional_formatting
-        formats = (cf for cf in all_formats if address.coordinate in cf)
-        rules = []
-        for cf in formats:
-            first_range = next(iter(cf.cells.ranges))
-            origin = AddressRange(first_range.coord).start
-            row_offset = address.row - origin.row
-            col_offset = address.col_idx - origin.col_idx
-            for rule in cf.rules:
-                if rule.formula:
-                    trans = Translator(f'={rule.formula[0]}', origin.coordinate)
-                    formula = trans.translate_formula(
-                        row_delta=row_offset, col_delta=col_offset)
-                    rules.append(self.CfRule(
+        if not is_address(address):
+            address = AddressCell(address)
+    
+        if address.has_sheet:
+            sheet = self.workbook[address.sheet]
+        else:
+            sheet = self.workbook.active
+    
+        # Get conditional formatting rules for the sheet
+        cf_rules = []
+        for cf_range, rules in sheet.conditional_formatting._cf_rules.items():
+            # Check if the address is in this conditional format range
+            cf_address = AddressRange(
+                cf_range, 
+                sheet=address.sheet if address.has_sheet else sheet.title
+            )
+            if address in cf_address:
+                for rule in rules:
+                    formula = None
+                    if hasattr(rule, 'formula') and rule.formula:
+                        formula = rule.formula[0] if rule.formula else None
+                    cf_rules.append(CfRule(
                         formula=formula,
                         priority=rule.priority,
                         dxf_id=rule.dxfId,
                         dxf=rule.dxf,
-                        stop_if_true=rule.stopIfTrue,
+                        stop_if_true=rule.stopIfTrue
                     ))
-        return sorted(rules, key=lambda x: x.priority)
+    
+        return tuple(cf_rules)
 
     def load(self):
         # work around type coercion to datetime that causes some issues
