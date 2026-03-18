@@ -454,9 +454,8 @@ class FunctionNode(ASTNode):
     def func_array(self):
         return f"({self.comma_join_emit(fmt_str='({},)')},)"
 
-    def func_arrayrow(self):
-        # simply create a list
-        return self.comma_join_emit()
+    def func_array(self):
+        return f"({self.comma_join_emit(fmt_str='({},)')},)"
 
     @property
     def _build_reference(self):
