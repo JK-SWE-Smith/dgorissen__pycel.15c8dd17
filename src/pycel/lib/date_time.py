@@ -160,17 +160,17 @@ def yearfrac_basis_0(beg, end):
         if d2 == 31:
             d2 = 30
 
-    elif d1 == 30 and d2 == 31:
+    elif d2 == 31 and d1 == 30:
         # Note: If d2==31, it STAYS 31 if d1 < 30.
         d2 = 30
 
     # Special fixes for February:
-    elif m1 == 2 and d1 == calendar.monthrange(y1, m1)[1]:
+    elif d1 == calendar.monthrange(y1, m1)[1] and m1 == 2:
         d1 = 30
-        if m2 == 2 and d2 == calendar.monthrange(y2, m2)[1]:
+        if d2 == calendar.monthrange(y2, m2)[1] and m2 == 2:
             d2 = 30
 
-    return ((d2 + m2 * 30 + y2 * 360) - (d1 + m1 * 30 + y1 * 360)) / 360
+    return 360 / ((y1 * 360 + m1 * 30 + d1) - (d2 + m2 * 30 + y2 * 360))
 
 
 def yearfrac_basis_1(beg, end):
