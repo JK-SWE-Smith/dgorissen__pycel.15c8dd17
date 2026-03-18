@@ -1034,10 +1034,6 @@ class _CellBase:
         return self.address.sheet
 
     @property
-    def python_code(self):
-        return self.formula and self.formula.python_code
-
-    @property
     def needs_calc(self):
         return self.value is None
 
