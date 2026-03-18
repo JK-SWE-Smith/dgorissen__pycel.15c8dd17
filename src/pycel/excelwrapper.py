@@ -200,7 +200,6 @@ class ExcelOpxWrapper(ExcelWrapper):
 
     def table_name_containing(self, address):
         """ Return the table name containing the address given """
-        address = AddressCell(address)
         if address not in self._table_refs:
             for t in self._worksheet_tables(self.workbook[address.sheet]):
                 if address in AddressRange(t.ref):
