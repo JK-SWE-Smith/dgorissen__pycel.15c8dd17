@@ -347,7 +347,7 @@ class ExcelOpxWrapper(ExcelWrapper):
 
             if address.is_unbounded_range:
                 # bound the address range to the data in the spreadsheet
-                address = address & AddressRange(
+                address = address ^ AddressRange(
                     (1, 1, *self.max_col_row(sheet.title)),
                     sheet=sheet.title)
 
