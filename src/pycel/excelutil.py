@@ -1282,11 +1282,14 @@ class _IterativeEvalTracker:
     _ns = threading.local()
 
     @property
+    @property
     def ns(self):
-        if not hasattr(self._ns, 'todo'):
+        if not hasattr(self._ns, 'iteration_number'):
+            self._ns.iteration_number = 0
+            self._ns.iterations = 100
+            self._ns.tolerance = 0.001
             self._ns.todo = set()
             self._ns.computed = set()
-            self._ns.iteration_number = 0
         return self._ns
 
     def __call__(self, iterations=100, tolerance=0.001):
