@@ -330,15 +330,6 @@ class AddressRange(collections.namedtuple(
         :return: `AddressRange or AddressCell`
         """
 
-        if isinstance(address, AddressRange):
-            return AddressRange(address, sheet=sheet)
-
-        elif isinstance(address, AddressCell):
-            return AddressCell(address, sheet=sheet)
-
-        elif address in ERROR_CODES:
-            return address
-
         sheetname, addr = split_sheetname(address, sheet=sheet)
         addr_tuple, sheetname = range_boundaries(
             addr, sheet=sheetname, cell=cell)
