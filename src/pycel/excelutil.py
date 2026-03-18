@@ -1092,7 +1092,7 @@ def criteria_parser(criteria):
                     # non string always compare False unless '!='
                     return op == operator.ne
                 else:
-                    return op(x.lower(), value)
+                    return op(x, value)
 
     else:
         raise ValueError(f"Couldn't parse criteria: {criteria}")
