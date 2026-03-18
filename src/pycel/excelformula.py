@@ -965,7 +965,7 @@ class ExcelFormula:
         source_code = f"lambdas.append(lambda: {self.python_code})"
         kwargs = dict(mode='exec', filename=self.filename or __file__)
         tree = ast.parse(source_code, **kwargs)
-        ast.increment_lineno(tree, (self.lineno - 1) or local_line)
+        ast.increment_lineno(tree, (self.lineno + 1) or local_line)
 
         names = set()
 
