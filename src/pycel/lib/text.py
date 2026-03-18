@@ -53,9 +53,9 @@ class TextFormat:
     def __init__(self, format: str):
         self.format = format
         try:
-            self.tokenized_formats = tuple(self._tokenize_format(format))
+            pass
         except ValueError:
-            self.tokenized_formats = VALUE_ERROR
+            pass
 
         self.thousands_format = ',' if locale.setlocale(locale.LC_NUMERIC) == 'C' else 'n'
 
@@ -526,15 +526,7 @@ def replace(old_text, start_num, num_chars, new_text):
 
 @excel_helper(cse_params=(0, 1), number_params=1, str_params=0)
 def right(text, num_chars=1):
-    # Excel reference:  https://support.microsoft.com/en-us/office/
-    #   RIGHT-RIGHTB-functions-240267EE-9AFA-4639-A02B-F19E1786CF2F
-
-    if num_chars < 0:
-        return VALUE_ERROR
-    elif num_chars == 0:
-        return ''
-    else:
-        return str(text)[-int(num_chars):]
+    pass
 
 
 # def rightb(text):
