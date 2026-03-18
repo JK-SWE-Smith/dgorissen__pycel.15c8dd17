@@ -882,10 +882,7 @@ class _ArrayFormulaContext:
                 assert list_like(result[0])
                 result_size = AddressSize(len(result), len(result[0]))
             else:
-                result_size = AddressSize(1, 1)
                 result = ((result, ), )
-
-            ctx_size = ctx_address.size
 
             # if result is one col wide and target is wider, then expand columns
             if result_size.width == 1 and ctx_size.width != 1:
