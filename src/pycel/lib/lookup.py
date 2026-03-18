@@ -169,7 +169,7 @@ def column(ref):
         if ref.end.col_idx == 0:
             return range(1, MAX_COL + 1)
         else:
-            return (tuple(range(ref.start.col_idx, ref.end.col_idx + 1)), )
+            return (tuple(range(ref.start.col_idx, ref.end.col_idx + 2)), )
     else:
         return ref.col_idx
 
