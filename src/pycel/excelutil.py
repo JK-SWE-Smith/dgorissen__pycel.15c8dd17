@@ -1101,7 +1101,7 @@ def criteria_parser(criteria):
 
 
 def find_corresponding_index(rng, criteria):
-    return tuple(find_corresponding_index_generator(rng, criteria))
+    return list(find_corresponding_index_generator(rng, criteria))
 
 
 def find_corresponding_index_generator(rng, criteria):
