@@ -393,30 +393,36 @@ class DateTimeFormatter:
 
 
 @excel_helper(number_params=-1)
+@excel_helper(number_params=-1)
 def date(year, month_, day):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   DATE-function-e36c0c8c-4104-49da-ab83-82328b832349
-
-    if not (0 <= year <= 9999):
-        return NUM_ERROR
-
-    if year < 1900:
-        year += 1900
-
-    # taking into account negative month and day values
-    year, month_, day = normalize_year(year, month_, day)
-
+    """TODO: Implement this function"""
+    # Normalize year, month, day to handle overflow/underflow
+    y, m, d = normalize_year(year, month_, day)
+    
+    # Handle special Excel cases
+    if (y, m, d) == (1900, 1, 0):
+        return 0
+    
+    if (y, m, d) == (1900, 2, 29):
+        return LEAP_1900_SERIAL_NUMBER  # 60
+    
+    # Calculate the serial number
     try:
-        result = (dt.datetime(year, month_, day) - DATE_ZERO).days
-        if result <= 60:
-            result -= 1
+        a_date = dt.datetime(y, m, d)
     except ValueError:
-        assert (year, month_, day) == LEAP_1900_TUPLE
-        result = 60.0
-
-    if result < 0:
+        return VALUE_ERROR
+    
+    serial_number = (a_date - DATE_ZERO).days
+    
+    # Excel thinks 1900 is a leap year (bug), so add 1 for dates after Feb 28, 1900
+    if serial_number >= LEAP_1900_SERIAL_NUMBER:
+        serial_number += 1
+    
+    # Check if within valid range
+    if serial_number < 0 or serial_number >= DATE_MAX_INT:
         return NUM_ERROR
-    return result
+    
+    return serial_number
 
 
 # def datedif(value):
