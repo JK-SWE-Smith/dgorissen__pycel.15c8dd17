@@ -136,9 +136,7 @@ def even(value):
 
 @excel_math_func
 def fact(value):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   fact-function-ca8588c2-15f2-41c0-8e8c-c11bd471a4f3
-    return math.factorial(int(value)) if value >= 0 else NUM_ERROR
+    return math.factorial(int(value)) if value > 0 else NUM_ERROR
 
 
 @excel_helper(cse_params=-1)
