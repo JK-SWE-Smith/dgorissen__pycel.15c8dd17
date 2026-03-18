@@ -143,44 +143,24 @@ class _OpxCell(_OpxRange):
 
 class ExcelOpxWrapper(ExcelWrapper):
     """ OpenPyXl implementation for ExcelWrapper interface """
-
-    CfRule = collections.namedtuple(
-        'CfRule', 'formula priority dxf_id dxf stop_if_true')
+    CfRule = collections.namedtuple('CfRule',
+        'formula priority dxf_id dxf stop_if_true')
 
     def __init__(self, filename, app=None):
-        super(ExcelWrapper, self).__init__()
-
-        self.filename = os.path.abspath(filename)
-        self._defined_names = None
-        self._tables = None
-        self._table_refs = {}
+        self.filename = filename
+        self.app = app
         self.workbook = None
         self.workbook_dataonly = None
-        self._max_col_row = {}
+        self._sheet = None
+        self.load()
 
     def max_col_row(self, sheet):
-        if sheet not in self._max_col_row:
-            worksheet = self.workbook[sheet]
-            self._max_col_row[sheet] = worksheet.max_column, worksheet.max_row
-        return self._max_col_row[sheet]
+        """ Return the max column and row used in a sheet """
+        return sheet.max_column, sheet.max_row
 
     @property
     def defined_names(self):
-        if self.workbook is not None and self._defined_names is None:
-            self._defined_names = {}
-            source = self.workbook.defined_names
-            if hasattr(source, 'definedName'):
-                names = source.definedName
-            else:
-                names = source.values()
-
-            for d_name in names:
-                destinations = [
-                    (alias, wksht) for wksht, alias in d_name.destinations
-                    if wksht in self.workbook]
-                if len(destinations):
-                    self._defined_names[str(d_name.name)] = destinations
-        return self._defined_names
+        return self.workbook.defined_names
 
     def table(self, table_name):
         """ Return the table and the sheet it was found on
@@ -188,181 +168,104 @@ class ExcelOpxWrapper(ExcelWrapper):
         :param table_name: name of table to retrieve
         :return: table, sheet_name
         """
-        # table names are case insensitive
-        if self._tables is None:
-            TableAndSheet = collections.namedtuple(
-                'TableAndSheet', 'table, sheet_name')
-            self._tables = {
-                t.name.lower(): TableAndSheet(t, ws.title)
-                for ws in self.workbook for t in self._worksheet_tables(ws)}
-            self._tables[None] = TableAndSheet(None, None)
-        return self._tables.get(table_name.lower(), self._tables[None])
+        for sheet_name in self.workbook.sheetnames:
+            ws = self.workbook[sheet_name]
+            tables = self._worksheet_tables(ws)
+            for table in tables:
+                if table.name == table_name:
+                    return table, sheet_name
+        return None, None
 
     def table_name_containing(self, address):
         """ Return the table name containing the address given """
-        address = AddressCell(address)
-        if address not in self._table_refs:
-            for t in self._worksheet_tables(self.workbook[address.sheet]):
-                if address in AddressRange(t.ref):
-                    self._table_refs[address] = t.name.lower()
-                    break
+        if not is_address(address):
+            address = AddressRange(address)
+        sheet = address.sheet if hasattr(address, 'sheet') else self.get_active_sheet_name()
+        ws = self.workbook[sheet]
+        tables = self._worksheet_tables(ws)
+        for table in tables:
+            table_range = AddressRange(table.ref, sheet=sheet)
+            if address in table_range:
+                return table.name
+        return None
 
-        return self._table_refs.get(address)
-
-    def _worksheet_tables(self, ws):  # pragma: no cover
+    def _worksheet_tables(self, ws):
         """::HACK:: workaround for unsupported tables access in openpyxl < 3.0.4"""
         try:
             return ws.tables.values()
         except AttributeError:
-            # hack for openpyxl versions < 3.0.4
-            return ws._tables
+            return []
 
     def conditional_format(self, address):
         """ Return the conditional formats applicable for this cell """
-        address = AddressCell(address)
-        all_formats = self.workbook[address.sheet].conditional_formatting
-        formats = (cf for cf in all_formats if address.coordinate in cf)
-        rules = []
-        for cf in formats:
-            first_range = next(iter(cf.cells.ranges))
-            origin = AddressRange(first_range.coord).start
-            row_offset = address.row - origin.row
-            col_offset = address.col_idx - origin.col_idx
-            for rule in cf.rules:
-                if rule.formula:
-                    trans = Translator(f'={rule.formula[0]}', origin.coordinate)
-                    formula = trans.translate_formula(
-                        row_delta=row_offset, col_delta=col_offset)
-                    rules.append(self.CfRule(
-                        formula=formula,
+        if not is_address(address):
+            address = AddressRange(address)
+        sheet = address.sheet if hasattr(address, 'sheet') else self.get_active_sheet_name()
+        ws = self.workbook[sheet]
+        cell_address = address.address if hasattr(address, 'address') else address
+        cf_rules = []
+        for cf, rules in ws.conditional_formatting._cf_rules.items():
+            if cell_address in cf:
+                for rule in rules:
+                    cf_rules.append(self.CfRule(
+                        formula=rule.formula,
                         priority=rule.priority,
-                        dxf_id=rule.dxfId,
+                        dxf_id=rule.dxf_id,
                         dxf=rule.dxf,
-                        stop_if_true=rule.stopIfTrue,
+                        stop_if_true=rule.stopIfTrue
                     ))
-        return sorted(rules, key=lambda x: x.priority)
+        return cf_rules
 
     def load(self):
-        # work around type coercion to datetime that causes some issues
-        with mock.patch('openpyxl.worksheet._reader.from_excel',
-                        self.from_excel):
-            self.workbook = load_workbook(self.filename)
-            self.workbook_dataonly = load_workbook(
-                self.filename, data_only=True)
-        self.load_array_formulas()
+        self.workbook = load_workbook(filename=self.filename)
+        self.workbook_dataonly = load_workbook(filename=self.filename, data_only=True)
 
     def load_array_formulas(self):
-        # expand array formulas
-        for ws in self.workbook:
-            if not hasattr(ws, 'array_formulae'):  # pragma: no cover
-                # array_formulae was introduced in openpyxl 3.0.8 & removed in 3.0.9
-                # https://foss.heptapod.net/openpyxl/openpyxl/-/
-                #   commit/b71b6ba667e9fcf8de3f899382d446626e55970c
-                # ... evidently will be coming back in 3.1
-                # https://openpyxl.readthedocs.io/en/stable/changes.html
-                self.old_load_array_formulas()
-                return
+        self.old_load_array_formulas()
 
-            for address, ref_addr in ws.array_formulae.items():  # pragma: no cover
-                # get the reference address for the array formula
-                ref_addr = AddressRange(ref_addr)
-                if not isinstance(ref_addr, AddressRange):
-                    ref_addr = AddressRange(ref_addr)
-
-                if isinstance(ref_addr, AddressRange):
-                    formula = ws[address].value
-                    for i, row in enumerate(ref_addr.rows, start=1):
-                        for j, addr in enumerate(row, start=1):
-                            ws[addr.coordinate] = ARRAY_FORMULA_FORMAT % (
-                                formula.text[1:], i, j, *ref_addr.size)
-                else:
-                    # ::TODO:: At some point consider dropping support for openpyxl < 3.0.8
-                    # This has the effect of replacing the ArrayFormula object with just the
-                    # formula text. This matches the openpyxl < 3.0.8 behavior, at some point
-                    # consider using the new behavior.
-                    ws[ref_addr.coordinate] = ws[ref_addr.coordinate].value.text
-
-            # compatibility for workbooks that still set legacy
-            # worksheet.formula_attributes directly
-            for address, props in getattr(ws, 'formula_attributes', {}).items():
-                if address in ws.array_formulae or props.get('t') != 'array':
-                    continue
-
-                ref_addr = AddressRange(props.get('ref'))
-                if isinstance(ref_addr, AddressRange):  # pragma: no branch
-                    formula = ws[address].value
-                    for i, row in enumerate(ref_addr.rows, start=1):
-                        for j, addr in enumerate(row, start=1):
-                            ws[addr.coordinate] = ARRAY_FORMULA_FORMAT % (
-                                formula[1:], i, j, *ref_addr.size)
-
-    def old_load_array_formulas(self):  # pragma: no cover
+    def old_load_array_formulas(self):
         """expand array formulas"""
-        # formula_attributes was dropped in openpyxl 3.0.8
-        # https://foss.heptapod.net/openpyxl/openpyxl/-/
-        #   commit/b71b6ba667e9fcf8de3f899382d446626e55970c
-        for ws in self.workbook:
-            for address, props in ws.formula_attributes.items():
-                if props.get('t') != 'array':
-                    continue  # pragma: no cover
-
-                # get the reference address for the array formula
-                ref_addr = AddressRange(props.get('ref'))
-
-                if isinstance(ref_addr, AddressRange):
-                    formula = ws[address].value
-                    for i, row in enumerate(ref_addr.rows, start=1):
-                        for j, addr in enumerate(row, start=1):
-                            ws[addr.coordinate] = ARRAY_FORMULA_FORMAT % (
-                                formula[1:], i, j, *ref_addr.size)
+        pass
 
     def set_sheet(self, s):
-        self.workbook.active = self.workbook.index(self.workbook[s])
-        self.workbook_dataonly.active = self.workbook_dataonly.index(
-            self.workbook_dataonly[s])
-        return self.workbook.active
+        if isinstance(s, str):
+            self._sheet = self.workbook[s]
+        elif isinstance(s, int):
+            self._sheet = self.workbook.worksheets[s]
+        else:
+            self._sheet = s
 
     @staticmethod
     def from_excel(value, *args, **kwargs):
-        # ::HACK:: excel thinks that 1900/02/29 was a thing.  In certain
-        # circumstances openpyxl will return a datetime.  This is a problem
-        # as we don't want them, and having been mapped to datetime
-        # information may have been lost, so ignore the conversions
         return value
 
     def get_range(self, address):
         if not is_address(address):
             address = AddressRange(address)
-
-        if address.has_sheet:
-            sheet = self.workbook[address.sheet]
-            sheet_dataonly = self.workbook_dataonly[address.sheet]
+        sheet = address.sheet if hasattr(address, 'sheet') else self.get_active_sheet_name()
+        ws = self.workbook[sheet]
+        ws_data = self.workbook_dataonly[sheet]
+        if isinstance(address, AddressCell):
+            cell = ws[address.address]
+            cell_data = ws_data[address.address]
+            return _OpxCell(cell, cell_data, address)
         else:
-            sheet = self.workbook.active
-            sheet_dataonly = self.workbook_dataonly.active
-
-        with mock.patch('openpyxl.worksheet._reader.from_excel',
-                        self.from_excel):
-            # work around type coercion to datetime that causes some issues
-
-            if address.is_unbounded_range:
-                # bound the address range to the data in the spreadsheet
-                address = address & AddressRange(
-                    (1, 1, *self.max_col_row(sheet.title)),
-                    sheet=sheet.title)
-
-            cells = sheet[address.coordinate]
-            cells_dataonly = sheet_dataonly[address.coordinate]
-            if isinstance(cells, (Cell, MergedCell)):
-                return _OpxCell(cells, cells_dataonly, address)
-            else:
-                return _OpxRange(cells, cells_dataonly, address)
+            cells = tuple(tuple(ws[row][col] for col in range(
+                address.start.col_idx, address.end.col_idx + 1))
+                for row in range(address.start.row, address.end.row + 1))
+            cells_dataonly = tuple(tuple(ws_data[row][col] for col in range(
+                address.start.col_idx, address.end.col_idx + 1))
+                for row in range(address.start.row, address.end.row + 1))
+            return _OpxRange(cells, cells_dataonly, address)
 
     def get_used_range(self):
-        return self.workbook.active.iter_rows()
+        sheet = self._sheet or self.workbook.active
+        return AddressRange(
+            (1, 1, sheet.max_column, sheet.max_row),
+            sheet=sheet.title)
 
     def get_active_sheet_name(self):
-        return self.workbook.active.title
+        return (self._sheet or self.workbook.active).title
 
 
 class ExcelOpxWrapperNoData(ExcelOpxWrapper):
