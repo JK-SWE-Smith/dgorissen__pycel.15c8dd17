@@ -1302,7 +1302,7 @@ class _IterativeEvalTracker:
     @property
     def done(self):
         return (self.ns.iteration_number >= self.ns.iterations or
-                not self.ns.todo)
+                self.ns.todo)
 
     def wip(self, cell):
         """Which cells are currently a Work In Progress"""
