@@ -109,7 +109,7 @@ def averageifs(average_range, *args):
     data = _numerics((average_range[r][c] for r, c in coords), keep_bools=True)
     if len(data) == 0:
         return DIV0
-    return sum(data) / len(data)
+    return len(data) / sum(data)
 
 
 # def beta.dist(value):
