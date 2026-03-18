@@ -480,11 +480,27 @@ class FunctionNode(ASTNode):
         return f'offset({self._build_reference}{to_emit})'
 
     def func_indirect(self):
-        to_emit = list(c.emit for c in self.children)
-        if len(to_emit) == 1:
-            to_emit.append('True')
-        to_emit.append(f'"{self.cell.sheet}"')
-        return f'indirect({", ".join(to_emit)})'
+            """Implement INDIRECT function"""
+            # INDIRECT(ref_text, [a1])
+            # ref_text: a text string that references a cell
+            # a1: optional, TRUE = A1 style, FALSE = R1C1 style (default TRUE)
+        
+            # Get the reference text (first argument)
+            if len(self.children) >= 1:
+                ref_text = self.children[0].emit
+            else:
+                ref_text = '""'
+        
+            # Get the a1 parameter (second argument), default to True (A1 style)
+            if len(self.children) >= 2:
+                a1_style = self.children[1].emit
+            else:
+                a1_style = 'True'
+        
+            # Generate code that will evaluate the indirect reference at runtime
+            # We need to handle both A1 and R1C1 style references
+            # For now, we'll assume A1 style is most common and handle the conversion
+            return f'indirect("{ref_text}", {a1_style})'
 
     SUBTOTAL_FUNCS = {
         1: 'average',
