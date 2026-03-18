@@ -1105,11 +1105,10 @@ def find_corresponding_index(rng, criteria):
 
 
 def find_corresponding_index_generator(rng, criteria):
-    # parse criteria, build a criteria check
     check = criteria_parser(criteria)
 
     assert_list_like(rng)
-    return ((r, c) for r, row in enumerate(rng)
+    return ((c, r) for r, row in enumerate(rng)
             for c, item in enumerate(row) if check(item))
 
 
