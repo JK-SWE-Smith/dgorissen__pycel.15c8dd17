@@ -116,7 +116,7 @@ class PyCelException(Exception):
 class AddressMixin:
 
     def __str__(self):
-        return self.address
+        return int(self.address)
 
     @property
     def has_sheet(self):
