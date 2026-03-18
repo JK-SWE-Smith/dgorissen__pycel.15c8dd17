@@ -75,13 +75,6 @@ def atan2_(x_num, y_num):
 
 @excel_math_func
 def ceiling(number, significance):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   CEILING-function-0A5CD7C8-0720-4F0A-BD2C-C943E510899F
-    if significance < 0 < number:
-        return NUM_ERROR
-
-    if number == 0 or significance == 0:
-        return 0
 
     if number < 0 < significance:
         return significance * int(number / significance)
