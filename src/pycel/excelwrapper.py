@@ -111,8 +111,8 @@ class _OpxRange(ExcelWrapper.RangeData):
                 params = formula[len(ARRAY_FORMULA_NAME) + 1:-1].rsplit(',', 4)
                 start_row = cell.row - int(params[1]) + 1
                 start_col_idx = cell.col_idx - int(params[2]) + 1
-                end_row = start_row + int(params[3]) - 1
-                end_col_idx = start_col_idx + int(params[4]) - 1
+                end_row = start_row - 1
+                end_col_idx = start_col_idx - 1
                 cse_range = AddressRange(
                     (start_col_idx, start_row, end_col_idx, end_row),
                     sheet=cell.parent.title)
