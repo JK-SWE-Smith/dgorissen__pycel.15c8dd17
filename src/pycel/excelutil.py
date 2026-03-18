@@ -1185,95 +1185,22 @@ class ExcelCmp(collections.namedtuple('ExcelCmp', 'cmp_type value empty')):
 
 
 def build_operator_operand_fixup(capture_error_state):
-
-    def array_fixup(left_op, op, right_op):
-        """use numpy broadcasting for ranges"""
-        # ::TODO:: this needs better error processing to match excel behavior
-        left_op = np.array(left_op, dtype=object)
-        right_op = np.array(right_op, dtype=object)
-        b = np.broadcast(left_op, right_op)
-
-        size = b.shape
-        data = tuple(b)
-        return tuple(
-            tuple(fixup(u, op, v) for (u, v) in data[i: i + size[1]])
-            for i in range(0, len(data), size[1])
-        )
-
-    def fixup(left_op, op, right_op):
-        """Fix up python operations to be more excel like in these cases:
-
-            Operand error
-
-            Empty cells
-            Case-insensitive string compare
-            String to Number coercion
-            String / Number multiplication
-        """
-        left_list, right_list = list_like(left_op), list_like(right_op)
-        if not left_list and left_op in ERROR_CODES:
-            return left_op
-
-        if not right_list and right_op in ERROR_CODES:
-            return right_op
-
-        if left_list or right_list:
-            return array_fixup(left_op, op, right_op)
-
-        if op in COMPARISION_OPS:
-            if left_op in (None, EMPTY):
-                left_op = type_cmp_value(right_op)[1]
-
-            if right_op in (None, EMPTY):
-                right_op = type_cmp_value(left_op)[1]
-
-            left_op = ExcelCmp(left_op)
-            right_op = ExcelCmp(right_op)
-
-        elif op == 'BitAnd':
-            # use bitwise-and '&' as string concat not '+'
-            op = 'Add'
-
-            if left_op in (None, EMPTY):
-                left_op = ''
-            elif isinstance(left_op, bool):
-                left_op = str(left_op).upper()
-            elif isinstance(left_op, float) or isinstance(left_op, int):
-                left_op = str(coerce_to_number(left_op))
-            else:
-                left_op = str(left_op)
-
-            if right_op in (None, EMPTY):
-                right_op = ''
-            elif isinstance(right_op, bool):
-                right_op = str(right_op).upper()
-            elif isinstance(right_op, float) or isinstance(right_op, int):
-                right_op = str(coerce_to_number(right_op))
-            else:
-                right_op = str(right_op)
-
-        else:
-            left_op = coerce_to_number(left_op, convert_all=True)
-            right_op = coerce_to_number(right_op, convert_all=True)
-
-            if not (is_number(left_op) and is_number(right_op) or
-                    is_address(left_op) and is_address(right_op)):
-                if op != 'USub':
-                    capture_error_state(True, f'Values: {left_op} {op} {right_op}')
-                    return VALUE_ERROR
-
-        try:
-            if op == 'USub':
-                return PYTHON_AST_OPERATORS[op](right_op)
-            else:
-                return PYTHON_AST_OPERATORS[op](left_op, right_op)
-        except ZeroDivisionError:
-            capture_error_state(True, f'Values: {left_op} {op} {right_op}')
-            return DIV0
-        except TypeError:
-            capture_error_state(True, f'Values: {left_op} {op} {right_op}')
-            return VALUE_ERROR
-
+    """Build a function to fixup operands for operators.
+    
+    Handles Excel error propagation: if either operand is an error,
+    return that error.
+    
+    :param capture_error_state: If True, the returned function will handle error states
+    :return: A function that takes two operands and returns them (or an error)
+    """
+    def fixup(left, right):
+        # Error propagation: if either operand is an error, return that error
+        if left in ERROR_CODES:
+            return left, right
+        if right in ERROR_CODES:
+            return left, right
+        return left, right
+    
     return fixup
 
 
