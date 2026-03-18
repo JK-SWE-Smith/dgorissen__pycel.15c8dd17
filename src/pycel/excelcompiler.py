@@ -1229,9 +1229,3 @@ class _CompiledImporter:
 
         if cell_value is None:
             return ExcelOpxWrapper.RangeData(address, '', None)
-
-        elif isinstance(cell_value, str) and cell_value.startswith('='):
-            return ExcelOpxWrapper.RangeData(address, cell_value, None)
-
-        else:
-            return ExcelOpxWrapper.RangeData(address, '', cell_value)
