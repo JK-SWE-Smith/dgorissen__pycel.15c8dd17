@@ -350,10 +350,6 @@ def sumifs(sum_range, *args):
 
     coords = handle_ifs(args, sum_range)
 
-    # A returned string is an error code
-    if isinstance(coords, str):
-        return coords
-
     return sum(_numerics(
         (sum_range[r][c] for r, c in coords),
         keep_bools=True
