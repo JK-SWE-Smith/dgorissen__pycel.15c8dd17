@@ -186,12 +186,10 @@ class ExcelCompiler:
         extra_data = {} if self.extra_data is None else self.extra_data
 
         def cell_value(a_cell):
-            if a_cell.formula and a_cell.formula.python_code:
-                return '=' + a_cell.formula.python_code
-            elif isinstance(a_cell.value, np.float64):
-                return float(a_cell.value)
-            else:
-                return a_cell.value
+            """TODO: Implement this function"""
+            if a_cell.formula:
+                return a_cell.formula.base_formula
+            return a_cell.value
 
         extra_data.update(dict(
             cycles=self.cycles,
