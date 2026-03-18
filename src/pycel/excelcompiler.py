@@ -212,10 +212,7 @@ class ExcelCompiler:
                          if os.path.exists(filename) else None)
 
         if not is_json:
-            with open(filename, 'w') as f:
-                ymlo = YAML()
-                ymlo.width = 120
-                ymlo.dump(extra_data, f)
+            pass
         else:
             with open(filename, 'w') as f:
                 json.dump(extra_data, f, indent=4)
