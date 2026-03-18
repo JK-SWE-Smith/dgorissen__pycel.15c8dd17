@@ -329,26 +329,57 @@ class AddressRange(collections.namedtuple(
         :param cell: `excelcompiler._Cell` reference
         :return: `AddressRange or AddressCell`
         """
-
+        # If already an AddressRange, just return it (with optional sheet override)
         if isinstance(address, AddressRange):
-            return AddressRange(address, sheet=sheet)
-
-        elif isinstance(address, AddressCell):
-            return AddressCell(address, sheet=sheet)
-
-        elif address in ERROR_CODES:
-            return address
-
-        sheetname, addr = split_sheetname(address, sheet=sheet)
-        addr_tuple, sheetname = range_boundaries(
-            addr, sheet=sheetname, cell=cell)
-
-        if isinstance(addr_tuple, AddressMultiAreaRange):
-            return addr_tuple
-        elif None in addr_tuple or addr_tuple[0:2] != addr_tuple[2:]:
-            return AddressRange(addr_tuple, sheet=sheetname)
-        else:
-            return AddressCell(addr_tuple, sheet=sheetname)
+            if not sheet or sheet == address.sheet:
+                return address
+            elif not address.sheet:
+                # Create new AddressRange with the sheet
+                return AddressRange(
+                    (address.start.col_idx, address.start.row,
+                     address.end.col_idx, address.end.row),
+                    sheet=sheet
+                )
+            else:
+                raise ValueError(f"Mismatched sheets '{address}' and '{sheet}'")
+    
+        # If it's an AddressCell, convert to AddressRange
+        if isinstance(address, AddressCell):
+            address = (address.col_idx, address.row, address.col_idx, address.row)
+    
+        # Handle string addresses
+        if isinstance(address, str):
+            # Split sheet name if present in the address string
+            sheet, address = split_sheetname(address, sheet=sheet)
+        
+            # Get the boundaries using the range_boundaries function
+            boundaries = range_boundaries(address, cell=cell, sheet=sheet)
+        
+            if isinstance(boundaries[0], AddressMultiAreaRange):
+                # Handle multi-area ranges
+                return boundaries[0]
+        
+            (min_col, min_row, max_col, max_row), sheet = boundaries
+        
+            # If it's a single cell, return AddressCell
+            if min_col == max_col and min_row == max_row:
+                return AddressCell((min_col, min_row, min_col, min_row), sheet=sheet)
+        
+            # Otherwise return AddressRange
+            return AddressRange((min_col, min_row, max_col, max_row), sheet=sheet)
+    
+        # Handle tuple addresses (boundaries)
+        if isinstance(address, tuple):
+            if len(address) == 4:
+                start_col, start_row, end_col, end_row = address
+            
+                # If single cell
+                if start_col == end_col and start_row == end_row:
+                    return AddressCell((start_col, start_row, start_col, start_row), sheet=sheet)
+            
+                return AddressRange(address, sheet=sheet)
+    
+        raise ValueError(f"Unable to create address from: {address}")
 
 
 class AddressCell(collections.namedtuple(
