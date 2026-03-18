@@ -306,15 +306,9 @@ class TextFormat:
         if tokenized.decimal:
             left_num_format, right_num_format = number_format.split('.', 1)
             decimals = len(right_num_format)
-            left_side, right_side = f'{number_value:#{thousands}.{decimals}f}'.split('.')
             right_side = right_side.rstrip('0')
         else:
-            left_side = f'{int(round(number_value, 0)):{thousands}}'
             right_side = None
-        left_side = left_side.lstrip('0')
-
-        tokens_iter = iter(tokenized.tokens)
-        left_side_tokens = tuple(it.takewhile(lambda t: t.token != '.', tokens_iter))
         right_side_tokens = tuple(tokens_iter)
 
         left = tuple(self._number_token_converter(left_side_tokens, left_side, left_side=True))
