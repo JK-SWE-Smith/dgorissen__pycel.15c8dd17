@@ -1077,7 +1077,7 @@ class _CellRange(_CellBase):
         return state
 
     def __repr__(self):
-        return str(self.address)
+        return f"{self.address} -> {self.formula or self.value}"
 
     __str__ = __repr__
 
