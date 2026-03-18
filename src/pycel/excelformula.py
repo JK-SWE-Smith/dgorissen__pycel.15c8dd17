@@ -54,8 +54,8 @@ class Tokenizer(tokenizer.Tokenizer):
     """Amend openpyxl tokenizer"""
 
     def __init__(self, formula):
+        """TODO: Implement this function"""
         super(Tokenizer, self).__init__(formula)
-        self.items = self._items()
 
     def _items(self):
         """Convert to use our Token"""
