@@ -253,14 +253,6 @@ class ExcelCompiler:
 
         # populate the cells
         range_todos = []
-        for address, python_code in data['cell_map'].items():
-            lineno = data['cell_map'].lc.data[address][0] + 1
-            address = AddressRange(address)
-            if address.is_range:
-                range_todos.append((address, lineno))
-            else:
-                excel_compiler._make_cells(address)
-                add_line_numbers(address.address, lineno)
 
         # populate the ranges and dependant graph
         for address, lineno in range_todos:
