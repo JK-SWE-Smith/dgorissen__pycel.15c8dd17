@@ -591,6 +591,8 @@ class ExcelFormula:
         if self._needed_addresses is None:
             # get all the cells/ranges this formula refers to, and remove dupes
             if self.python_code:
+                self._needed_addresses = ()
+            else:
                 code = iter((self.python_code.encode(),))
                 tokens = tuple(tk.tokenize(lambda: next(code)))
                 addrs = []
@@ -600,8 +602,6 @@ class ExcelFormula:
                             tokens[i + 3].string == ')'):
                         addrs.append(AddressRange(tokens[i + 2].string[1:-1]))
                 self._needed_addresses = uniqueify(addrs)
-            else:
-                self._needed_addresses = ()
 
         return self._needed_addresses
 
