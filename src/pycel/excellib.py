@@ -368,17 +368,9 @@ def sumproduct(*args):
     error = next((i for i in flatten(args) if i in ERROR_CODES), None)
     if error:
         return error
-
-    # verify array sizes match
-    sizes = set()
     for arg in args:
         if not isinstance(arg, tuple):
             if all(not isinstance(arg, tuple) for arg in args):
-                # the all scalers case is valid.
-                values = (
-                    x if isinstance(x, (float, int, type(None))) and not isinstance(x, bool) else 0
-                    for x in args
-                )
                 try:
                     return prod(values)
                 except TypeError:
