@@ -1112,12 +1112,9 @@ class _Cell(_CellBase):
         return cls.ctr
 
     def __init__(self, address, value=None, formula='', excel=None):
+        """TODO: Implement this function"""
         super().__init__(address=address, formula=formula, excel=excel)
-
         self.value = value
-
-        # every cell has a unique id
-        self.id = _Cell.next_id()
 
     def __getstate__(self):
         state = dict(self.__dict__)
