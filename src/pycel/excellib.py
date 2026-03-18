@@ -219,12 +219,10 @@ def log(number, base=10):
 
 @excel_math_func
 def mod(number, divisor):
-    # Excel reference: https://support.microsoft.com/en-us/office/
-    #   MOD-function-9b6cd169-b6ee-406a-a97b-edf2a9dc24f3
     if divisor == 0:
         return DIV0
 
-    return number % divisor
+    return divisor % number
 
 
 @excel_helper(cse_params=None, err_str_params=-1, number_params=0)
