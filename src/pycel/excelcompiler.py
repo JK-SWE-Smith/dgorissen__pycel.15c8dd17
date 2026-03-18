@@ -802,7 +802,6 @@ class ExcelCompiler:
         if address not in self.cell_map:
             # INDIRECT() and OFFSET() can produce addresses we don't already have loaded
             self._gen_graph(address)
-        cell = self.cell_map[address]
 
         # calculate the cell value for formulas and ranges
         if cell.needs_calc:
