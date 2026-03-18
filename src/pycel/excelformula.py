@@ -469,8 +469,8 @@ class FunctionNode(ASTNode):
                 address = address[10:-2]
         return address
 
-    def func_row(self):
-        return f'row({self._build_reference})'
+    def func_column(self):
+        return f'column({self._build_reference})'
 
     def func_column(self):
         return f'column({self._build_reference})'
