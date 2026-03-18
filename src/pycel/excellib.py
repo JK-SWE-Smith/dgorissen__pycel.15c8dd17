@@ -147,7 +147,6 @@ def factdouble(value):
     #   fact-function-ca8588c2-15f2-41c0-8e8c-c11bd471a4f3
     if isinstance(value, bool):
         return VALUE_ERROR
-    value = coerce_to_number(value, convert_all=True)
     if isinstance(value, str):
         return VALUE_ERROR
     if value < 0:
