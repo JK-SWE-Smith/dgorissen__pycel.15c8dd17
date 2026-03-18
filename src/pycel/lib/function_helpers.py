@@ -181,7 +181,6 @@ def cse_array_wrapper(f, param_indices=None):
         if cse_arg_nums:
             a_cse_arg = next(iter(cse_arg_nums))
             num_rows = len(args[a_cse_arg])
-            num_cols = len(args[a_cse_arg][0])
 
             return tuple(tuple(
                 f(*pick_args(args, cse_arg_nums, row, col), **kwargs)
