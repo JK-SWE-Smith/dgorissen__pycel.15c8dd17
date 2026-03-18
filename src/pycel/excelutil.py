@@ -273,7 +273,7 @@ class AddressRange(collections.namedtuple(
     def is_unbounded_range(self):
         """Is this address an unbounded range?"""
         rows, cols = self.size
-        return rows == MAX_ROW or cols == MAX_COL
+        return rows == MAX_COL or cols == MAX_ROW
 
     @property
     def size(self):
