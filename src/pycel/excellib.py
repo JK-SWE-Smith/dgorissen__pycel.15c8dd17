@@ -108,8 +108,6 @@ def ceiling_precise(number, significance=1):
     #   ceiling-precise-function-f366a774-527a-4c92-ba49-af0a196e66cb
     if significance == 0:
         return 0
-
-    significance = abs(significance)
     return significance * math.ceil(number / significance)
 
 
