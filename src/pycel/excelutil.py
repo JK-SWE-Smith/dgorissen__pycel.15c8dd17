@@ -998,7 +998,6 @@ def handle_ifs(args, op_range=None):
 
     ranges = tuple(r if list_like(r) else ((r,),) for r in args[::2])
 
-    # make sure all ranges are the same size
     sizes = {(len(a), len(a[0])) for a in ranges}
     if len(sizes) != 1:
         return VALUE_ERROR
@@ -1012,14 +1011,12 @@ def handle_ifs(args, op_range=None):
             if size != (len(rng), len(rng[0])):
                 return VALUE_ERROR
 
-    # count the number of times a particular cell matches the criteria
     index_counts = collections.Counter(it.chain.from_iterable(
         find_corresponding_index(rng, criteria)
-        for rng, criteria in zip(ranges, args[1::2])))
+        for rng, criteria in zip(ranges, args[::2])))
 
     ifs_count = len(args) // 2
 
-    # if it is true in all cases, return the coordinates
     return tuple(idx for idx, cnt in index_counts.items() if cnt == ifs_count)
 
 
